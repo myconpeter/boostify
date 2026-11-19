@@ -1,287 +1,228 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq, and, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import {
-  rounds,
-  roundTiers,
-  contributions,
-  holdings,
-  wallets,
-  ledgerEntries,
-  users,
-  referralRewards,
-} from "@/db/schema";
-import { auth } from "@/lib/auth";
+import { ledgerEntries, paymentOrders, referralRewards, wallets } from "@/db/schema";
+import { currentActiveUser } from "@/lib/session";
 import { getSettlement } from "@/lib/settlement";
-import { resolveRoundPricing, quoteTokens } from "@/lib/pricing";
-import { toNumber } from "@/lib/money";
+import { executePurchase, validatePurchase } from "@/lib/purchase-core";
+import { confirmOrder, depositAddressFor, isDemoPayments } from "@/lib/orders";
+import { cryptoAmount, findCurrency, METHODS } from "@/lib/payments";
 
-const REFERRAL_RATE_PERCENT = 5;
+export type PurchaseState = { error?: string; ok?: boolean };
 
-export type PurchaseState = {
-  error?: string;
-  ok?: boolean;
-};
+function revalidateMoney(roundSlug?: string) {
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+  if (roundSlug) revalidatePath(`/rounds/${roundSlug}`);
+}
 
-const schema = z.object({
+const buySchema = z.object({
   roundSlug: z.string().min(1),
   amountUsd: z.coerce.number().positive("Enter an amount greater than zero."),
 });
 
-/**
- * Buy into a collective round.
- *
- * Runs as a single transaction: price is resolved from the round's current
- * state, the charge goes through the settlement adapter, and only then are
- * balances, the round total, and the ledger updated together.
- */
-export async function buyRoundAction(
-  _prev: PurchaseState,
-  formData: FormData,
-): Promise<PurchaseState> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "You need to be signed in to buy." };
-  }
-  const userId = session.user.id;
+/** Buy from the platform wallet balance (the /rounds/[slug]/buy page). */
+export async function buyRoundAction(_prev: PurchaseState, formData: FormData): Promise<PurchaseState> {
+  const user = await currentActiveUser();
+  if (!user) return { error: "You need to be signed in to buy." };
 
-  const parsed = schema.safeParse({
-    roundSlug: formData.get("roundSlug"),
-    amountUsd: formData.get("amountUsd"),
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Check the amount." };
-  }
-
+  const parsed = buySchema.safeParse({ roundSlug: formData.get("roundSlug"), amountUsd: formData.get("amountUsd") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the amount." };
   const { roundSlug, amountUsd } = parsed.data;
 
-  // Load the round and its ladder fresh - never trust a price from the client.
-  const [round] = await db
-    .select()
-    .from(rounds)
-    .where(eq(rounds.slug, roundSlug))
-    .limit(1);
+  const check = await validatePurchase(roundSlug, amountUsd);
+  if (!check.ok) return { error: check.error };
 
-  if (!round) return { error: "That round no longer exists." };
+  const charge = await getSettlement().charge({ userId: user.id, amountUsd, reference: `${roundSlug}_${Date.now()}`, description: `Purchase in ${check.round.name}` });
+  if (!charge.ok) return { error: charge.reason };
 
-  const openStatuses = ["open", "extended", "final_window"];
-  if (!openStatuses.includes(round.status)) {
-    return { error: "This round is closed." };
-  }
-  if (round.closesAt.getTime() <= Date.now()) {
-    return { error: "This round has already closed." };
-  }
+  const res = await executePurchase({ userId: user.id, roundId: check.round.id, amountUsd, source: "wallet", externalRef: charge.externalRef });
+  if (!res.ok) return { error: res.error };
 
-  const minimum = toNumber(round.minimumEntryUsd);
-  if (amountUsd < minimum) {
-    return { error: `The minimum entry for this round is $${minimum}.` };
-  }
-
-  const tiers = await db
-    .select()
-    .from(roundTiers)
-    .where(eq(roundTiers.roundId, round.id));
-
-  const pricing = resolveRoundPricing({
-    totalRaisedUsd: round.totalRaisedUsd,
-    targetRaisedUsd: round.targetRaisedUsd,
-    startPriceUsd: round.startPriceUsd,
-    floorPriceUsd: round.floorPriceUsd,
-    tiers,
-  });
-
-  const price = pricing.currentPrice;
-  if (price <= 0) return { error: "This round has no valid price set." };
-
-  const tokenAmount = quoteTokens(amountUsd, price);
-
-  // Funds check against the platform wallet.
-  const [wallet] = await db
-    .select()
-    .from(wallets)
-    .where(eq(wallets.userId, userId))
-    .limit(1);
-
-  const available = toNumber(wallet?.availableUsd ?? 0);
-  if (available < amountUsd) {
-    return {
-      error: `Not enough available balance. You have $${available.toFixed(
-        2,
-      )}, this purchase needs $${amountUsd.toFixed(2)}.`,
-    };
-  }
-
-  // Settle before writing balances.
-  const settlement = getSettlement();
-  const result = await settlement.charge({
-    userId,
-    amountUsd,
-    reference: `${round.slug}_${Date.now()}`,
-    description: `Purchase in ${round.name}`,
-  });
-
-  if (!result.ok) return { error: result.reason };
-
-  await db.transaction(async (tx) => {
-    const [contribution] = await tx
-      .insert(contributions)
-      .values({
-        userId,
-        roundId: round.id,
-        projectId: round.projectId,
-        amountUsd: amountUsd.toFixed(2),
-        pricePerTokenUsd: price.toFixed(8),
-        tokenAmount: tokenAmount.toFixed(8),
-        status: "confirmed",
-        externalRef: result.externalRef,
-        confirmedAt: result.confirmedAt,
-      })
-      .returning();
-
-    // Debit the wallet.
-    await tx
-      .update(wallets)
-      .set({
-        availableUsd: sql`${wallets.availableUsd} - ${amountUsd.toFixed(2)}`,
-        updatedAt: new Date(),
-      })
-      .where(eq(wallets.userId, userId));
-
-    // Credit the holding, recomputing weighted average cost.
-    const [existing] = await tx
-      .select()
-      .from(holdings)
-      .where(and(eq(holdings.userId, userId), eq(holdings.projectId, round.projectId)))
-      .limit(1);
-
-    if (existing) {
-      const oldBalance = toNumber(existing.balance);
-      const oldAvg = toNumber(existing.averageCostUsd);
-      const newBalance = oldBalance + tokenAmount;
-      const newAvg =
-        newBalance > 0
-          ? (oldBalance * oldAvg + tokenAmount * price) / newBalance
-          : price;
-
-      await tx
-        .update(holdings)
-        .set({
-          balance: newBalance.toFixed(8),
-          averageCostUsd: newAvg.toFixed(8),
-          updatedAt: new Date(),
-        })
-        .where(eq(holdings.id, existing.id));
-    } else {
-      await tx.insert(holdings).values({
-        userId,
-        projectId: round.projectId,
-        balance: tokenAmount.toFixed(8),
-        averageCostUsd: price.toFixed(8),
-      });
-
-      // First position in this round from this user.
-      await tx
-        .update(rounds)
-        .set({ holderCount: sql`${rounds.holderCount} + 1` })
-        .where(eq(rounds.id, round.id));
-    }
-
-    // Round running totals.
-    await tx
-      .update(rounds)
-      .set({
-        totalRaisedUsd: sql`${rounds.totalRaisedUsd} + ${amountUsd.toFixed(2)}`,
-        tokensSold: sql`${rounds.tokensSold} + ${tokenAmount.toFixed(8)}`,
-      })
-      .where(eq(rounds.id, round.id));
-
-    // Audit trail.
-    await tx.insert(ledgerEntries).values({
-      userId,
-      kind: "purchase",
-      projectId: round.projectId,
-      amountUsd: amountUsd.toFixed(2),
-      tokenAmount: tokenAmount.toFixed(8),
-      description: `${round.name} - collective purchase`,
-      metadata: { roundId: round.id, pricePerToken: price },
-    });
-
-    // Referral reward for whoever invited this user.
-    const [buyer] = await tx
-      .select({ referredByUserId: users.referredByUserId })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    if (buyer?.referredByUserId) {
-      const reward = (amountUsd * REFERRAL_RATE_PERCENT) / 100;
-
-      await tx.insert(referralRewards).values({
-        referrerUserId: buyer.referredByUserId,
-        referredUserId: userId,
-        contributionId: contribution.id,
-        rewardUsd: reward.toFixed(2),
-        ratePercent: REFERRAL_RATE_PERCENT.toFixed(4),
-      });
-
-      await tx
-        .update(wallets)
-        .set({
-          availableUsd: sql`${wallets.availableUsd} + ${reward.toFixed(2)}`,
-          updatedAt: new Date(),
-        })
-        .where(eq(wallets.userId, buyer.referredByUserId));
-
-      await tx.insert(ledgerEntries).values({
-        userId: buyer.referredByUserId,
-        kind: "referral_reward",
-        amountUsd: reward.toFixed(2),
-        description: "Referral reward from an invited member's purchase",
-      });
-    }
-  });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath(`/rounds/${roundSlug}`);
-  revalidatePath("/");
-
+  revalidateMoney(roundSlug);
   redirect(`/rounds/${roundSlug}/receipt?amount=${amountUsd}`);
 }
 
-/** Dev-only top-up so the mock flow can be exercised without a PSP. */
-export async function depositAction(formData: FormData): Promise<void> {
-  const session = await auth();
-  if (!session?.user?.id) return;
+/* ------------------------------------------------------------------ */
+/* Buy flow (Collective purchase modal)                                */
+/* ------------------------------------------------------------------ */
 
-  const amount = Number(formData.get("amountUsd"));
-  if (!Number.isFinite(amount) || amount <= 0) return;
+const orderSchema = z.object({
+  roundSlug: z.string().min(1),
+  amountUsd: z.coerce.number().positive(),
+  method: z.enum(METHODS.map((m) => m.id) as [string, ...string[]]),
+  currency: z.string().min(2).max(10),
+  network: z.string().min(2).max(40),
+});
 
-  const userId = session.user.id;
+export type OrderView = {
+  id: string;
+  reference: string;
+  status: "pending" | "paid" | "cancelled" | "expired";
+  amountUsd: number;
+  currency: string;
+  network: string;
+  payAmount: string;
+  address: string;
+  demo: boolean;
+};
 
-  await db.transaction(async (tx) => {
+export type CreateOrderResult = { error: string } | { order: OrderView } | { paidFromRewards: true; roundSlug: string };
+
+/**
+ * Step 3 of the buy flow. Paying from referral balance completes at once;
+ * crypto methods create a pending order with the amount recomputed here
+ * (never trusted from the browser).
+ */
+export async function createPaymentOrderAction(input: z.input<typeof orderSchema>): Promise<CreateOrderResult> {
+  const user = await currentActiveUser();
+  if (!user) return { error: "Please sign in again." };
+  const parsed = orderSchema.safeParse(input);
+  if (!parsed.success) return { error: "Check the payment details." };
+  const { roundSlug, amountUsd, method, currency, network } = parsed.data;
+
+  const check = await validatePurchase(roundSlug, amountUsd);
+  if (!check.ok) return { error: check.error };
+
+  if (method === "referral") {
+    const res = await executePurchase({ userId: user.id, roundId: check.round.id, amountUsd, source: "rewards", externalRef: `rewards_${Date.now()}` });
+    if (!res.ok) return { error: res.error };
+    revalidateMoney(roundSlug);
+    return { paidFromRewards: true, roundSlug };
+  }
+
+  const cur = findCurrency(currency, network);
+  if (!cur) return { error: "That currency and network combination isn't supported." };
+  const address = depositAddressFor(cur.code, network);
+  if (!address) return { error: "Payments in this currency are not available yet. Please choose another currency." };
+
+  // Reuse an identical pending order instead of piling up duplicates.
+  const [existing] = await db
+    .select()
+    .from(paymentOrders)
+    .where(
+      and(
+        eq(paymentOrders.userId, user.id),
+        eq(paymentOrders.roundId, check.round.id),
+        eq(paymentOrders.status, "pending"),
+        eq(paymentOrders.amountUsd, amountUsd.toFixed(2)),
+        eq(paymentOrders.currency, cur.code),
+        eq(paymentOrders.network, network),
+      ),
+    )
+    .limit(1);
+
+  const order =
+    existing ??
+    (
+      await db
+        .insert(paymentOrders)
+        .values({
+          reference: `BF-${randomBytes(4).toString("hex").toUpperCase()}`,
+          userId: user.id,
+          roundId: check.round.id,
+          amountUsd: amountUsd.toFixed(2),
+          method,
+          currency: cur.code,
+          network,
+          payAmount: String(cryptoAmount(cur, amountUsd)),
+          depositAddress: address,
+        })
+        .returning()
+    )[0];
+
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/admin", "layout");
+  return { order: toView(order) };
+}
+
+function toView(o: typeof paymentOrders.$inferSelect): OrderView {
+  return {
+    id: o.id,
+    reference: o.reference,
+    status: o.status,
+    amountUsd: Number(o.amountUsd),
+    currency: o.currency,
+    network: o.network,
+    payAmount: o.payAmount,
+    address: o.depositAddress,
+    demo: isDemoPayments(),
+  };
+}
+
+/** Polled by the payment step so the status updates on its own. */
+export async function getPaymentOrderAction(orderId: string): Promise<OrderView | null> {
+  const user = await currentActiveUser();
+  if (!user) return null;
+  const [o] = await db.select().from(paymentOrders).where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.userId, user.id))).limit(1);
+  return o ? toView(o) : null;
+}
+
+/** Buyer cancels their own pending order. */
+export async function cancelMyOrderAction(orderId: string): Promise<PurchaseState> {
+  const user = await currentActiveUser();
+  if (!user) return { error: "Please sign in again." };
+  const done = await db
+    .update(paymentOrders)
+    .set({ status: "cancelled", resolvedAt: new Date(), note: "Cancelled by buyer" })
+    .where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.userId, user.id), eq(paymentOrders.status, "pending")))
+    .returning({ id: paymentOrders.id });
+  revalidatePath("/dashboard", "layout");
+  return done.length ? { ok: true } : { error: "This order can no longer be cancelled." };
+}
+
+/** Demo mode only: stand in for the payment provider and confirm one's own order. */
+export async function simulatePaymentAction(orderId: string): Promise<PurchaseState & { roundSlug?: string; amountUsd?: number }> {
+  if (!isDemoPayments()) return { error: "Not available." };
+  const user = await currentActiveUser();
+  if (!user) return { error: "Please sign in again." };
+  const [o] = await db.select().from(paymentOrders).where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.userId, user.id))).limit(1);
+  if (!o) return { error: "Order not found." };
+  const res = await confirmOrder(orderId, { note: "Simulated payment (demo mode)", allowClosedRound: false });
+  if (!res.ok) return { error: res.error };
+  revalidateMoney(res.roundSlug);
+  return { ok: true, roundSlug: res.roundSlug, amountUsd: Number(o.amountUsd) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Referral rewards                                                    */
+/* ------------------------------------------------------------------ */
+
+/** Moves all unclaimed referral rewards into the spendable referral balance. */
+export async function claimReferralRewardsAction(): Promise<PurchaseState & { claimed?: number }> {
+  const user = await currentActiveUser();
+  if (!user) return { error: "Please sign in again." };
+
+  const claimed = await db.transaction(async (tx) => {
+    const rows = await tx
+      .update(referralRewards)
+      .set({ claimedAt: new Date() })
+      .where(and(eq(referralRewards.referrerUserId, user.id), isNull(referralRewards.claimedAt)))
+      .returning({ reward: referralRewards.rewardUsd });
+    const total = rows.reduce((s, r) => s + Number(r.reward), 0);
+    if (total <= 0) return 0;
     await tx
       .update(wallets)
-      .set({
-        availableUsd: sql`${wallets.availableUsd} + ${amount.toFixed(2)}`,
-        updatedAt: new Date(),
-      })
-      .where(eq(wallets.userId, userId));
-
+      .set({ rewardsUsd: sql`${wallets.rewardsUsd} + ${total.toFixed(2)}`, updatedAt: new Date() })
+      .where(eq(wallets.userId, user.id));
     await tx.insert(ledgerEntries).values({
-      userId,
-      kind: "deposit",
-      amountUsd: amount.toFixed(2),
-      description: "Balance top-up",
+      userId: user.id,
+      kind: "adjustment",
+      amountUsd: total.toFixed(2),
+      description: "Referral rewards claimed to referral balance",
+      metadata: { rewards: rows.length },
     });
+    return total;
   });
 
-  revalidatePath("/dashboard");
   revalidatePath("/dashboard", "layout");
+  return claimed > 0 ? { ok: true, claimed } : { error: "There are no rewards to claim." };
 }
+

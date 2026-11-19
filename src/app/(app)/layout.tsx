@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 
-import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { AppSidebar, AppTopBar } from "@/components/app/app-shell";
@@ -13,14 +12,12 @@ import { GuideModal } from "@/components/app/guide-modal";
 import { BuyModal } from "@/components/app/buy-modal";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-
-  const [me] = await db.select({ handle: users.handle }).from(users).where(eq(users.id, session.user.id)).limit(1);
+  const user = await requireUser();
+  const [me] = await db.select({ handle: users.handle }).from(users).where(eq(users.id, user.id)).limit(1);
 
   return (
     <div className="flex min-h-full flex-col bg-[#f6f7f9]">
-      <AppTopBar>
+      <AppTopBar isAdmin={user.isAdmin}>
         <LanguageButton />
         <NotificationsButton />
       </AppTopBar>

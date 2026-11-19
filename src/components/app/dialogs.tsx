@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { changePasswordAction, type PasswordState } from "@/lib/actions/profile-actions";
 import { AnimatePresence, motion } from "motion/react";
 import { Gift, X } from "lucide-react";
 
@@ -144,9 +145,7 @@ export function PasswordButton({ email, hasPassword }: { email: string | null; h
         {email ? (
           <>
             <p className={cn(B, "mt-6 text-[#252629]")}>{email}</p>
-            <button type="button" className={cn(B, "mt-4 flex h-14 w-full items-center rounded-lg bg-[#f6f7f9] px-4 text-[#252629]")}>
-              Change password
-            </button>
+            <PasswordForm hasPassword={hasPassword} />
           </>
         ) : (
           <>
@@ -161,10 +160,29 @@ export function PasswordButton({ email, hasPassword }: { email: string | null; h
             >
               Add email
             </button>
+            <PasswordForm hasPassword={hasPassword} />
           </>
         )}
       </Modal>
       <EmailDialog open={emailOpen} onClose={() => setEmailOpen(false)} />
     </>
+  );
+}
+
+function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+  const [state, action, pending] = useActionState<PasswordState, FormData>(changePasswordAction, {});
+  const input = cn(B, "mt-2 h-12 w-full rounded-lg border border-transparent bg-[#f6f7f9] px-4 outline-none focus:border-[#252629]");
+  if (state.ok) return <p className={cn(B, "mt-6 rounded-lg bg-[#e7f8ee] px-4 py-3 text-[#18a050]")}>Your password has been updated.</p>;
+  return (
+    <form action={action} className="mt-6 space-y-3 border-t border-[#eceef1] pt-5">
+      <p className={cn(B, "text-[#252629]")}>{hasPassword ? "Change password" : "Set a password"}</p>
+      {hasPassword && <input name="currentPassword" type="password" autoComplete="current-password" placeholder="Current password" className={input} required />}
+      <input name="newPassword" type="password" autoComplete="new-password" placeholder="New password (8+ characters, a letter and a number)" className={input} required />
+      <input name="confirmPassword" type="password" autoComplete="new-password" placeholder="Repeat new password" className={input} required />
+      {state.error && <p className="text-[14px] text-[#e5484d]">{state.error}</p>}
+      <button type="submit" disabled={pending} className={cn(B, "btn-brand h-12 w-full rounded-lg disabled:opacity-60")}>
+        {pending ? "Saving…" : "Save password"}
+      </button>
+    </form>
   );
 }

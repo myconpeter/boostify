@@ -41,6 +41,12 @@ placeholder, and payments are simulated (`SETTLEMENT_MODE=mock`).
 | BTC | Bitcoin | |
 | ETH | Ethereum (ERC-20) | |
 
+> With option B, the admin panel (`/admin/payments`) already works: each order
+> gets a reference like `BF-1A2B3C4D`, you check the wallet, then press
+> **Confirm**. Addresses are not pasted into code. They go in the hosting
+> settings as `PAY_ADDRESS_<CURRENCY>_<NETWORK>`, e.g. `PAY_ADDRESS_USDT_TRON`,
+> `PAY_ADDRESS_BTC_BITCOIN`. Send the addresses and the developer sets these.
+
 Also confirm:
 - [ ] Is this the full list of currencies and networks? Add or remove any: ______
 - [ ] **Multipliers:** BTC ×1.5 and ETH ×2.3 are copied from their screen. Are these correct, and what exactly do they multiply? ______

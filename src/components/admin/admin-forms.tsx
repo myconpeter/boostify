@@ -1,0 +1,154 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+
+import {
+  adjustWalletAction,
+  cancelPaymentAction,
+  confirmPaymentAction,
+  setUserAdminAction,
+  setUserDisabledAction,
+  type AdminState,
+} from "@/lib/actions/admin-actions";
+import { cn } from "@/lib/utils";
+
+const input = "h-11 w-full rounded-lg border border-[#eceef1] bg-[#f6f7f9] px-3 text-[14px] outline-none focus:border-[#252629]";
+
+function Result({ state }: { state: AdminState }) {
+  if (state.error) return <p role="alert" className="rounded-md bg-[#fdecec] px-3 py-2 text-[13px] text-[#c4262e]">{state.error}</p>;
+  if (state.ok) return <p role="status" className="rounded-md bg-[#e7f8ee] px-3 py-2 text-[13px] text-[#18a050]">{state.ok}</p>;
+  return null;
+}
+
+function Submit({ pending, children, tone = "brand", className }: { pending: boolean; children: React.ReactNode; tone?: "brand" | "dark" | "danger" | "grey"; className?: string }) {
+  const t = { brand: "btn-brand", dark: "bg-[#252629] text-white", danger: "bg-[#c4262e] text-white", grey: "bg-[#f6f7f9] text-[#252629]" }[tone];
+  return (
+    <button type="submit" disabled={pending} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[14px] disabled:opacity-60", t, className)}>
+      {pending && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+/** Top up or deduct a user's wallet / referral balance, with a required reason. */
+export function AdjustWalletForm({ userId }: { userId: string }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(adjustWalletAction, {});
+  const [direction, setDirection] = useState<"credit" | "debit">("credit");
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.ok) form.current?.reset();
+  }, [state]);
+  return (
+    <form ref={form} action={action} className="space-y-3 p-5">
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="direction" value={direction} />
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#f6f7f9] p-1 text-[14px]">
+        {(["credit", "debit"] as const).map((d) => (
+          <button key={d} type="button" onClick={() => setDirection(d)} className={cn("rounded-md py-2", direction === d ? "bg-white text-[#252629] shadow-sm" : "text-[#7b7e85]")}>
+            {d === "credit" ? "Top up" : "Deduct"}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-[13px] text-[#7b7e85]">
+          Balance
+          <select name="balance" className={cn(input, "mt-1")} defaultValue="available">
+            <option value="available">Wallet (available)</option>
+            <option value="rewards">Referral balance</option>
+          </select>
+        </label>
+        <label className="block text-[13px] text-[#7b7e85]">
+          Amount (USD)
+          <input name="amountUsd" inputMode="decimal" required placeholder="e.g. 1000" className={cn(input, "mt-1")} />
+        </label>
+      </div>
+      <label className="block text-[13px] text-[#7b7e85]">
+        Reason (saved to the audit log)
+        <input name="reason" required minLength={3} placeholder="e.g. Bank transfer received 19 Nov, ref 4471" className={cn(input, "mt-1")} />
+      </label>
+      <Result state={state} />
+      <Submit pending={pending} tone={direction === "credit" ? "brand" : "dark"} className="w-full">
+        {direction === "credit" ? "Top up balance" : "Deduct from balance"}
+      </Submit>
+    </form>
+  );
+}
+
+export function DisableUserForm({ userId, disabled }: { userId: string; disabled: boolean }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(setUserDisabledAction, {});
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="disable" value={disabled ? "0" : "1"} />
+      {!disabled && <input name="reason" placeholder="Reason for disabling" className={input} />}
+      <Result state={state} />
+      <Submit pending={pending} tone={disabled ? "grey" : "danger"} className="w-full">
+        {disabled ? "Enable account" : "Disable account"}
+      </Submit>
+    </form>
+  );
+}
+
+export function AdminRoleForm({ userId, isAdmin }: { userId: string; isAdmin: boolean }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(setUserAdminAction, {});
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!isAdmin && !confirm("Give this user full admin access, including wallet top-ups?")) e.preventDefault();
+      }}
+      className="space-y-3"
+    >
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="makeAdmin" value={isAdmin ? "0" : "1"} />
+      <Result state={state} />
+      <Submit pending={pending} tone="grey" className="w-full">
+        {isAdmin ? "Remove admin access" : "Make admin"}
+      </Submit>
+    </form>
+  );
+}
+
+/** Confirm / cancel controls for one pending payment order. */
+export function PaymentControls({ orderId }: { orderId: string }) {
+  const [mode, setMode] = useState<"idle" | "confirm" | "cancel">("idle");
+  const [cState, confirmAction, cPending] = useActionState<AdminState, FormData>(confirmPaymentAction, {});
+  const [xState, cancelAction, xPending] = useActionState<AdminState, FormData>(cancelPaymentAction, {});
+  if (cState.ok || xState.ok) return <Result state={cState.ok ? cState : xState} />;
+  if (mode === "idle")
+    return (
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setMode("confirm")} className="btn-brand h-9 rounded-md px-3 text-[13px]">
+          Confirm
+        </button>
+        <button type="button" onClick={() => setMode("cancel")} className="h-9 rounded-md bg-[#f6f7f9] px-3 text-[13px] text-[#252629]">
+          Cancel
+        </button>
+      </div>
+    );
+  if (mode === "confirm")
+    return (
+      <form action={confirmAction} className="min-w-[240px] space-y-2">
+        <input type="hidden" name="orderId" value={orderId} />
+        <input name="txHash" placeholder="Transaction hash (optional)" className={cn(input, "h-9")} />
+        <input name="note" placeholder="Note (optional)" className={cn(input, "h-9")} />
+        <Result state={cState} />
+        <div className="flex gap-2">
+          <Submit pending={cPending} className="h-9">Confirm payment</Submit>
+          <button type="button" onClick={() => setMode("idle")} className="h-9 px-2 text-[13px] text-[#7b7e85]">Back</button>
+        </div>
+      </form>
+    );
+  return (
+    <form action={cancelAction} className="min-w-[240px] space-y-2">
+      <input type="hidden" name="orderId" value={orderId} />
+      <input name="reason" required minLength={3} placeholder="Reason for cancelling" className={cn(input, "h-9")} />
+      <Result state={xState} />
+      <div className="flex gap-2">
+        <Submit pending={xPending} tone="danger" className="h-9">Cancel order</Submit>
+        <button type="button" onClick={() => setMode("idle")} className="h-9 px-2 text-[13px] text-[#7b7e85]">Back</button>
+      </div>
+    </form>
+  );
+}

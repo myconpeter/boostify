@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { contributions, holdings, ledgerEntries, projects, referralRewards, rounds, users } from "@/db/schema";
+import { contributions, holdings, ledgerEntries, paymentOrders, projects, referralRewards, rounds, users, wallets } from "@/db/schema";
 import { getFeaturedRound } from "@/lib/queries";
 import { resolveRoundPricing } from "@/lib/pricing";
 
@@ -67,16 +67,18 @@ export async function getReferralStats(userId: string) {
     .where(eq(users.referredByUserId, userId))
     .orderBy(desc(users.createdAt));
   const rewards = await db
-    .select({ referred: referralRewards.referredUserId, reward: referralRewards.rewardUsd, at: referralRewards.createdAt })
+    .select({ referred: referralRewards.referredUserId, reward: referralRewards.rewardUsd, at: referralRewards.createdAt, claimedAt: referralRewards.claimedAt })
     .from(referralRewards)
     .where(eq(referralRewards.referrerUserId, userId));
   const earnedBy = new Map<string, number>();
   for (const r of rewards) earnedBy.set(r.referred, (earnedBy.get(r.referred) ?? 0) + Number(r.reward));
-  const unclaimed = rewards.reduce((s, r) => s + Number(r.reward), 0);
+  const unclaimed = rewards.filter((r) => !r.claimedAt).reduce((s, r) => s + Number(r.reward), 0);
+  const [w] = await db.select({ rewardsUsd: wallets.rewardsUsd }).from(wallets).where(eq(wallets.userId, userId)).limit(1);
   return {
     code: me?.code ?? null,
     count: invited.length,
     unclaimed,
+    rewardsBalance: Number(w?.rewardsUsd ?? 0),
     history: invited.map((u) => ({ handle: u.handle ?? "—", date: u.createdAt, earned: earnedBy.get(u.id) ?? 0 })),
   };
 }
@@ -98,7 +100,7 @@ export type HistoryRow = {
   kind: string;
   amountUsd: number | null;
   tokens: number | null;
-  status: "Completed" | "Pending";
+  status: "Completed" | "Pending" | "Cancelled";
   hash: string;
 };
 
@@ -114,6 +116,28 @@ const OP: Record<string, string> = {
 };
 
 export async function getHistory(userId: string, limit = 100): Promise<HistoryRow[]> {
+  const orders = await db
+    .select({ id: paymentOrders.id, reference: paymentOrders.reference, amountUsd: paymentOrders.amountUsd, currency: paymentOrders.currency, status: paymentOrders.status, createdAt: paymentOrders.createdAt })
+    .from(paymentOrders)
+    .where(and(eq(paymentOrders.userId, userId), sql`${paymentOrders.status} <> 'paid'`))
+    .orderBy(desc(paymentOrders.createdAt))
+    .limit(limit);
+  const ledger = await getLedgerHistory(userId, limit);
+  const fromOrders: HistoryRow[] = orders.map((o) => ({
+    id: o.id,
+    project: "ATQM",
+    date: o.createdAt,
+    operation: "Payment in " + o.currency,
+    kind: "order",
+    amountUsd: Number(o.amountUsd),
+    tokens: null,
+    status: o.status === "pending" ? "Pending" : "Cancelled",
+    hash: o.reference,
+  }));
+  return [...fromOrders, ...ledger].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, limit);
+}
+
+async function getLedgerHistory(userId: string, limit: number): Promise<HistoryRow[]> {
   const rows = await db
     .select({
       id: ledgerEntries.id,

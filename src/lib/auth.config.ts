@@ -16,6 +16,7 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const protectedPrefixes = [
         "/dashboard",
+        "/admin",
         "/portfolio",
         "/staking",
         "/referrals",

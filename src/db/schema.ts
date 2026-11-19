@@ -86,6 +86,8 @@ export const users = pgTable("user", {
   marketingOptIn: boolean("marketing_opt_in").default(false).notNull(),
   locale: text("locale").default("en").notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
+  // Set by an admin to block sign-in and all account actions.
+  disabledAt: timestamp("disabled_at", { withTimezone: true }),
 
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
@@ -360,6 +362,10 @@ export const wallets = pgTable("wallet", {
   pendingUsd: numeric("pending_usd", { precision: 20, scale: 2 })
     .default("0")
     .notNull(),
+  // Claimed referral rewards; spendable only on purchases.
+  rewardsUsd: numeric("rewards_usd", { precision: 20, scale: 2 })
+    .default("0")
+    .notNull(),
   externalAddress: text("external_address"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -474,6 +480,7 @@ export const referralRewards = pgTable(
     }),
     rewardUsd: numeric("reward_usd", { precision: 20, scale: 2 }).notNull(),
     ratePercent: numeric("rate_percent", { precision: 10, scale: 4 }).notNull(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("referral_referrer_idx").on(t.referrerUserId)],
@@ -716,5 +723,73 @@ export const chatThreadsRelations = relations(chatThreads, ({ one, many }) => ({
   user: one(users, { fields: [chatThreads.userId], references: [users.id] }),
   messages: many(chatMessages),
 }));
+
+/* ============================================================
+   PAYMENT ORDERS
+   Created when a buyer reaches the payment step. A payment provider
+   webhook (live) or an admin (manual) confirms it, which records the
+   purchase exactly once.
+   ============================================================ */
+
+export const paymentOrderStatusEnum = pgEnum("payment_order_status", [
+  "pending",
+  "paid",
+  "cancelled",
+  "expired",
+]);
+
+export const paymentOrders = pgTable(
+  "payment_order",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    reference: text("reference").notNull().unique(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    roundId: text("round_id")
+      .notNull()
+      .references(() => rounds.id, { onDelete: "cascade" }),
+    amountUsd: numeric("amount_usd", { precision: 20, scale: 2 }).notNull(),
+    method: text("method").notNull(),
+    currency: text("currency").notNull(),
+    network: text("network").notNull(),
+    payAmount: numeric("pay_amount", { precision: 38, scale: 8 }).notNull(),
+    depositAddress: text("deposit_address").notNull(),
+    status: paymentOrderStatusEnum("status").default("pending").notNull(),
+    contributionId: text("contribution_id").references(() => contributions.id, { onDelete: "set null" }),
+    txHash: text("tx_hash"),
+    confirmedBy: text("confirmed_by").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("payment_order_user_idx").on(t.userId), index("payment_order_status_idx").on(t.status)],
+);
+
+/* ============================================================
+   ADMIN AUDIT
+   Every admin action is recorded with who did it and why.
+   ============================================================ */
+
+export const adminActions = pgTable(
+  "admin_action",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    adminId: text("admin_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    targetUserId: text("target_user_id").references(() => users.id, { onDelete: "set null" }),
+    amountUsd: numeric("amount_usd", { precision: 20, scale: 2 }),
+    reason: text("reason"),
+    details: jsonb("details").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("admin_action_created_idx").on(t.createdAt)],
+);
 
 export { sql };

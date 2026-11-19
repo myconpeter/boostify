@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { requireUser } from "@/lib/session";
+import bcrypt from "bcryptjs";
+import { currentActiveUser, requireUser } from "@/lib/session";
 
 const Username = z
   .string()
@@ -29,5 +30,24 @@ export async function setUsernameAction(_prev: UsernameState, formData: FormData
 
   await db.update(users).set({ handle }).where(eq(users.id, user.id));
   revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
+const NewPassword = z.string().min(8, "Use at least 8 characters.").max(128).regex(/[A-Za-z]/, "Include a letter.").regex(/\d/, "Include a number.");
+
+export type PasswordState = { error?: string; ok?: boolean };
+
+/** Change (or, for Google-only accounts, set) the account password. */
+export async function changePasswordAction(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
+  const user = await currentActiveUser();
+  if (!user) return { error: "Please sign in again." };
+  const next = NewPassword.safeParse(formData.get("newPassword"));
+  if (!next.success) return { error: next.error.issues[0].message };
+  if (formData.get("confirmPassword") !== next.data) return { error: "The new passwords don't match." };
+  if (user.passwordHash) {
+    const ok = await bcrypt.compare(String(formData.get("currentPassword") ?? ""), user.passwordHash);
+    if (!ok) return { error: "Your current password is incorrect." };
+  }
+  await db.update(users).set({ passwordHash: await bcrypt.hash(next.data, 10) }).where(eq(users.id, user.id));
   return { ok: true };
 }

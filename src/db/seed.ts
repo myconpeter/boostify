@@ -68,6 +68,7 @@ async function main() {
   console.log("Clearing existing data...");
   await db.execute(sql`
     TRUNCATE TABLE
+      admin_action, payment_order,
       chat_message, chat_thread, faq_item, media_item,
       event_purchase, legion_membership, legion, "event",
       referral_reward, stake, staking_plan,
@@ -318,6 +319,7 @@ async function main() {
   console.log("Seeding users...");
 
   const demoPassword = await bcrypt.hash("demo12345", 10);
+  const adminPassword = await bcrypt.hash("admin12345", 10);
 
   const userRows = await db
     .insert(users)
@@ -329,6 +331,15 @@ async function main() {
         handle: "demoinvestor",
         referralCode: "BOOSTY-DEMO",
         emailVerified: daysAgo(30),
+        isAdmin: false,
+      },
+      {
+        name: "Platform Admin",
+        email: "admin@boostyfi.test",
+        passwordHash: adminPassword,
+        handle: "admin",
+        referralCode: "BOOSTY-ADMIN",
+        emailVerified: daysAgo(60),
         isAdmin: true,
       },
       ...HANDLES.map((h, i) => ({
@@ -342,7 +353,7 @@ async function main() {
     .returning();
 
   const demo = userRows[0];
-  const crowd = userRows.slice(1);
+  const crowd = userRows.slice(2);
 
   await db.insert(wallets).values(
     userRows.map((u) => ({
@@ -804,6 +815,7 @@ async function main() {
   console.log(`  ${purchaseValues.length} legion purchases`);
   console.log("");
   console.log("  Demo login:  demo@boostyfi.test  /  demo12345");
+  console.log("  Admin login: admin@boostyfi.test /  admin12345");
   console.log("");
 
   process.exit(0);

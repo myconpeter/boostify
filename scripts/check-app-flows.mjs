@@ -65,7 +65,8 @@ await buy.getByRole("button", { name: "Next" }).click();
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${OUT}/buy-3.png` });
 r.step3Instruction = (await buy.getByText(/^Enter .* BTC and send/).innerText().catch(() => "missing"));
-await Promise.all([p.waitForURL(/receipt/, { timeout: 30000 }), buy.getByRole("button", { name: "Simulate confirmed payment" }).click()]);
+await buy.getByRole("button", { name: "Simulate confirmed payment" }).click();
+await Promise.all([p.waitForURL(/receipt/, { timeout: 30000 }), buy.getByRole("link", { name: "View receipt" }).click({ timeout: 20000 })]);
 r.afterSimulate = new URL(p.url()).pathname;
 
 // Tokens: gift

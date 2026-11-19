@@ -8,6 +8,7 @@ import { RefImage } from "@/components/ref-image";
 import { CountdownDHM } from "@/components/landing/countdown-dhm";
 import { AtqmCard, TabPanels } from "@/components/app/client-bits";
 import { BuyButton } from "@/components/app/buy-button";
+import { ClaimButton } from "@/components/app/claim-button";
 import { HistoryTable } from "@/components/app/history-table";
 import { Card, CardHead, EmptyRow, PoolCard, SectionLink, T, money } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
@@ -71,12 +72,7 @@ export default async function OverviewPage() {
                 <p className={cn(T.body, "text-[#b5b8bd]")}>{refs.count} referrals</p>
                 <p className={cn(T.big, "mt-2")}>{money(refs.unclaimed, { cents: refs.unclaimed % 1 !== 0 })}</p>
               </div>
-              <Link
-                href="/dashboard/referrals"
-                className={cn(T.body, "mt-4 flex h-14 items-center justify-center", refs.unclaimed > 0 ? "btn-brand" : "bg-[#f8e98a] text-[#a89a5a]")}
-              >
-                Claim
-              </Link>
+              <ClaimButton amount={refs.unclaimed} className="mt-4" />
             </div>
           </div>
         </Card>

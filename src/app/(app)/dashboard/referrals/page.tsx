@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { requireUser } from "@/lib/session";
 import { getReferralStats } from "@/lib/app-data";
 import { CopyButton } from "@/components/app/client-bits";
+import { ClaimButton } from "@/components/app/claim-button";
 import { ReferralHistory } from "@/components/app/referral-history";
 import { Card, PageTitle, T, money } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
@@ -45,15 +46,13 @@ export default async function ReferralsPage() {
             <p className={cn(T.body, "text-[#c4c6cb]")}>{refs.count} referrals</p>
             <p className={cn(T.big, "mt-3")}>{money(refs.unclaimed, { cents: refs.unclaimed % 1 !== 0 })}</p>
           </div>
-          <button type="button" disabled={refs.unclaimed <= 0} className={cn(T.body, "h-14", refs.unclaimed > 0 ? "btn-brand" : "bg-[#e8eaed] text-[#b5b8bd]")}>
-            Claim
-          </button>
+          <ClaimButton amount={refs.unclaimed} />
         </Card>
         <Card className="flex flex-col">
           <p className={cn(T.body, "border-b border-[#eceef1] px-6 py-5 text-[#252629]")}>Available for purchases</p>
           <div className="flex-1 px-6 py-6">
             <p className={cn(T.body, "text-[#c4c6cb]")}>Claim your rewards to use them for purchases on BoostyFi.</p>
-            <p className={cn(T.big, "mt-2")}>$0.00</p>
+            <p className={cn(T.big, "mt-2")}>{money(refs.rewardsBalance, { cents: true })}</p>
           </div>
           <Link href="/#round" className={cn(T.body, "btn-brand flex h-14 items-center justify-center")}>
             Use rewards

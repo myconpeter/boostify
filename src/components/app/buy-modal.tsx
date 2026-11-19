@@ -1,11 +1,20 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, ChevronLeft, Copy, Headphones, Loader2, RefreshCw, Users, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, ChevronLeft, Copy, Headphones, Loader2, RefreshCw, Users, X } from "lucide-react";
 import qrcode from "qrcode-generator";
 
-import { buyRoundAction, type PurchaseState } from "@/lib/actions/purchase-actions";
+import {
+  cancelMyOrderAction,
+  createPaymentOrderAction,
+  getPaymentOrderAction,
+  simulatePaymentAction,
+  type OrderView,
+} from "@/lib/actions/purchase-actions";
+import { CURRENCIES, METHODS, type Currency } from "@/lib/payments";
 import { TokenIcon } from "@/components/token-icon";
 import { cn } from "@/lib/utils";
 
@@ -26,31 +35,7 @@ export function openBuy(req: BuyRequest) {
   window.dispatchEvent(new CustomEvent<BuyRequest>("open-buy", { detail: req }));
 }
 
-type Currency = { code: string; name: string; color: string; mult?: string; usd: number; networks: string[] };
-const CURRENCIES: Currency[] = [
-  { code: "USDT", name: "Tether", color: "#26a17b", usd: 1, networks: ["Ethereum (ERC-20)", "Tron (TRC-20)", "BSC (BEP-20)"] },
-  { code: "USDC", name: "USD Coin", color: "#2775ca", usd: 1, networks: ["Ethereum (ERC-20)", "BSC (BEP-20)"] },
-  { code: "BNB", name: "BNB", color: "#f3ba2f", usd: 600, networks: ["BSC (BEP-20)"] },
-  { code: "TRX", name: "Tron", color: "#ff060a", usd: 0.12, networks: ["Tron (TRC-20)"] },
-  { code: "BTC", name: "Bitcoin", color: "#f7931a", mult: "×1.5", usd: 60990, networks: ["Bitcoin"] },
-  { code: "ETH", name: "Ethereum", color: "#627eea", mult: "×2.3", usd: 2400, networks: ["Ethereum (ERC-20)"] },
-];
-const METHODS = [
-  { id: "tronlink", label: "TronLink" },
-  { id: "payx", label: "PayX" },
-  { id: "referral", label: "Referral balance" },
-];
-
-/* Placeholder deposit addresses. They are deliberately not valid wallet
-   addresses; a real PSP issues one per order in live mode. */
-const DEMO_ADDRESS: Record<string, string> = {
-  Bitcoin: "bc1q-demo-address-do-not-send-0000000000000000",
-  "Ethereum (ERC-20)": "0xDEMO0000000000000000000000000000DoNotSend",
-  "Tron (TRC-20)": "TDEMO000000000000000000000000DoNotSend",
-  "BSC (BEP-20)": "0xDEMO0000000000000000000000000000DoNotSend",
-};
-
-export function BuyModal({ demoMode }: { demoMode: boolean }) {
+export function BuyModal(_props: { demoMode?: boolean } = {}) {
   const [req, setReq] = useState<BuyRequest | null>(null);
   const [step, setStep] = useState(1);
   const [method, setMethod] = useState("payx");
@@ -58,12 +43,18 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
   const [network, setNetwork] = useState(CURRENCIES[0].networks[0]);
   const [amount, setAmount] = useState("");
   const [codeOpen, setCodeOpen] = useState(false);
+  const [order, setOrder] = useState<OrderView | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [creating, startCreate] = useTransition();
+  const router = useRouter();
 
   useEffect(() => {
     const onOpen = (e: Event) => {
       setReq((e as CustomEvent<BuyRequest>).detail);
       setStep(1);
       setAmount("");
+      setOrder(null);
+      setErr(null);
     };
     window.addEventListener("open-buy", onOpen);
     return () => window.removeEventListener("open-buy", onOpen);
@@ -177,15 +168,33 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
                       <p className={cn(B, "mt-3 text-[#7b7e85]")}>
                         The minimum purchase amount is {req.minimum.toLocaleString("en-US")} USDT for this offer. There is no maximum contribution.
                       </p>
-                      <PrimaryBtn onClick={() => setStep(3)} disabled={!valid} className="mt-10">
-                        Next
+                      {err && <p className="mt-4 rounded-md bg-[#fdecec] px-3 py-2 text-[14px] text-[#c4262e]">{err}</p>}
+                      <PrimaryBtn
+                        onClick={() =>
+                          startCreate(async () => {
+                            setErr(null);
+                            const res = await createPaymentOrderAction({ roundSlug: req.roundSlug, amountUsd: usd, method, currency: cur.code, network });
+                            if ("error" in res) return setErr(res.error);
+                            if ("paidFromRewards" in res) {
+                              setReq(null);
+                              router.push(`/rounds/${res.roundSlug}/receipt?amount=${usd}`);
+                              return;
+                            }
+                            setOrder(res.order);
+                            setStep(3);
+                          })
+                        }
+                        disabled={!valid || creating}
+                        className="mt-10"
+                      >
+                        {creating ? "Preparing payment…" : "Next"}
                       </PrimaryBtn>
                       <BackBtn onClick={() => setStep(1)} />
                     </>
                   )}
 
-                  {step === 3 && (
-                    <PaymentStep req={req} usd={usd} tokens={tokens} cur={cur} network={network} method={method} demoMode={demoMode} onBack={() => setStep(2)} />
+                  {step === 3 && order && (
+                    <PaymentStep req={req} tokens={tokens} cur={cur} order={order} onOrder={setOrder} onBack={() => setStep(2)} onClose={() => setReq(null)} />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -226,70 +235,87 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
 
 function PaymentStep({
   req,
-  usd,
   tokens,
   cur,
-  network,
-  method,
-  demoMode,
+  order,
+  onOrder,
   onBack,
+  onClose,
 }: {
   req: BuyRequest;
-  usd: number;
   tokens: number;
   cur: Currency;
-  network: string;
-  method: string;
-  demoMode: boolean;
+  order: OrderView;
+  onOrder: (o: OrderView) => void;
   onBack: () => void;
+  onClose: () => void;
 }) {
-  const address = DEMO_ADDRESS[network] ?? DEMO_ADDRESS.Bitcoin;
-  const due = cur.usd === 1 ? usd.toFixed(2) : (usd / cur.usd).toFixed(8);
-  const [state, action, pending] = useActionState<PurchaseState, FormData>(buyRoundAction, {});
   const [copied, setCopied] = useState(false);
+  const [busy, startBusy] = useTransition();
+  const [msg, setMsg] = useState<string | null>(null);
+
+  // Poll until the payment is confirmed (provider webhook or admin).
+  useEffect(() => {
+    if (order.status !== "pending") return;
+    const id = setInterval(async () => {
+      const fresh = await getPaymentOrderAction(order.id);
+      if (fresh && fresh.status !== order.status) onOrder(fresh);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [order.id, order.status, onOrder]);
+
+  const paid = order.status === "paid";
+  const closed = order.status === "cancelled" || order.status === "expired";
 
   return (
     <>
       <StepHead title="Payment" step={3} className="mt-6" />
       <Summary req={req} tokens={tokens} />
-      <Tile className="mt-2" label="Total to pay" value={`$${usd.toLocaleString("en-US")}`} />
+      <Tile className="mt-2" label="Total to pay" value={`$${order.amountUsd.toLocaleString("en-US")}`} />
+      <Tile className="mt-2" label="Order reference" value={<span className="font-mono">{order.reference}</span>} />
 
-      {method === "referral" ? (
-        <div className={cn(B, "mt-2 rounded-lg bg-[#f6f7f9] px-4 py-5 text-[#7b7e85]")}>
-          Your referral balance is $0.00, which does not cover this purchase. Choose another payment method.
+      <div className={cn("mt-2 rounded-lg px-4 py-4", paid ? "bg-[#e7f8ee]" : "bg-[#f6f7f9]")}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className={cn(B, "text-[#7b7e85]")}>Payment status</span>
+          <span className={cn(B, "flex items-center gap-2 rounded-lg bg-white px-4 py-2", paid ? "text-[#18a050]" : "text-[#7b7e85]")}>
+            {paid ? <CheckCircle2 className="size-5" /> : closed ? <X className="size-5" /> : <RefreshCw className="size-5 animate-spin text-[#252629] [animation-duration:2.4s]" />}
+            {paid ? "Payment confirmed" : closed ? "Order cancelled" : "Waiting for payment"}
+          </span>
         </div>
-      ) : (
-        <>
-          <div className="mt-2 rounded-lg bg-[#f6f7f9] px-4 py-4">
-            <div className="flex items-center justify-between gap-4">
-              <span className={cn(B, "text-[#7b7e85]")}>Payment status</span>
-              <span className={cn(B, "flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-[#7b7e85]")}>
-                <RefreshCw className="size-5 animate-spin text-[#252629] [animation-duration:2.4s]" /> Waiting for payment
-              </span>
-            </div>
-            <p className={cn(B, "mt-4 max-w-[480px] text-[#7b7e85]")}>
-              We&apos;re waiting for your payment. The transaction status will update automatically once the payment is detected and confirmed.
-            </p>
-          </div>
+        <p className={cn(B, "mt-4 max-w-[480px] text-[#7b7e85]")}>
+          {paid
+            ? "Your payment has been received and your tokens have been added to your balance."
+            : closed
+              ? "This order was cancelled. Go back to start a new one."
+              : "We're waiting for your payment. The transaction status will update automatically once the payment is detected and confirmed."}
+        </p>
+        {paid && (
+          <Link href={`/rounds/${req.roundSlug}/receipt?amount=${order.amountUsd}`} onClick={onClose} className={cn(B, "btn-brand mt-4 inline-flex h-12 items-center rounded-lg px-6")}>
+            View receipt
+          </Link>
+        )}
+      </div>
 
+      {!paid && !closed && (
+        <>
           <div className="mt-6 flex items-center gap-4">
-            <Qr value={address} />
+            <Qr value={order.address} />
             <div className="min-w-0 flex-1">
               <p className="text-[clamp(19px,1.25vw,24px)] text-[#252629]">
-                Address {cur.code}-{network.split(" ")[0]}
+                Address {order.currency}-{order.network.split(" ")[0]}
               </p>
               <button
                 type="button"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(address);
+                    await navigator.clipboard.writeText(order.address);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
                   } catch {}
                 }}
                 className={cn(B, "mt-4 flex h-14 w-full items-center gap-3 rounded-lg bg-[#f6f7f9] px-4 text-left text-[#252629]")}
               >
-                <span className="min-w-0 flex-1 truncate">{address}</span>
+                <span className="min-w-0 flex-1 truncate">{order.address}</span>
                 {copied ? <Check className="size-4 text-[#18c25a]" /> : <Copy className="size-4 text-[#7b7e85]" />}
               </button>
             </div>
@@ -301,10 +327,11 @@ function PaymentStep({
               {[
                 "Copy the wallet address above.",
                 `Open your crypto wallet and select ${cur.code}.`,
-                `Select the ${network} network.`,
-                `Enter ${due} ${cur.code} and send the payment.`,
+                `Select the ${order.network} network.`,
+                `Enter ${order.payAmount} ${order.currency} and send the payment.`,
+                `Add the reference ${order.reference} to the payment note if your wallet allows it.`,
                 "Wait for the transaction to be confirmed.",
-                `This wallet address is only for receiving ${cur.code}. Sending any other cryptocurrency to this address will result in loss of assets.`,
+                `This wallet address is only for receiving ${order.currency}. Sending any other cryptocurrency to this address will result in loss of assets.`,
               ].map((t) => (
                 <li key={t} className="flex gap-2">
                   <span className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-[#f4cf03]" />
@@ -314,21 +341,47 @@ function PaymentStep({
             </ul>
           </div>
 
-          {demoMode && (
-            <form action={action} className="mt-4 rounded-lg border border-dashed border-[#c4c6cb] p-4">
-              <p className="text-[13px] text-[#7b7e85]">Demo mode: no real payments are processed and the address above is a placeholder. Do not send funds.</p>
-              <input type="hidden" name="roundSlug" value={req.roundSlug} />
-              <input type="hidden" name="amountUsd" value={String(usd)} />
-              <button type="submit" disabled={pending} className="mt-3 inline-flex h-11 items-center gap-2 rounded-md bg-[#252629] px-4 text-[14px] text-white disabled:opacity-60">
-                {pending && <Loader2 className="size-4 animate-spin" />} Simulate confirmed payment
+          {order.demo && (
+            <div className="mt-4 rounded-lg border border-dashed border-[#c4c6cb] p-4">
+              <p className="text-[13px] text-[#7b7e85]">Demo mode: no real payments are processed and the address above is a placeholder. Do not send funds. An admin can confirm this order, or simulate it here.</p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  startBusy(async () => {
+                    setMsg(null);
+                    const r = await simulatePaymentAction(order.id);
+                    if (r.error) return setMsg(r.error);
+                    const fresh = await getPaymentOrderAction(order.id);
+                    if (fresh) onOrder(fresh);
+                  })
+                }
+                className="mt-3 inline-flex h-11 items-center gap-2 rounded-md bg-[#252629] px-4 text-[14px] text-white disabled:opacity-60"
+              >
+                {busy && <Loader2 className="size-4 animate-spin" />} Simulate confirmed payment
               </button>
-              {state.error && <p className="mt-2 text-[13px] text-[#e5484d]">{state.error}</p>}
-            </form>
+            </div>
           )}
+          {msg && <p className="mt-2 text-[13px] text-[#e5484d]">{msg}</p>}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              startBusy(async () => {
+                const r = await cancelMyOrderAction(order.id);
+                if (r.error) return setMsg(r.error);
+                const fresh = await getPaymentOrderAction(order.id);
+                if (fresh) onOrder(fresh);
+              })
+            }
+            className="mt-4 text-[14px] text-[#7b7e85] underline underline-offset-4 hover:text-[#252629]"
+          >
+            Cancel this order
+          </button>
         </>
       )}
 
-      <BackBtn onClick={onBack} />
+      {!paid && <BackBtn onClick={onBack} />}
     </>
   );
 }

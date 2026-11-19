@@ -68,7 +68,7 @@ export function HistoryTable({ rows, compact }: { rows: HistoryRow[]; compact?: 
                 <td className="px-4 py-4 tabular-nums">{r.amountUsd != null ? `$${r.amountUsd.toLocaleString("en-US")}` : "—"}</td>
                 <td className="px-4 py-4 tabular-nums">{r.tokens != null ? r.tokens.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</td>
                 <td className="px-4 py-4">
-                  <span className={cn("rounded-full px-2 py-1 text-[0.85em]", r.status === "Completed" ? "bg-[#dff7e6] text-[#18c25a]" : "bg-[#fffbe5] text-[#8a6a00]")}>{r.status}</span>
+                  <span className={cn("rounded-full px-2 py-1 text-[0.85em]", r.status === "Completed" ? "bg-[#dff7e6] text-[#18c25a]" : r.status === "Pending" ? "bg-[#fffbe5] text-[#8a6a00]" : "bg-[#f1f2f4] text-[#7b7e85]")}>{r.status}</span>
                 </td>
                 <td className="px-6 py-4 text-right font-mono text-[0.85em] text-[#7b7e85]">{r.hash}</td>
               </tr>
