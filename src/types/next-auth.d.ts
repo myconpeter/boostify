@@ -5,13 +5,11 @@ declare module "next-auth" {
     user: {
       id: string;
       handle?: string | null;
-      isAdmin?: boolean;
     } & DefaultSession["user"];
   }
 
   interface User {
     handle?: string | null;
-    isAdmin?: boolean;
   }
 }
 
@@ -19,6 +17,5 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     handle?: string | null;
-    isAdmin?: boolean;
   }
 }

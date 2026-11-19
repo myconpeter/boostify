@@ -2,15 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/lib/admin-auth";
 import { getUserDetail } from "@/lib/admin-data";
 import { Badge, fmtDate, Panel, Stat, Table, usd } from "@/components/admin/admin-ui";
-import { AdjustWalletForm, AdminRoleForm, DisableUserForm, PaymentControls } from "@/components/admin/admin-forms";
+import { AdjustWalletForm, DeleteUserForm, DisableUserForm, EditUserForm, PaymentControls } from "@/components/admin/admin-forms";
 
 export const metadata = { title: "User" };
 
 export default async function AdminUserDetail({ params }: PageProps<"/admin/users/[id]">) {
-  const me = await requireAdmin();
+  await requireAdmin();
   const { id } = await params;
   const u = await getUserDetail(id);
   if (!u) notFound();
@@ -23,7 +23,6 @@ export default async function AdminUserDetail({ params }: PageProps<"/admin/user
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-[28px] text-[#252629] sm:text-[32px]">{u.handle ?? u.name ?? u.email}</h1>
-          {u.isAdmin && <Badge tone="dark">Admin</Badge>}
           {u.disabledAt ? <Badge tone="red">Disabled {fmtDate(u.disabledAt, false)}</Badge> : <Badge tone="green">Active</Badge>}
         </div>
         <p className="mt-1 text-[14px] text-[#7b7e85]">
@@ -101,34 +100,33 @@ export default async function AdminUserDetail({ params }: PageProps<"/admin/user
         </div>
 
         <div className="space-y-6">
+          <Panel title="Edit details">
+            <EditUserForm userId={u.id} name={u.name ?? ""} handle={u.handle ?? ""} email={u.email ?? ""} emailVerified={Boolean(u.emailVerified)} />
+          </Panel>
           <Panel title="Top up or deduct">
             <AdjustWalletForm userId={u.id} />
           </Panel>
           <Panel title="Account">
             <div className="space-y-4 p-5">
-              {u.id === me.id ? (
-                <p className="text-[14px] text-[#7b7e85]">This is your own account. Another admin must change its status or role.</p>
-              ) : (
-                <>
-                  <DisableUserForm userId={u.id} disabled={Boolean(u.disabledAt)} />
-                  <AdminRoleForm userId={u.id} isAdmin={u.isAdmin} />
-                </>
-              )}
+              <DisableUserForm userId={u.id} disabled={Boolean(u.disabledAt)} />
             </div>
+          </Panel>
+          <Panel title="Delete user">
+            <DeleteUserForm userId={u.id} confirmText={u.email ?? u.handle ?? ""} />
           </Panel>
           <Panel title="Admin history for this user">
             {u.audit.length === 0 ? (
               <p className="py-8 text-center text-[14px] text-[#b5b8bd]">No admin actions yet.</p>
             ) : (
               <ul className="divide-y divide-[#eceef1]">
-                {u.audit.map(({ a, actorHandle, actor }) => (
+                {u.audit.map(({ a }) => (
                   <li key={a.id} className="px-5 py-3 text-[13px]">
                     <p className="text-[#252629]">
                       {a.action.replace(".", " ")}
                       {a.amountUsd && <span className="tabular-nums"> · {usd(Number(a.amountUsd))}</span>}
                     </p>
                     <p className="text-[#9a9da4]">
-                      {actorHandle ?? actor} · {fmtDate(a.createdAt)}
+                      {fmtDate(a.createdAt)}
                       {a.reason && ` · ${a.reason}`}
                     </p>
                   </li>

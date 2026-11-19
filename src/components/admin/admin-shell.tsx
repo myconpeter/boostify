@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, CreditCard, History, Wallet, LayoutGrid, ScrollText, Users } from "lucide-react";
+import { LogOut, CreditCard, History, Wallet, LayoutGrid, ScrollText, Users } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { adminLogoutAction } from "@/lib/actions/admin-auth-actions";
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
@@ -26,9 +27,11 @@ export function AdminShell({ children, pending, adminLabel }: { children: React.
           <Logo href="/admin" />
           <span className="rounded-md bg-[#252629] px-2 py-1 text-[12px] font-semibold tracking-wide text-[#f4cf03] uppercase">Admin</span>
           <span className="ml-auto hidden truncate text-[14px] text-[#7b7e85] sm:block">{adminLabel}</span>
-          <Link href="/dashboard" className="ml-auto inline-flex h-10 items-center gap-2 rounded-lg bg-[#f6f7f9] px-3 text-[14px] text-[#252629] hover:bg-[#eceef1] sm:ml-0">
-            <ArrowLeft className="size-4" /> <span className="hidden sm:inline">Back to app</span>
-          </Link>
+          <form action={adminLogoutAction} className="ml-auto sm:ml-0">
+            <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#f6f7f9] px-3 text-[14px] text-[#252629] hover:bg-[#eceef1]">
+              <LogOut className="size-4" /> <span className="hidden sm:inline">Log out</span>
+            </button>
+          </form>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-t border-[#eceef1] px-3 py-2 [scrollbar-width:none] lg:hidden">
           {NAV.map(({ href, label }) => (

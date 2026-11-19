@@ -55,10 +55,36 @@ const demo0 = await user(DEMO);
 const round0 = await round();
 const hold0 = await holding(demo0.id);
 
-/* 1. Non-admin can't see /admin ------------------------------------ */
+async function adminSession(email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD) {
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => console.log("  page error:", e.message));
+  await p.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
+  await p.getByLabel("Email").fill(email);
+  await p.getByLabel("Password").fill(password);
+  await p.getByRole("button", { name: "Sign in" }).click();
+  await p.waitForTimeout(2000);
+  return { ctx, p };
+}
+
+/* 1. Admin is separate from user accounts --------------------------- */
 const c = await session(DEMO, "demo12345");
-const r404 = await c.p.goto(`${BASE}/admin`);
-check("customer gets 404 on /admin", r404.status() === 404, `status ${r404.status()}`);
+await c.p.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
+check("signed-in customer visiting /admin gets the admin login", new URL(c.p.url()).pathname === "/admin/login");
+await c.p.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });
+check("no Admin link in the app", (await c.p.locator('a[href="/admin"]').count()) === 0);
+const bad = await adminSession(process.env.ADMIN_EMAIL, "wrong-password-1");
+check("wrong admin password rejected", (await bad.p.getByText("Wrong email or password.").count()) > 0 && new URL(bad.p.url()).pathname === "/admin/login");
+await bad.ctx.close();
+const asUser = await adminSession(DEMO, "demo12345");
+check("user credentials don't open admin", new URL(asUser.p.url()).pathname === "/admin/login");
+await asUser.ctx.close();
+const forged = await b.newContext();
+await forged.addCookies([{ name: "bf_admin", value: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.x", url: BASE }]);
+const fp = await forged.newPage();
+await fp.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
+check("forged admin cookie rejected", new URL(fp.url()).pathname === "/admin/login");
+await forged.close();
 
 /* 2. Customer creates a crypto payment order ------------------------ */
 await c.p.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });
@@ -85,7 +111,8 @@ await c.p.goto(`${BASE}/dashboard/history`, { waitUntil: "networkidle" });
 check("pending order listed in History", (await c.p.getByText(order.reference).count()) > 0 && inHistory === 1);
 
 /* 3. Admin confirms it ---------------------------------------------- */
-const a = await session("admin@boostyfi.test", "admin12345");
+const a = await adminSession();
+check("admin signs in at /admin", new URL(a.p.url()).pathname === "/admin");
 await a.p.goto(`${BASE}/admin/payments`, { waitUntil: "networkidle" });
 const row = a.p.locator("tr", { hasText: order.reference });
 await row.getByRole("button", { name: "Confirm" }).click();
@@ -179,10 +206,30 @@ await a.p.getByRole("button", { name: "Enable account" }).click();
 await a.p.getByText("Account enabled.").waitFor({ timeout: 15000 });
 check("re-enabled", (await user(DEMO)).disabled_at === null);
 
-/* 7. Admin can't lock themselves out -------------------------------- */
-const [adm] = await sql`SELECT id FROM "user" WHERE email = 'admin@boostyfi.test'`;
-await a.p.goto(`${BASE}/admin/users/${adm.id}`, { waitUntil: "networkidle" });
-check("no disable/demote controls on own account", (await a.p.getByRole("button", { name: "Disable account" }).count()) === 0);
+/* 7. Edit and delete a user ------------------------------------------ */
+await a.p.goto(`${BASE}/admin/users/${demo0.id}`, { waitUntil: "networkidle" });
+const edit = a.p.locator("form", { has: a.p.getByRole("button", { name: "Save details" }) });
+await edit.getByLabel("Name", { exact: true }).fill("Demo Renamed");
+await edit.getByRole("button", { name: "Save details" }).click();
+await edit.getByText("Details saved.").waitFor({ timeout: 10000 });
+check("admin edits user details", (await sql`SELECT name FROM "user" WHERE id = ${demo0.id}`)[0].name === "Demo Renamed");
+await edit.getByLabel("Email", { exact: true }).fill("chrisalden@boostyfi.test");
+await edit.getByRole("button", { name: "Save details" }).click();
+await edit.getByText("Another account already uses that email.").waitFor({ timeout: 10000 });
+check("duplicate email refused", (await sql`SELECT email FROM "user" WHERE id = ${demo0.id}`)[0].email === DEMO);
+
+const [victim] = await sql`SELECT id, email FROM "user" WHERE email <> ${DEMO} ORDER BY created_at DESC LIMIT 1`;
+await a.p.goto(`${BASE}/admin/users/${victim.id}`, { waitUntil: "networkidle" });
+await a.p.getByRole("button", { name: "Delete user…" }).click();
+const del = a.p.getByRole("alertdialog", { name: "Confirm delete" });
+await del.getByLabel(/to confirm/).fill("not-the-email");
+await del.getByRole("button", { name: "Type to confirm" }).click();
+await del.getByText(/exactly to confirm/).waitFor({ timeout: 10000 });
+check("delete needs the email typed", (await sql`SELECT count(*)::int AS n FROM "user" WHERE id = ${victim.id}`)[0].n === 1);
+await del.getByLabel(/to confirm/).fill(victim.email);
+await Promise.all([a.p.waitForURL(/\/admin\/users\?deleted=1/, { timeout: 15000 }), del.getByRole("button", { name: "Delete forever" }).click()]);
+check("user deleted", (await sql`SELECT count(*)::int AS n FROM "user" WHERE id = ${victim.id}`)[0].n === 0);
+check("deletion kept in audit log", (await sql`SELECT count(*)::int AS n FROM admin_action WHERE action = 'user.delete' AND details->>'email' = ${victim.email}`)[0].n === 1);
 
 /* 8. Wallet addresses -------------------------------------------- */
 const ETH = "0x52908400098527886E0F7030069857D2E4169EE7";
@@ -219,6 +266,13 @@ for (const route of ["/admin", "/admin/users", "/admin/users?q=demo", "/admin/pa
   const r = await a.p.goto(`${BASE}${route}`);
   check(`admin page ${route}`, r.status() === 200);
 }
+
+/* 10. Logout ------------------------------------------------------- */
+await a.p.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
+await Promise.all([a.p.waitForURL(/\/admin\/login/), a.p.getByRole("button", { name: "Log out" }).click()]);
+await a.p.goto(`${BASE}/admin/payments`, { waitUntil: "networkidle" });
+check("after logout /admin needs sign-in again", new URL(a.p.url()).pathname === "/admin/login");
+check("logins audited", (await sql`SELECT count(*)::int AS n FROM admin_action WHERE action IN ('admin.login', 'admin.login_failed', 'admin.logout')`)[0].n >= 4);
 
 await b.close();
 await sql.end();

@@ -1,8 +1,6 @@
-import { eq } from "drizzle-orm";
-
 import { db } from "@/db";
-import { payAddresses, users } from "@/db/schema";
-import { requireAdmin } from "@/lib/session";
+import { payAddresses } from "@/db/schema";
+import { requireAdmin } from "@/lib/admin-auth";
 import { addressEnvKey, CURRENCIES } from "@/lib/payments";
 import { isDemoPayments } from "@/lib/orders";
 import { fmtDate, PageHead, Panel } from "@/components/admin/admin-ui";
@@ -12,10 +10,7 @@ export const metadata = { title: "Wallets" };
 
 export default async function AdminWallets() {
   await requireAdmin();
-  const rows = await db
-    .select({ a: payAddresses, by: users.handle, byEmail: users.email })
-    .from(payAddresses)
-    .leftJoin(users, eq(users.id, payAddresses.updatedBy));
+  const rows = (await db.select().from(payAddresses)).map((a) => ({ a }));
   const saved = new Map(rows.map((r) => [`${r.a.currency}|${r.a.network}`, r]));
   const demo = isDemoPayments();
 
@@ -54,7 +49,6 @@ export default async function AdminWallets() {
                     {r && (
                       <span className="text-[12px] text-[#9a9da4]">
                         Updated {fmtDate(r.a.updatedAt)}
-                        {(r.by || r.byEmail) && ` by ${r.by ?? r.byEmail}`}
                       </span>
                     )}
                   </div>

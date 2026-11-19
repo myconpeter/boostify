@@ -319,7 +319,6 @@ async function main() {
   console.log("Seeding users...");
 
   const demoPassword = await bcrypt.hash("demo12345", 10);
-  const adminPassword = await bcrypt.hash("admin12345", 10);
 
   const userRows = await db
     .insert(users)
@@ -331,16 +330,6 @@ async function main() {
         handle: "demoinvestor",
         referralCode: "BOOSTY-DEMO",
         emailVerified: daysAgo(30),
-        isAdmin: false,
-      },
-      {
-        name: "Platform Admin",
-        email: "admin@boostyfi.test",
-        passwordHash: adminPassword,
-        handle: "admin",
-        referralCode: "BOOSTY-ADMIN",
-        emailVerified: daysAgo(60),
-        isAdmin: true,
       },
       ...HANDLES.map((h, i) => ({
         name: h,
@@ -353,7 +342,7 @@ async function main() {
     .returning();
 
   const demo = userRows[0];
-  const crowd = userRows.slice(2);
+  const crowd = userRows.slice(1);
 
   await db.insert(wallets).values(
     userRows.map((u) => ({
@@ -815,7 +804,7 @@ async function main() {
   console.log(`  ${purchaseValues.length} legion purchases`);
   console.log("");
   console.log("  Demo login:  demo@boostyfi.test  /  demo12345");
-  console.log("  Admin login: admin@boostyfi.test /  admin12345");
+  console.log("  Admin: go to /admin and sign in with ADMIN_EMAIL / ADMIN_PASSWORD from .env.local");
   console.log("");
 
   process.exit(0);

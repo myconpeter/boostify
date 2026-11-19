@@ -85,7 +85,6 @@ export const users = pgTable("user", {
 
   marketingOptIn: boolean("marketing_opt_in").default(false).notNull(),
   locale: text("locale").default("en").notNull(),
-  isAdmin: boolean("is_admin").default(false).notNull(),
   // Set by an admin to block sign-in and all account actions.
   disabledAt: timestamp("disabled_at", { withTimezone: true }),
 
@@ -760,7 +759,8 @@ export const paymentOrders = pgTable(
     status: paymentOrderStatusEnum("status").default("pending").notNull(),
     contributionId: text("contribution_id").references(() => contributions.id, { onDelete: "set null" }),
     txHash: text("tx_hash"),
-    confirmedBy: text("confirmed_by").references(() => users.id, { onDelete: "set null" }),
+    // "admin" when confirmed in /admin; later a provider name for webhooks.
+    confirmedBy: text("confirmed_by"),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
@@ -779,9 +779,8 @@ export const adminActions = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    adminId: text("admin_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    // "admin" for the env-configured admin, "system" for automatic events.
+    actor: text("actor").notNull().default("admin"),
     action: text("action").notNull(),
     targetUserId: text("target_user_id").references(() => users.id, { onDelete: "set null" }),
     amountUsd: numeric("amount_usd", { precision: 20, scale: 2 }),
@@ -805,7 +804,6 @@ export const payAddresses = pgTable(
     network: text("network").notNull(),
     address: text("address").notNull(),
     enabled: boolean("enabled").notNull().default(true),
-    updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.currency, t.network] })],

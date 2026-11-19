@@ -10,19 +10,19 @@ const num = (v: unknown) => Number(v ?? 0);
 
 export async function getAdminStats() {
   const since = new Date(Date.now() - 7 * 86_400_000);
-  const [[u], [u7], [paid], [pending], [bal], [admins]] = await Promise.all([
+  const [[u], [u7], [paid], [pending], [bal], [disabled]] = await Promise.all([
     db.select({ n: count() }).from(users),
     db.select({ n: count() }).from(users).where(gte(users.createdAt, since)),
     db.select({ n: count(), sum: sql<string>`coalesce(sum(${contributions.amountUsd}),0)` }).from(contributions).where(eq(contributions.status, "confirmed")),
     db.select({ n: count(), sum: sql<string>`coalesce(sum(${paymentOrders.amountUsd}),0)` }).from(paymentOrders).where(eq(paymentOrders.status, "pending")),
     db.select({ avail: sql<string>`coalesce(sum(${wallets.availableUsd}),0)`, rewards: sql<string>`coalesce(sum(${wallets.rewardsUsd}),0)` }).from(wallets),
-    db.select({ n: count() }).from(users).where(eq(users.isAdmin, true)),
+    db.select({ n: count() }).from(users).where(sql`${users.disabledAt} is not null`),
   ]);
   const roundRows = await db.select({ name: rounds.name, slug: rounds.slug, status: rounds.status, raised: rounds.totalRaisedUsd, target: rounds.targetRaisedUsd, holders: rounds.holderCount, closesAt: rounds.closesAt }).from(rounds);
   return {
     users: u.n,
     newUsers7d: u7.n,
-    admins: admins.n,
+    disabled: disabled.n,
     purchases: paid.n,
     purchasedUsd: num(paid.sum),
     pendingOrders: pending.n,
@@ -39,7 +39,6 @@ export async function listUsers({ q, page, filter }: { q?: string; page: number;
     const like = `%${q.trim()}%`;
     conds.push(or(ilike(users.email, like), ilike(users.handle, like), ilike(users.name, like), ilike(users.referralCode, like))!);
   }
-  if (filter === "admins") conds.push(eq(users.isAdmin, true));
   if (filter === "disabled") conds.push(sql`${users.disabledAt} is not null`);
   const where = conds.length ? and(...conds) : undefined;
 
@@ -57,7 +56,6 @@ export async function listUsers({ q, page, filter }: { q?: string; page: number;
         email: users.email,
         handle: users.handle,
         name: users.name,
-        isAdmin: users.isAdmin,
         disabledAt: users.disabledAt,
         createdAt: users.createdAt,
         available: wallets.availableUsd,
@@ -84,7 +82,7 @@ export async function getUserDetail(id: string) {
       email: users.email,
       handle: users.handle,
       name: users.name,
-      isAdmin: users.isAdmin,
+      emailVerified: users.emailVerified,
       disabledAt: users.disabledAt,
       createdAt: users.createdAt,
       referralCode: users.referralCode,
@@ -177,12 +175,10 @@ export async function listLedger({ kind, page, q }: { kind: string; page: number
 }
 
 export async function listAdminActions({ targetUserId, limit = 50, page = 1 }: { targetUserId?: string; limit?: number; page?: number } = {}) {
-  const actor = alias(users, "actor");
   const target = alias(users, "target");
   return db
-    .select({ a: adminActions, actor: actor.email, actorHandle: actor.handle, target: target.email, targetHandle: target.handle })
+    .select({ a: adminActions, target: target.email, targetHandle: target.handle })
     .from(adminActions)
-    .innerJoin(actor, eq(actor.id, adminActions.adminId))
     .leftJoin(target, eq(target.id, adminActions.targetUserId))
     .where(targetUserId ? eq(adminActions.targetUserId, targetUserId) : undefined)
     .orderBy(desc(adminActions.createdAt))

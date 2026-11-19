@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/lib/admin-auth";
 import { listUsers, PAGE_SIZE } from "@/lib/admin-data";
 import { Badge, FilterBar, fmtDate, PageHead, Pager, Panel, Table, usd } from "@/components/admin/admin-ui";
 
@@ -17,7 +17,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
   return (
     <div>
       <PageHead title="Users" sub="Search by email, username, name or referral code. Open a user to top up their wallet." />
-      <FilterBar base="/admin/users" q={q} active={filter} placeholder="Email, username, name or code" tabs={[["all", "All"], ["admins", "Admins"], ["disabled", "Disabled"]]} />
+      <FilterBar base="/admin/users" q={q} active={filter} placeholder="Email, username, name or code" tabs={[["all", "All"], ["disabled", "Disabled"]]} />
       <Panel>
         <Table head={["User", "Joined", "Total paid", "Wallet", "Referral bal.", "Status"]} empty={rows.length ? false : "No users match."}>
           {rows.map((u) => (
@@ -33,7 +33,6 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
               <td className="tabular-nums">{usd(u.available)}</td>
               <td className="tabular-nums">{usd(u.rewards)}</td>
               <td className="space-x-1">
-                {u.isAdmin && <Badge tone="dark">Admin</Badge>}
                 {u.disabledAt ? <Badge tone="red">Disabled</Badge> : <Badge tone="green">Active</Badge>}
               </td>
             </tr>

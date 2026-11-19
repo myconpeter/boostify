@@ -62,6 +62,9 @@ Also confirm:
       Redirect URI to register: `https://YOURDOMAIN/api/auth/callback/google`
       → `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`
 - [ ] 🔒 **AUTH_SECRET** for the live site. Generate a new random one; never reuse the local one.
+- [ ] 🔒 **Admin login** for the live site: choose the admin email and a long password, set them in the
+      hosting settings as `ADMIN_EMAIL`, `ADMIN_PASSWORD`, plus a random `ADMIN_SECRET`
+      (`openssl rand -base64 32`). The admin page is `/admin`. Changing the password signs the admin out everywhere.
 - [ ] **"Continue with Wallet":** which wallets (MetaMask, TronLink, WalletConnect…)?
       🔒 For WalletConnect: Project ID from cloud.walletconnect.com.
 - [ ] 🔒 **AI assistant (iXo / "Ask BoostyFi AI"):** Anthropic API key → `ANTHROPIC_API_KEY`

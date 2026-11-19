@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-full flex-col bg-[#f6f7f9]">
-      <AppTopBar isAdmin={user.isAdmin}>
+      <AppTopBar>
         <LanguageButton />
         <NotificationsButton />
       </AppTopBar>

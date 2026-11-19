@@ -50,7 +50,7 @@ function isActive(pathname: string, href: string) {
 /* Top bar                                                            */
 /* ------------------------------------------------------------------ */
 
-export function AppTopBar({ children, isAdmin }: { children?: React.ReactNode; isAdmin?: boolean }) {
+export function AppTopBar({ children }: { children?: React.ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false);
   const pathname = usePathname();
   useEffect(() => setMobileNav(false), [pathname]);
@@ -64,7 +64,7 @@ export function AppTopBar({ children, isAdmin }: { children?: React.ReactNode; i
         <Logo href="/" />
         <div className="ml-auto flex items-center gap-2.5">
           {children}
-          <AccountPill isAdmin={isAdmin} />
+          <AccountPill />
         </div>
       </div>
       <AnimatePresence>
@@ -90,7 +90,7 @@ export function AppTopBar({ children, isAdmin }: { children?: React.ReactNode; i
   );
 }
 
-function AccountPill({ isAdmin }: { isAdmin?: boolean }) {
+function AccountPill() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -116,11 +116,6 @@ function AccountPill({ isAdmin }: { isAdmin?: boolean }) {
             transition={{ duration: 0.2, ease: EASE }}
             className="absolute top-[calc(100%+8px)] right-0 w-52 rounded-xl bg-white p-1 text-[15px] shadow-[0_20px_50px_-20px_rgb(0_0_0/.3)]"
           >
-            {isAdmin && (
-              <Link href="/admin" className="block rounded-lg px-3 py-2.5 font-medium hover:bg-[#f6f7f9]">
-                Admin
-              </Link>
-            )}
             <Link href="/dashboard/settings" className="block rounded-lg px-3 py-2.5 hover:bg-[#f6f7f9]">
               Settings
             </Link>

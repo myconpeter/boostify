@@ -16,7 +16,6 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const protectedPrefixes = [
         "/dashboard",
-        "/admin",
         "/portfolio",
         "/staking",
         "/referrals",
@@ -40,7 +39,6 @@ export const authConfig = {
       if (user) {
         token.id = user.id;
         token.handle = (user as { handle?: string | null }).handle ?? null;
-        token.isAdmin = (user as { isAdmin?: boolean }).isAdmin ?? false;
       }
       return token;
     },
@@ -48,7 +46,6 @@ export const authConfig = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.handle = (token.handle as string | null) ?? null;
-        session.user.isAdmin = (token.isAdmin as boolean) ?? false;
       }
       return session;
     },

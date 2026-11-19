@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/lib/admin-auth";
 import { LEDGER_KINDS, listLedger, PAGE_SIZE } from "@/lib/admin-data";
 import { Badge, FilterBar, fmtDate, PageHead, Pager, Panel, Table, usd } from "@/components/admin/admin-ui";
 

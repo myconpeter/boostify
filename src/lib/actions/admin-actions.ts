@@ -1,20 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, ne, or, sql } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { adminActions, ledgerEntries, payAddresses, paymentOrders, users, wallets } from "@/db/schema";
 import { addressProblem, findCurrency } from "@/lib/payments";
-import { currentActiveUser } from "@/lib/session";
+import { isAdmin } from "@/lib/admin-auth";
 import { confirmOrder } from "@/lib/orders";
 
 export type AdminState = { error?: string; ok?: string };
 
+/** Every action re-checks the admin cookie; server actions are public endpoints. */
 async function admin() {
-  const u = await currentActiveUser();
-  return u?.isAdmin ? u : null;
+  return (await isAdmin()) ? { id: "admin" } : null;
 }
 
 function refresh(userId?: string) {
@@ -66,10 +68,10 @@ export async function adjustWalletAction(_prev: AdminState, formData: FormData):
       kind: balance === "rewards" ? "adjustment" : direction === "credit" ? "deposit" : "withdrawal",
       amountUsd: amt,
       description: direction === "credit" ? `Top-up by support (${label})` : `Deduction by support (${label})`,
-      metadata: { adminId: me.id, reason, balance, direction },
+      metadata: { by: "admin", reason, balance, direction },
     });
     await tx.insert(adminActions).values({
-      adminId: me.id,
+      actor: "admin",
       action: `wallet.${direction}`,
       targetUserId: userId,
       amountUsd: amt,
@@ -92,26 +94,12 @@ export async function setUserDisabledAction(_prev: AdminState, formData: FormDat
   const userId = String(formData.get("userId") ?? "");
   const disable = formData.get("disable") === "1";
   const reason = String(formData.get("reason") ?? "").trim();
-  if (userId === me.id) return { error: "You can't disable your own account." };
   if (disable && reason.length < 3) return { error: "Give a short reason for disabling this account." };
   const done = await db.update(users).set({ disabledAt: disable ? new Date() : null }).where(eq(users.id, userId)).returning({ id: users.id });
   if (!done.length) return { error: "User not found." };
-  await db.insert(adminActions).values({ adminId: me.id, action: disable ? "user.disable" : "user.enable", targetUserId: userId, reason: reason || null });
+  await db.insert(adminActions).values({ actor: "admin", action: disable ? "user.disable" : "user.enable", targetUserId: userId, reason: reason || null });
   refresh(userId);
   return { ok: disable ? "Account disabled. The user is signed out on their next request." : "Account enabled." };
-}
-
-export async function setUserAdminAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  const me = await admin();
-  if (!me) return { error: "Not allowed." };
-  const userId = String(formData.get("userId") ?? "");
-  const makeAdmin = formData.get("makeAdmin") === "1";
-  if (userId === me.id && !makeAdmin) return { error: "You can't remove your own admin access." };
-  const done = await db.update(users).set({ isAdmin: makeAdmin }).where(eq(users.id, userId)).returning({ id: users.id });
-  if (!done.length) return { error: "User not found." };
-  await db.insert(adminActions).values({ adminId: me.id, action: makeAdmin ? "user.grant_admin" : "user.revoke_admin", targetUserId: userId });
-  refresh(userId);
-  return { ok: makeAdmin ? "Admin access granted." : "Admin access removed." };
 }
 
 /* ------------------------------------------------------------------ */
@@ -122,7 +110,7 @@ export async function confirmPaymentAction(_prev: AdminState, formData: FormData
   const orderId = String(formData.get("orderId") ?? "");
   const txHash = String(formData.get("txHash") ?? "").trim() || undefined;
   const note = String(formData.get("note") ?? "").trim() || undefined;
-  const res = await confirmOrder(orderId, { adminId: me.id, txHash, note });
+  const res = await confirmOrder(orderId, { byAdmin: true, txHash, note });
   if (!res.ok) return { error: res.error };
   refresh();
   revalidatePath("/");
@@ -137,11 +125,11 @@ export async function cancelPaymentAction(_prev: AdminState, formData: FormData)
   if (reason.length < 3) return { error: "Give a short reason for cancelling." };
   const [o] = await db
     .update(paymentOrders)
-    .set({ status: "cancelled", resolvedAt: new Date(), confirmedBy: me.id, note: reason })
+    .set({ status: "cancelled", resolvedAt: new Date(), confirmedBy: "admin", note: reason })
     .where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.status, "pending")))
     .returning();
   if (!o) return { error: "This payment was already handled." };
-  await db.insert(adminActions).values({ adminId: me.id, action: "payment.cancel", targetUserId: o.userId, amountUsd: o.amountUsd, reason, details: { orderId, reference: o.reference } });
+  await db.insert(adminActions).values({ actor: "admin", action: "payment.cancel", targetUserId: o.userId, amountUsd: o.amountUsd, reason, details: { orderId, reference: o.reference } });
   refresh();
   return { ok: "Payment order cancelled." };
 }
@@ -165,15 +153,15 @@ export async function saveWalletAddressAction(_prev: AdminState, formData: FormD
   if (intent === "remove") {
     if (!before) return { error: "Nothing saved to remove." };
     await db.delete(payAddresses).where(where);
-    await db.insert(adminActions).values({ adminId: me.id, action: "address.remove", details: { currency, network, address: before.address } });
+    await db.insert(adminActions).values({ actor: "admin", action: "address.remove", details: { currency, network, address: before.address } });
     refreshWallets();
     return { ok: "Address removed." };
   }
 
   if (intent === "toggle") {
     if (!before) return { error: "Save an address first." };
-    await db.update(payAddresses).set({ enabled: !before.enabled, updatedBy: me.id, updatedAt: new Date() }).where(where);
-    await db.insert(adminActions).values({ adminId: me.id, action: before.enabled ? "address.disable" : "address.enable", details: { currency, network, address: before.address } });
+    await db.update(payAddresses).set({ enabled: !before.enabled, updatedAt: new Date() }).where(where);
+    await db.insert(adminActions).values({ actor: "admin", action: before.enabled ? "address.disable" : "address.enable", details: { currency, network, address: before.address } });
     refreshWallets();
     return { ok: before.enabled ? "Turned off. Buyers can't pick this option now." : "Turned on. Buyers can pay this way again." };
   }
@@ -184,9 +172,9 @@ export async function saveWalletAddressAction(_prev: AdminState, formData: FormD
   if (before?.address === address) return { ok: "No change." };
   await db
     .insert(payAddresses)
-    .values({ currency, network, address, enabled: true, updatedBy: me.id })
-    .onConflictDoUpdate({ target: [payAddresses.currency, payAddresses.network], set: { address, updatedBy: me.id, updatedAt: new Date() } });
-  await db.insert(adminActions).values({ adminId: me.id, action: "address.set", details: { currency, network, address, previous: before?.address ?? null } });
+    .values({ currency, network, address, enabled: true })
+    .onConflictDoUpdate({ target: [payAddresses.currency, payAddresses.network], set: { address, updatedAt: new Date() } });
+  await db.insert(adminActions).values({ actor: "admin", action: "address.set", details: { currency, network, address, previous: before?.address ?? null } });
   refreshWallets();
   return { ok: "Address saved. New orders use it right away." };
 }
@@ -194,4 +182,81 @@ export async function saveWalletAddressAction(_prev: AdminState, formData: FormD
 function refreshWallets() {
   revalidatePath("/admin/wallets");
   revalidatePath("/admin/audit");
+}
+
+/* ------------------------------------------------------------------ */
+
+const editSchema = z.object({
+  userId: z.string().min(1),
+  name: z.string().trim().max(80, "Name is too long."),
+  handle: z
+    .string()
+    .trim()
+    .min(3, "Username needs at least 3 characters.")
+    .max(24, "Username is too long.")
+    .regex(/^[a-zA-Z0-9_.]+$/, "Username can only use letters, numbers, _ and ."),
+  email: z.string().trim().toLowerCase().email("Enter a valid email."),
+  emailVerified: z.enum(["0", "1"]).optional(),
+  newPassword: z.string().max(200).optional(),
+});
+
+/** Edit a user's profile details, and optionally set a new password for them. */
+export async function updateUserAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  if (!(await admin())) return { error: "Not allowed." };
+  const parsed = editSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { userId, name, handle, email, emailVerified, newPassword } = parsed.data;
+  const [before] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!before) return { error: "User not found." };
+
+  const clash = await db
+    .select({ id: users.id, email: users.email, handle: users.handle })
+    .from(users)
+    .where(and(ne(users.id, userId), or(eq(users.email, email), eq(sql`lower(${users.handle})`, handle.toLowerCase()))));
+  if (clash.some((c) => c.email === email)) return { error: "Another account already uses that email." };
+  if (clash.length) return { error: "Another account already uses that username." };
+
+  const pw = newPassword?.trim() ?? "";
+  if (pw && (pw.length < 8 || !/[a-zA-Z]/.test(pw) || !/\d/.test(pw))) return { error: "New password needs 8+ characters with a letter and a number." };
+
+  const set: Partial<typeof users.$inferInsert> = { name: name || null, handle, email };
+  if (emailVerified !== undefined) set.emailVerified = emailVerified === "1" ? (before.emailVerified ?? new Date()) : null;
+  if (pw) set.passwordHash = await bcrypt.hash(pw, 12);
+  await db.update(users).set(set).where(eq(users.id, userId));
+
+  const changed: Record<string, { from: unknown; to: unknown }> = {};
+  for (const k of ["name", "handle", "email"] as const) if ((before[k] ?? null) !== (set[k] ?? null)) changed[k] = { from: before[k], to: set[k] };
+  if (emailVerified !== undefined && Boolean(before.emailVerified) !== (emailVerified === "1")) changed.emailVerified = { from: Boolean(before.emailVerified), to: emailVerified === "1" };
+  if (pw) changed.password = { from: "…", to: "reset by admin" };
+  if (!Object.keys(changed).length) return { ok: "No changes." };
+  await db.insert(adminActions).values({ actor: "admin", action: "user.edit", targetUserId: userId, details: { changed } });
+  refresh(userId);
+  return { ok: pw ? "Details saved and password changed." : "Details saved." };
+}
+
+/**
+ * Permanently delete a user and everything tied to them (wallet, holdings,
+ * purchases, orders, history). The admin must type the user's email to confirm.
+ * Round totals are left as they are: that money was really received.
+ */
+export async function deleteUserAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  if (!(await admin())) return { error: "Not allowed." };
+  const userId = String(formData.get("userId") ?? "");
+  const typed = String(formData.get("confirm") ?? "").trim().toLowerCase();
+  const [u] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!u) return { error: "User not found." };
+  const expected = (u.email ?? u.handle ?? "").toLowerCase();
+  if (!typed || typed !== expected) return { error: `Type ${u.email ? "the user's email" : "the username"} exactly to confirm.` };
+
+  const [w] = await db.select().from(wallets).where(eq(wallets.userId, userId));
+  await db.insert(adminActions).values({
+    actor: "admin",
+    action: "user.delete",
+    reason: String(formData.get("reason") ?? "").trim() || null,
+    details: { userId, email: u.email, handle: u.handle, name: u.name, createdAt: u.createdAt, wallet: w ? { available: w.availableUsd, rewards: w.rewardsUsd } : null },
+  });
+  await db.update(users).set({ referredByUserId: null }).where(eq(users.referredByUserId, userId));
+  await db.delete(users).where(eq(users.id, userId));
+  revalidatePath("/admin", "layout");
+  redirect("/admin/users?deleted=1");
 }

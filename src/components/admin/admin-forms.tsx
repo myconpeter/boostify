@@ -8,7 +8,8 @@ import {
   cancelPaymentAction,
   confirmPaymentAction,
   saveWalletAddressAction,
-  setUserAdminAction,
+  deleteUserAction,
+  updateUserAction,
   setUserDisabledAction,
   type AdminState,
 } from "@/lib/actions/admin-actions";
@@ -91,25 +92,6 @@ export function DisableUserForm({ userId, disabled }: { userId: string; disabled
   );
 }
 
-export function AdminRoleForm({ userId, isAdmin }: { userId: string; isAdmin: boolean }) {
-  const [state, action, pending] = useActionState<AdminState, FormData>(setUserAdminAction, {});
-  return (
-    <form
-      action={action}
-      onSubmit={(e) => {
-        if (!isAdmin && !confirm("Give this user full admin access, including wallet top-ups?")) e.preventDefault();
-      }}
-      className="space-y-3"
-    >
-      <input type="hidden" name="userId" value={userId} />
-      <input type="hidden" name="makeAdmin" value={isAdmin ? "0" : "1"} />
-      <Result state={state} />
-      <Submit pending={pending} tone="grey" className="w-full">
-        {isAdmin ? "Remove admin access" : "Make admin"}
-      </Submit>
-    </form>
-  );
-}
 
 /** Confirm / cancel controls for one pending payment order. */
 export function PaymentControls({ orderId }: { orderId: string }) {
@@ -196,6 +178,82 @@ export function WalletAddressForm({ currency, network, address, saved, enabled }
         </div>
       </div>
       <Result state={state} />
+    </form>
+  );
+}
+
+/** Edit a user's name, username, email, verified flag, and optionally set a new password. */
+export function EditUserForm({ userId, name, handle, email, emailVerified }: { userId: string; name: string; handle: string; email: string; emailVerified: boolean }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(updateUserAction, {});
+  return (
+    <form action={action} className="space-y-3 p-5">
+      <input type="hidden" name="userId" value={userId} />
+      <label className="block text-[13px] text-[#7b7e85]">
+        Name
+        <input name="name" defaultValue={name} className={cn(input, "mt-1")} />
+      </label>
+      <label className="block text-[13px] text-[#7b7e85]">
+        Username
+        <input name="handle" defaultValue={handle} required className={cn(input, "mt-1")} />
+      </label>
+      <label className="block text-[13px] text-[#7b7e85]">
+        Email
+        <input name="email" type="email" defaultValue={email} required className={cn(input, "mt-1")} />
+      </label>
+      <label className="block text-[13px] text-[#7b7e85]">
+        Email verified
+        <select name="emailVerified" defaultValue={emailVerified ? "1" : "0"} className={cn(input, "mt-1")}>
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </label>
+      <label className="block text-[13px] text-[#7b7e85]">
+        New password <span className="text-[#b5b8bd]">(leave empty to keep)</span>
+        <input name="newPassword" type="text" autoComplete="off" className={cn(input, "mt-1")} />
+      </label>
+      <Result state={state} />
+      <Submit pending={pending} tone="dark" className="w-full">
+        Save details
+      </Submit>
+    </form>
+  );
+}
+
+/** Permanently delete a user. Two steps: open the prompt, then type the email to confirm. */
+export function DeleteUserForm({ userId, confirmText }: { userId: string; confirmText: string }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(deleteUserAction, {});
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  if (!open)
+    return (
+      <div className="space-y-3 p-5">
+        <p className="text-[13px] text-[#7b7e85]">Removes the account and everything tied to it. This can't be undone. To only block access, disable the account instead.</p>
+        <button type="button" onClick={() => setOpen(true)} className="h-11 w-full rounded-lg border border-[#f3c6c8] text-[14px] text-[#c4262e] hover:bg-[#fdecec]">
+          Delete user…
+        </button>
+      </div>
+    );
+  return (
+    <form action={action} className="space-y-3 p-5" role="alertdialog" aria-label="Confirm delete">
+      <input type="hidden" name="userId" value={userId} />
+      <div className="rounded-lg bg-[#fdecec] px-3 py-3 text-[13px] text-[#8c1d23]">
+        <p className="font-medium">Delete this user permanently?</p>
+        <p className="mt-1">Their login, wallet balances, tokens, purchases, payment orders and history will be erased. Round totals stay as they are. A copy of their details is kept in the audit log.</p>
+      </div>
+      <label className="block text-[13px] text-[#7b7e85]">
+        Type <span className="font-mono text-[#252629]">{confirmText}</span> to confirm
+        <input name="confirm" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className={cn(input, "mt-1")} />
+      </label>
+      <input name="reason" placeholder="Reason (optional)" className={input} />
+      <Result state={state} />
+      <div className="flex gap-2">
+        <Submit pending={pending} tone="danger" className="flex-1">
+          {typed.trim().toLowerCase() === confirmText.toLowerCase() ? "Delete forever" : "Type to confirm"}
+        </Submit>
+        <button type="button" onClick={() => { setOpen(false); setTyped(""); }} className="h-11 rounded-lg bg-[#f6f7f9] px-4 text-[14px] text-[#252629]">
+          Keep
+        </button>
+      </div>
     </form>
   );
 }

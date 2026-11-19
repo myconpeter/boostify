@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminStats, listAdminActions, listOrders } from "@/lib/admin-data";
 import { Badge, fmtDate, PageHead, Panel, Stat, Table, usd } from "@/components/admin/admin-ui";
 import { PaymentControls } from "@/components/admin/admin-forms";
@@ -16,7 +16,7 @@ export default async function AdminOverview() {
       <PageHead title="Overview" sub="Platform totals, payments waiting for you, and recent admin activity." />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Users" value={s.users.toLocaleString("en-US")} sub={`+${s.newUsers7d} in the last 7 days · ${s.admins} admin${s.admins === 1 ? "" : "s"}`} href="/admin/users" />
+        <Stat label="Users" value={s.users.toLocaleString("en-US")} sub={`+${s.newUsers7d} in the last 7 days · ${s.disabled} disabled`} href="/admin/users" />
         <Stat label="Confirmed purchases" value={usd(s.purchasedUsd, false)} sub={`${s.purchases.toLocaleString("en-US")} purchases`} href="/admin/transactions?kind=purchase" />
         <Stat label="Payments waiting" value={String(s.pendingOrders)} sub={`${usd(s.pendingUsd, false)} to confirm`} href="/admin/payments" tone={s.pendingOrders ? "warn" : undefined} />
         <Stat label="User balances" value={usd(s.walletUsd, false)} sub={`+ ${usd(s.rewardsUsd, false)} referral balance`} />
@@ -90,10 +90,10 @@ export default async function AdminOverview() {
             <p className="py-10 text-center text-[14px] text-[#b5b8bd]">No admin actions yet.</p>
           ) : (
             <ul className="divide-y divide-[#eceef1]">
-              {actions.map(({ a, actorHandle, actor, targetHandle, target }) => (
+              {actions.map(({ a, targetHandle, target }) => (
                 <li key={a.id} className="px-5 py-3 text-[14px]">
                   <p className="text-[#252629]">
-                    <span className="font-medium">{actorHandle ?? actor}</span> · {a.action.replace(".", " ")}
+                    <span className="font-medium capitalize">{a.actor}</span> · {a.action.replace(".", " ")}
                     {a.amountUsd && <span className="tabular-nums"> · {usd(Number(a.amountUsd))}</span>}
                     {(targetHandle || target) && <span className="text-[#7b7e85]"> → {targetHandle ?? target}</span>}
                   </p>

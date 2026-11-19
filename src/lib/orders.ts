@@ -32,10 +32,10 @@ export async function depositAddressFor(code: string, network: string) {
  * The status flip from 'pending' is the idempotency guard: a second call
  * (double click, webhook retry, two admins) finds nothing to update.
  */
-export async function confirmOrder(orderId: string, opts: { adminId?: string; txHash?: string; note?: string; allowClosedRound?: boolean } = {}) {
+export async function confirmOrder(orderId: string, opts: { byAdmin?: boolean; txHash?: string; note?: string; allowClosedRound?: boolean } = {}) {
   const [claimed] = await db
     .update(paymentOrders)
-    .set({ status: "paid", resolvedAt: new Date(), confirmedBy: opts.adminId ?? null, txHash: opts.txHash ?? null, note: opts.note ?? null })
+    .set({ status: "paid", resolvedAt: new Date(), confirmedBy: opts.byAdmin ? "admin" : null, txHash: opts.txHash ?? null, note: opts.note ?? null })
     .where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.status, "pending")))
     .returning();
   if (!claimed) return { ok: false as const, error: "This payment was already handled." };
@@ -46,7 +46,7 @@ export async function confirmOrder(orderId: string, opts: { adminId?: string; tx
     amountUsd: Number(claimed.amountUsd),
     source: "external",
     externalRef: claimed.reference,
-    allowClosedRound: opts.allowClosedRound ?? Boolean(opts.adminId),
+    allowClosedRound: opts.allowClosedRound ?? Boolean(opts.byAdmin),
   });
 
   if (!res.ok) {
@@ -56,9 +56,9 @@ export async function confirmOrder(orderId: string, opts: { adminId?: string; tx
   }
 
   await db.update(paymentOrders).set({ contributionId: res.contributionId }).where(eq(paymentOrders.id, orderId));
-  if (opts.adminId) {
+  if (opts.byAdmin) {
     await db.insert(adminActions).values({
-      adminId: opts.adminId,
+      actor: "admin",
       action: "payment.confirm",
       targetUserId: claimed.userId,
       amountUsd: claimed.amountUsd,
