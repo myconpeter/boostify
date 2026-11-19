@@ -7,6 +7,7 @@ import {
   adjustWalletAction,
   cancelPaymentAction,
   confirmPaymentAction,
+  saveWalletAddressAction,
   setUserAdminAction,
   setUserDisabledAction,
   type AdminState,
@@ -149,6 +150,52 @@ export function PaymentControls({ orderId }: { orderId: string }) {
         <Submit pending={xPending} tone="danger" className="h-9">Cancel order</Submit>
         <button type="button" onClick={() => setMode("idle")} className="h-9 px-2 text-[13px] text-[#7b7e85]">Back</button>
       </div>
+    </form>
+  );
+}
+
+/** Edit one receiving address (currency + network) on /admin/wallets. */
+export function WalletAddressForm({ currency, network, address, saved, enabled }: { currency: string; network: string; address: string; saved: boolean; enabled: boolean }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(saveWalletAddressAction, {});
+  const [value, setValue] = useState(address);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="currency" value={currency} />
+      <input type="hidden" name="network" value={network} />
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          name="address"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          aria-label={`${currency} ${network} address`}
+          placeholder="Paste the receiving address"
+          spellCheck={false}
+          autoComplete="off"
+          className={cn(input, "font-mono text-[13px] sm:flex-1")}
+        />
+        <div className="flex gap-2">
+          <Submit pending={pending} className="flex-1 sm:flex-none" >
+            Save
+          </Submit>
+          {saved && (
+            <button type="submit" name="intent" value="toggle" disabled={pending} className="h-11 rounded-lg bg-[#f6f7f9] px-4 text-[14px] text-[#252629] disabled:opacity-60">
+              {enabled ? "Turn off" : "Turn on"}
+            </button>
+          )}
+          {saved &&
+            (confirmRemove ? (
+              <button type="submit" name="intent" value="remove" disabled={pending} className="h-11 rounded-lg bg-[#c4262e] px-4 text-[14px] text-white disabled:opacity-60">
+                Confirm remove
+              </button>
+            ) : (
+              <button type="button" onClick={() => setConfirmRemove(true)} className="h-11 rounded-lg px-3 text-[14px] text-[#c4262e]">
+                Remove
+              </button>
+            ))}
+        </div>
+      </div>
+      <Result state={state} />
     </form>
   );
 }

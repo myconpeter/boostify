@@ -184,8 +184,38 @@ const [adm] = await sql`SELECT id FROM "user" WHERE email = 'admin@boostyfi.test
 await a.p.goto(`${BASE}/admin/users/${adm.id}`, { waitUntil: "networkidle" });
 check("no disable/demote controls on own account", (await a.p.getByRole("button", { name: "Disable account" }).count()) === 0);
 
-/* 8. Admin pages render --------------------------------------------- */
-for (const route of ["/admin", "/admin/users", "/admin/users?q=demo", "/admin/payments?status=all", "/admin/transactions?kind=deposit", "/admin/audit"]) {
+/* 8. Wallet addresses -------------------------------------------- */
+const ETH = "0x52908400098527886E0F7030069857D2E4169EE7";
+await a.p.goto(`${BASE}/admin/wallets`, { waitUntil: "networkidle" });
+const tronForm = a.p.locator("form", { has: a.p.getByLabel("USDT Ethereum (ERC-20) address") });
+await tronForm.getByLabel("USDT Ethereum (ERC-20) address").fill("TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf");
+await tronForm.getByRole("button", { name: "Save" }).click();
+await tronForm.getByText(/needs an address starting with 0x/).waitFor({ timeout: 10000 });
+check("wrong-network address rejected", (await sql`SELECT count(*)::int AS n FROM pay_address`)[0].n === 0);
+await tronForm.getByLabel("USDT Ethereum (ERC-20) address").fill(ETH);
+await tronForm.getByRole("button", { name: "Save" }).click();
+await tronForm.getByText(/Address saved/).waitFor({ timeout: 10000 });
+check("address saved", (await sql`SELECT address FROM pay_address WHERE currency='USDT' AND network='Ethereum (ERC-20)'`)[0]?.address === ETH);
+
+const c2 = await session(DEMO, "demo12345");
+await c2.p.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });
+await c2.p.getByRole("button", { name: "Join" }).click();
+const buy3 = c2.p.getByRole("dialog", { name: "Collective purchase" });
+await buy3.getByRole("button", { name: "Next" }).click();
+await buy3.getByLabel("Purchase amount in USD").fill("1000");
+await buy3.getByRole("button", { name: "Next" }).click();
+await buy3.getByText("Waiting for payment").waitFor({ timeout: 15000 });
+const [o3] = await sql`SELECT deposit_address, network FROM payment_order WHERE user_id = ${demo0.id} ORDER BY created_at DESC LIMIT 1`;
+check("buyer is shown the saved address", o3.network !== "Tron (TRC-20)" || o3.deposit_address === ETH, `${o3.network} ${o3.deposit_address}`);
+
+await a.p.reload({ waitUntil: "networkidle" });
+await a.p.locator("form", { has: a.p.getByLabel("USDT Ethereum (ERC-20) address") }).getByRole("button", { name: "Turn off" }).click();
+await a.p.getByText(/Turned off/).waitFor({ timeout: 10000 });
+check("address can be turned off", (await sql`SELECT enabled FROM pay_address WHERE currency='USDT' AND network='Ethereum (ERC-20)'`)[0].enabled === false);
+check("wallet changes audited", (await sql`SELECT count(*)::int AS n FROM admin_action WHERE action LIKE 'address.%'`)[0].n === 2);
+
+/* 9. Admin pages render --------------------------------------------- */
+for (const route of ["/admin", "/admin/users", "/admin/users?q=demo", "/admin/payments?status=all", "/admin/transactions?kind=deposit", "/admin/audit", "/admin/wallets"]) {
   const r = await a.p.goto(`${BASE}${route}`);
   check(`admin page ${route}`, r.status() === 200);
 }

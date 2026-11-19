@@ -5,7 +5,8 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { adminActions, ledgerEntries, paymentOrders, users, wallets } from "@/db/schema";
+import { adminActions, ledgerEntries, payAddresses, paymentOrders, users, wallets } from "@/db/schema";
+import { addressProblem, findCurrency } from "@/lib/payments";
 import { currentActiveUser } from "@/lib/session";
 import { confirmOrder } from "@/lib/orders";
 
@@ -143,4 +144,54 @@ export async function cancelPaymentAction(_prev: AdminState, formData: FormData)
   await db.insert(adminActions).values({ adminId: me.id, action: "payment.cancel", targetUserId: o.userId, amountUsd: o.amountUsd, reason, details: { orderId, reference: o.reference } });
   refresh();
   return { ok: "Payment order cancelled." };
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * Save, enable/disable or remove the receiving address for one
+ * currency + network. Orders already created keep the address they were given.
+ */
+export async function saveWalletAddressAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const me = await admin();
+  if (!me) return { error: "Not allowed." };
+  const currency = String(formData.get("currency") ?? "");
+  const network = String(formData.get("network") ?? "");
+  const intent = String(formData.get("intent") ?? "save");
+  if (!findCurrency(currency, network)) return { error: "Unknown currency or network." };
+  const where = and(eq(payAddresses.currency, currency), eq(payAddresses.network, network));
+  const [before] = await db.select().from(payAddresses).where(where);
+
+  if (intent === "remove") {
+    if (!before) return { error: "Nothing saved to remove." };
+    await db.delete(payAddresses).where(where);
+    await db.insert(adminActions).values({ adminId: me.id, action: "address.remove", details: { currency, network, address: before.address } });
+    refreshWallets();
+    return { ok: "Address removed." };
+  }
+
+  if (intent === "toggle") {
+    if (!before) return { error: "Save an address first." };
+    await db.update(payAddresses).set({ enabled: !before.enabled, updatedBy: me.id, updatedAt: new Date() }).where(where);
+    await db.insert(adminActions).values({ adminId: me.id, action: before.enabled ? "address.disable" : "address.enable", details: { currency, network, address: before.address } });
+    refreshWallets();
+    return { ok: before.enabled ? "Turned off. Buyers can't pick this option now." : "Turned on. Buyers can pay this way again." };
+  }
+
+  const address = String(formData.get("address") ?? "").trim();
+  const problem = addressProblem(network, address);
+  if (problem) return { error: problem };
+  if (before?.address === address) return { ok: "No change." };
+  await db
+    .insert(payAddresses)
+    .values({ currency, network, address, enabled: true, updatedBy: me.id })
+    .onConflictDoUpdate({ target: [payAddresses.currency, payAddresses.network], set: { address, updatedBy: me.id, updatedAt: new Date() } });
+  await db.insert(adminActions).values({ adminId: me.id, action: "address.set", details: { currency, network, address, previous: before?.address ?? null } });
+  refreshWallets();
+  return { ok: "Address saved. New orders use it right away." };
+}
+
+function refreshWallets() {
+  revalidatePath("/admin/wallets");
+  revalidatePath("/admin/audit");
 }

@@ -37,6 +37,12 @@ export default async function AdminAudit({ searchParams }: PageProps<"/admin/aud
               <td className="max-w-[320px] text-[#7b7e85]">
                 {a.reason ?? ""}
                 {a.details && typeof a.details.reference === "string" && <span className="block font-mono text-[12px]">{a.details.reference}</span>}
+                {a.details && typeof a.details.address === "string" && (
+                  <span className="block break-all font-mono text-[12px]">
+                    {String(a.details.currency)} {String(a.details.network)}: {a.details.address}
+                    {typeof a.details.previous === "string" && ` (was ${a.details.previous})`}
+                  </span>
+                )}
               </td>
             </tr>
           ))}

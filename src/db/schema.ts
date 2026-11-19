@@ -793,3 +793,20 @@ export const adminActions = pgTable(
 );
 
 export { sql };
+
+/**
+ * Receiving wallet addresses shown to buyers, managed in /admin/wallets.
+ * One row per currency + network. A disabled row is never offered.
+ */
+export const payAddresses = pgTable(
+  "pay_address",
+  {
+    currency: text("currency").notNull(),
+    network: text("network").notNull(),
+    address: text("address").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.currency, t.network] })],
+);

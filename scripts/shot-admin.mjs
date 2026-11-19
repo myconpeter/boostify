@@ -18,7 +18,7 @@ for (const [tag, vp] of [["d", { width: 1440, height: 1000 }], ["m", { width: 39
   await f.locator('input[name="password"]').fill("admin12345");
   await f.locator('button[type="submit"]').click();
   await p.waitForTimeout(2500);
-  for (const r of ["admin", "admin/users", "admin/payments?status=all", "admin/transactions", "admin/audit"]) {
+  for (const r of ["admin", "admin/users", "admin/payments?status=all", "admin/transactions", "admin/audit", "admin/wallets"]) {
     await p.goto(`${BASE}/${r}`, { waitUntil: "networkidle" });
     const ow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     await p.screenshot({ path: `${OUT}/${tag}-${r.replace(/\W+/g, "_")}.png`, fullPage: true });

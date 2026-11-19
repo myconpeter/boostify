@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { adminActions, paymentOrders } from "@/db/schema";
+import { adminActions, payAddresses, paymentOrders } from "@/db/schema";
 import { executePurchase } from "@/lib/purchase-core";
 import { addressEnvKey, DEMO_ADDRESS } from "@/lib/payments";
 
@@ -10,8 +10,17 @@ export function isDemoPayments() {
   return process.env.SETTLEMENT_MODE !== "live";
 }
 
-/** Receiving address for a network: configured env value, else the demo placeholder. */
-export function depositAddressFor(code: string, network: string) {
+/**
+ * Receiving address for a currency + network. Order of precedence:
+ * the address saved in /admin/wallets (a disabled row means "not offered"),
+ * then a PAY_ADDRESS_* env value, then the demo placeholder in mock mode.
+ */
+export async function depositAddressFor(code: string, network: string) {
+  const [row] = await db
+    .select({ address: payAddresses.address, enabled: payAddresses.enabled })
+    .from(payAddresses)
+    .where(and(eq(payAddresses.currency, code), eq(payAddresses.network, network)));
+  if (row) return row.enabled ? row.address : null;
   const configured = process.env[addressEnvKey(code, network)];
   if (configured) return configured;
   if (!isDemoPayments()) return null; // live mode must never show a placeholder

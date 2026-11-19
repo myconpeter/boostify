@@ -47,3 +47,16 @@ export const DEMO_ADDRESS: Record<string, string> = {
   "Tron (TRC-20)": "TDEMO000000000000000000000000DoNotSend",
   "BSC (BEP-20)": "0xDEMO0000000000000000000000000000DoNotSend",
 };
+
+/** Basic format check for a receiving address on a network. Catches typos and wrong-network pastes. */
+export function addressProblem(network: string, address: string): string | null {
+  const a = address.trim();
+  if (!a) return "Enter an address.";
+  if (/\s/.test(a)) return "The address can't contain spaces.";
+  if (network.startsWith("Ethereum") || network.startsWith("BSC"))
+    return /^0x[0-9a-fA-F]{40}$/.test(a) ? null : "This network needs an address starting with 0x followed by 40 letters/numbers.";
+  if (network.startsWith("Tron")) return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a) ? null : "Tron addresses start with T and are 34 characters long.";
+  if (network === "Bitcoin")
+    return /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/.test(a) ? null : "Bitcoin addresses start with bc1, 1 or 3.";
+  return null;
+}

@@ -100,7 +100,7 @@ export async function createPaymentOrderAction(input: z.input<typeof orderSchema
 
   const cur = findCurrency(currency, network);
   if (!cur) return { error: "That currency and network combination isn't supported." };
-  const address = depositAddressFor(cur.code, network);
+  const address = await depositAddressFor(cur.code, network);
   if (!address) return { error: "Payments in this currency are not available yet. Please choose another currency." };
 
   // Reuse an identical pending order instead of piling up duplicates.
