@@ -190,6 +190,11 @@ export const getEventFeed = cache(async (eventId: string, limit = 25) => {
 /* Content                                                            */
 /* ------------------------------------------------------------------ */
 
+export const getMediaCount = cache(async () => {
+  const rows = await db.select({ id: mediaItems.id }).from(mediaItems);
+  return rows.length;
+});
+
 export const getMedia = cache(async (limit = 6) => {
   return db
     .select()

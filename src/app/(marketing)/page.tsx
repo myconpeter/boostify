@@ -23,6 +23,7 @@ import {
   StickyBuyBar,
   Section,
 } from "@/components/marketing/sections";
+import { Reveal } from "@/components/motion/reveal";
 
 export default async function HomePage() {
   const [session, round, projects, media, faq] = await Promise.all([
@@ -52,28 +53,44 @@ export default async function HomePage() {
 
       <RoundBanner />
 
-      <Section className="pb-6">
-        <RoundCard
-          round={round}
-          buyers={buyers}
-          isAuthed={!!session?.user}
-          position={position}
-        />
-      </Section>
+      <Reveal>
+        <Section className="pb-6">
+          <RoundCard
+            round={round}
+            buyers={buyers}
+            isAuthed={!!session?.user}
+            position={position}
+          />
+        </Section>
+      </Reveal>
 
-      <MediaGrid items={media} />
+      <Reveal>
+        <MediaGrid items={media} />
+      </Reveal>
 
-      <EcosystemIntro roundSlug={round.slug} />
+      <Reveal>
+        <EcosystemIntro roundSlug={round.slug} />
+      </Reveal>
 
-      <ProjectShowcase projects={projects.filter((p) => !p.isFlagship)} />
+      <Reveal>
+        <ProjectShowcase projects={projects.filter((p) => !p.isFlagship)} />
+      </Reveal>
 
-      <HowItWorks />
+      <Reveal>
+        <HowItWorks />
+      </Reveal>
 
-      <AssistantBand />
+      <Reveal>
+        <AssistantBand />
+      </Reveal>
 
-      <Faq items={faq} />
+      <Reveal>
+        <Faq items={faq} />
+      </Reveal>
 
-      <SecurityBand />
+      <Reveal>
+        <SecurityBand />
+      </Reveal>
 
       <StickyBuyBar
         roundName={round.name}

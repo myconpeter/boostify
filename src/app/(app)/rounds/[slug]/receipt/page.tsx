@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 
-import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
 import { getRoundBySlug, getUserRoundPosition } from "@/lib/queries";
 import { formatUsd, formatCompact } from "@/lib/money";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,11 @@ export default async function ReceiptPage({
   const { slug } = await params;
   const { amount } = await searchParams;
 
-  const session = await auth();
+  const user = await requireUser();
   const round = await getRoundBySlug(slug);
   if (!round) notFound();
 
-  const position = await getUserRoundPosition(session!.user.id, round.id);
+  const position = await getUserRoundPosition(user.id, round.id);
   const themeKey = round.project?.themeKey ?? "flagship";
   const symbol = round.project?.symbol ?? "TOKEN";
 

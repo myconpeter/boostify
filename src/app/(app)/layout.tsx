@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { SiteHeader } from "@/components/site-header";
 import { AppSidebar, AppTabBar } from "@/components/app/app-sidebar";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { getNavProjects, getMedia } from "@/lib/queries";
+import { getNavProjects, getMediaCount } from "@/lib/queries";
 
 export default async function AppLayout({
   children,
@@ -14,11 +14,14 @@ export default async function AppLayout({
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  const [projects, media] = await Promise.all([getNavProjects(), getMedia()]);
+  const [projects, mediaCount] = await Promise.all([
+    getNavProjects(),
+    getMediaCount(),
+  ]);
 
   return (
     <>
-      <SiteHeader projects={projects} mediaCount={media.length} />
+      <SiteHeader projects={projects} mediaCount={mediaCount} />
       <AppTabBar />
       <div className="mx-auto flex w-full max-w-[1400px] flex-1">
         <AppSidebar />

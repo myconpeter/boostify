@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 
-import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
 import {
   getPortfolio,
   getWallet,
@@ -33,8 +33,8 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function DashboardPage() {
-  const session = await auth();
-  const userId = session!.user.id;
+  const user = await requireUser();
+  const userId = user.id;
 
   const [holdings, wallet, stakes, activity, round, referrals] =
     await Promise.all([

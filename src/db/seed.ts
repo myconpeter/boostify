@@ -672,39 +672,111 @@ async function main() {
   await db.insert(mediaItems).values([
     {
       title: "Inside the Terrafold field trials",
+      summary:
+        "We spent three days on the trial plots watching the measurement hardware run against a working harvest.",
+      kind: "media",
       projectId: bySlug["terrafold"].id,
-      publishedAt: daysAgo(4),
+      publishedAt: daysAgo(2),
       sortOrder: 0,
     },
     {
       title: "How the collective purchase price actually moves",
+      summary:
+        "A short walkthrough of the milestone ladder, and why the price improves for everyone in the pool rather than only for late joiners.",
+      kind: "media",
       projectId: vertex.id,
-      publishedAt: daysAgo(9),
+      publishedAt: daysAgo(4),
       sortOrder: 1,
     },
     {
-      title: "Helix Health: what regulatory readiness means",
+      title: "Helix Health clears its first regulatory review",
+      summary:
+        "The intake pathway has been accepted, which moves two of the six projects into clinical validation.",
+      kind: "news",
       projectId: bySlug["helix"].id,
-      publishedAt: daysAgo(16),
+      publishedAt: daysAgo(6),
       sortOrder: 2,
     },
     {
       title: "Palmline ships its fourth title this quarter",
+      summary:
+        "Four apps live, roughly one launch a week, and a hard spend cap on each one.",
+      kind: "news",
       projectId: bySlug["palmline"].id,
-      publishedAt: daysAgo(23),
+      publishedAt: daysAgo(9),
       sortOrder: 3,
     },
     {
       title: "A walkthrough of the staking plans",
+      summary:
+        "Lock periods, rates and what happens if you exit early, explained end to end.",
+      kind: "media",
       projectId: vertex.id,
-      publishedAt: daysAgo(31),
+      publishedAt: daysAgo(12),
       sortOrder: 4,
     },
     {
       title: "ArenaCo's first season in review",
+      summary:
+        "Squad ownership, tournament results, and what the second season changes.",
+      kind: "media",
       projectId: bySlug["arenaco"].id,
-      publishedAt: daysAgo(38),
+      publishedAt: daysAgo(15),
       sortOrder: 5,
+    },
+    {
+      title: "Cadence opens its marketplace to new artists",
+      summary:
+        "Applications are open, with per-track analytics for anyone holding a card.",
+      kind: "news",
+      projectId: bySlug["cadence"].id,
+      publishedAt: daysAgo(18),
+      sortOrder: 6,
+    },
+    {
+      title: "What the settlement layer actually settles",
+      summary:
+        "Fees, staking and governance weight, and how they tie the projects together.",
+      kind: "media",
+      projectId: vertex.id,
+      publishedAt: daysAgo(21),
+      sortOrder: 7,
+    },
+    {
+      title: "Terrafold signs its first processing partner",
+      summary:
+        "Local processing capacity moves the carbon workflow closer to audit readiness.",
+      kind: "news",
+      projectId: bySlug["terrafold"].id,
+      publishedAt: daysAgo(26),
+      sortOrder: 8,
+    },
+    {
+      title: "Behind the build: one week inside the studio",
+      summary:
+        "How the teams decide what to keep building and what to stop.",
+      kind: "media",
+      projectId: bySlug["palmline"].id,
+      publishedAt: daysAgo(30),
+      sortOrder: 9,
+    },
+    {
+      title: "The Legion Race is now live",
+      summary:
+        "Join a legion, and every pack you buy adds to its total. The higher your legion finishes, the bigger the multiplier.",
+      kind: "news",
+      projectId: vertex.id,
+      publishedAt: daysAgo(1),
+      sortOrder: 10,
+    },
+    {
+      title: "Helix Health: what regulatory readiness means",
+      summary:
+        "A clinician on each team reviews the medical claims before anything ships.",
+      kind: "media",
+      projectId: bySlug["helix"].id,
+      publishedAt: daysAgo(34),
+      sortOrder: 11,
     },
   ]);
 

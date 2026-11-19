@@ -592,6 +592,9 @@ export const mediaItems = pgTable("media_item", {
     .$defaultFn(() => crypto.randomUUID()),
   projectId: text("project_id").references(() => projects.id, { onDelete: "set null" }),
   title: text("title").notNull(),
+  summary: text("summary"),
+  /** "news" or "media" - drives the tab filter on /media */
+  kind: text("kind").$type<"news" | "media">().default("media").notNull(),
   thumbnailUrl: text("thumbnail_url"),
   videoUrl: text("video_url"),
   publishedAt: timestamp("published_at", { withTimezone: true }).defaultNow().notNull(),

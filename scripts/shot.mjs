@@ -46,6 +46,8 @@ if (useAuth) {
   await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
   // Scope to the credentials form: the Google form also has a submit button
   // and appears first in the DOM.
+  // Sign-in requires the terms checkbox, which sits outside the form.
+  await page.locator('input[name="acceptTerms"]').check();
   const form = page.locator('form:has(input[name="password"])');
   await form.locator('input[name="email"]').fill("demo@boostyfi.test");
   await form.locator('input[name="password"]').fill("demo12345");

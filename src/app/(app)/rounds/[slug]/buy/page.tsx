@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { auth } from "@/lib/auth";
+import { requireUser } from "@/lib/session";
 import { getRoundBySlug, getWallet } from "@/lib/queries";
 import { resolveRoundPricing } from "@/lib/pricing";
 import { toNumber } from "@/lib/money";
@@ -21,8 +21,8 @@ export default async function BuyPage({
   const { slug } = await params;
   const { amount } = await searchParams;
 
-  const session = await auth();
-  const userId = session!.user.id;
+  const user = await requireUser();
+  const userId = user.id;
 
   const [round, wallet] = await Promise.all([
     getRoundBySlug(slug),
