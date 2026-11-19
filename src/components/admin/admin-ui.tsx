@@ -1,3 +1,4 @@
+import { Children, cloneElement, isValidElement } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,10 +38,10 @@ export function Panel({ title, action, children, className }: { title?: React.Re
 
 export function Stat({ label, value, sub, href, tone }: { label: string; value: string; sub?: string; href?: string; tone?: "warn" }) {
   const body = (
-    <div className={cn("h-full rounded-xl bg-white p-5 transition-shadow", href && "hover:shadow-[0_0_0_1px_#f4cf03]", tone === "warn" && "bg-[#fffbe5]")}>
-      <p className="text-[14px] text-[#7b7e85]">{label}</p>
-      <p className="mt-3 text-[26px] text-[#252629] tabular-nums">{value}</p>
-      {sub && <p className="mt-1 text-[13px] text-[#9a9da4]">{sub}</p>}
+    <div className={cn("h-full rounded-xl bg-white p-4 transition-shadow sm:p-5", href && "hover:shadow-[0_0_0_1px_#f4cf03]", tone === "warn" && "bg-[#fffbe5]")}>
+      <p className="text-[13px] text-[#7b7e85] sm:text-[14px]">{label}</p>
+      <p className="mt-2 break-words text-[20px] sm:mt-3 sm:text-[26px] text-[#252629] tabular-nums">{value}</p>
+      {sub && <p className="mt-1 text-[12px] sm:text-[13px] text-[#9a9da4]">{sub}</p>}
     </div>
   );
   return href ? <Link href={href}>{body}</Link> : body;
@@ -57,20 +58,55 @@ export function Badge({ children, tone = "grey" }: { children: React.ReactNode; 
   return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[12px] whitespace-nowrap", t)}>{children}</span>;
 }
 
+type Cell = React.ReactElement<{ children?: React.ReactNode; className?: string; "data-label"?: string }>;
+
+/** Tag each cell with its column name so the phone layout can label it. */
+function labelRows(children: React.ReactNode, head: string[]) {
+  return Children.map(children, (row) => {
+    if (!isValidElement<{ children?: React.ReactNode }>(row)) return row;
+    let i = 0;
+    const cells = Children.map(row.props.children, (cell) => {
+      if (!isValidElement(cell)) return cell;
+      const label = head[i++] ?? "";
+      const c = cell as Cell;
+      // One wrapper so multi-line cells stay stacked in the phone card layout.
+      return cloneElement(c, { "data-label": label }, c.props.children == null || c.props.children === false ? null : <div className="min-w-0 max-md:flex-1">{c.props.children}</div>);
+    });
+    return cloneElement(row, {}, cells);
+  });
+}
+
+/**
+ * Data table. From tablet width up it's a normal table; on phones each row
+ * becomes a card with the column name beside every value.
+ */
 export function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: string | false }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-[14px]">
-        <thead>
+    <div className="md:overflow-x-auto">
+      <table className="w-full text-[14px] max-md:block md:min-w-[720px]">
+        <thead className="max-md:hidden">
           <tr className="border-b border-[#eceef1] text-left text-[#7b7e85]">
-            {head.map((h) => (
-              <th key={h} className="px-5 py-3 font-normal whitespace-nowrap">
+            {head.map((h, i) => (
+              <th key={`${h}-${i}`} className="px-5 py-3 font-normal whitespace-nowrap">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-[#eceef1] [&>tr:last-child]:border-b-0 [&_td]:px-5 [&_td]:py-3">{children}</tbody>
+        <tbody
+          className={cn(
+            "[&>tr]:border-b [&>tr]:border-[#eceef1] [&>tr:last-child]:border-b-0 md:[&_td]:px-5 md:[&_td]:py-3",
+            // phone: rows as cards, cells as "label  value" lines
+            "max-md:block max-md:[&>tr]:block max-md:[&>tr]:px-4 max-md:[&>tr]:py-3",
+            "max-md:[&>tr>td]:flex max-md:[&>tr>td]:items-start max-md:[&>tr>td]:justify-between max-md:[&>tr>td]:gap-4 max-md:[&>tr>td]:py-1.5 max-md:[&>tr>td]:text-right",
+            "max-md:[&>tr>td]:before:shrink-0 max-md:[&>tr>td]:before:text-left max-md:[&>tr>td]:before:text-[13px] max-md:[&>tr>td]:before:text-[#9a9da4] max-md:[&>tr>td]:before:content-[attr(data-label)]",
+            "max-md:[&>tr>td:first-child]:text-left max-md:[&>tr>td:first-child]:before:hidden max-md:[&>tr>td:first-child]:pb-1 max-md:[&>tr>td:first-child]:text-[15px]",
+            "max-md:[&>tr>td[data-label='']]:block max-md:[&>tr>td[data-label='']]:text-left max-md:[&>tr>td[data-label='']]:before:hidden max-md:[&>tr>td[data-label='']:empty]:hidden",
+            "max-md:[&>tr>td]:break-words max-md:[&>tr>td>div>*]:ml-auto max-md:[&>tr>td:first-child>div>*]:ml-0",
+          )}
+        >
+          {labelRows(children, head)}
+        </tbody>
       </table>
       {empty && <p className="py-10 text-center text-[14px] text-[#b5b8bd]">{empty}</p>}
     </div>

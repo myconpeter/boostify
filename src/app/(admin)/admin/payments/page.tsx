@@ -33,7 +33,7 @@ export default async function AdminPayments({ searchParams }: PageProps<"/admin/
         <Table head={["Order", "User", "Round", "Amount", "Paying with", "Status", "Created", ""]} empty={rows.length ? false : "No payment orders here."}>
           {rows.map(({ o, email, handle, round }) => (
             <tr key={o.id} className="align-top">
-              <td className="font-mono text-[13px]">{o.reference}</td>
+              <td className="font-mono text-[13px] whitespace-nowrap">{o.reference}</td>
               <td>
                 <Link href={`/admin/users/${o.userId}`} className="text-[#252629] underline-offset-4 hover:underline">
                   {handle ?? email}

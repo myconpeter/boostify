@@ -39,7 +39,7 @@ export default async function AdminUserDetail({ params }: PageProps<"/admin/user
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Wallet (available)" value={usd(u.available)} />
         <Stat label="Referral balance" value={usd(u.rewards)} sub={`${usd(u.unclaimed)} unclaimed`} />
         <Stat label="Total paid" value={usd(u.paid)} sub={`${u.purchases} purchase${u.purchases === 1 ? "" : "s"}`} />
@@ -64,7 +64,7 @@ export default async function AdminUserDetail({ params }: PageProps<"/admin/user
             <Table head={["Reference", "Amount", "Paying with", "Status", "Created", ""]} empty={u.orders.length ? false : "No payment orders."}>
               {u.orders.map((o) => (
                 <tr key={o.id}>
-                  <td className="font-mono text-[13px]">{o.reference}</td>
+                  <td className="font-mono text-[13px] whitespace-nowrap">{o.reference}</td>
                   <td className="tabular-nums">{usd(Number(o.amountUsd))}</td>
                   <td className="text-[#7b7e85]">
                     {o.payAmount} {o.currency} · {o.network}

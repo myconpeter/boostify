@@ -274,6 +274,9 @@ await a.p.goto(`${BASE}/admin/payments`, { waitUntil: "networkidle" });
 check("after logout /admin needs sign-in again", new URL(a.p.url()).pathname === "/admin/login");
 check("logins audited", (await sql`SELECT count(*)::int AS n FROM admin_action WHERE action IN ('admin.login', 'admin.login_failed', 'admin.logout')`)[0].n >= 4);
 
+// Leave address settings as we found them.
+await sql`DELETE FROM pay_address WHERE currency = 'USDT' AND network = 'Ethereum (ERC-20)' AND address = ${ETH}`;
+
 await b.close();
 await sql.end();
 const failed = results.filter((r) => !r.pass).length;

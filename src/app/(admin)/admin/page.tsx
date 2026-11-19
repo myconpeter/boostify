@@ -15,7 +15,7 @@ export default async function AdminOverview() {
     <div className="space-y-6">
       <PageHead title="Overview" sub="Platform totals, payments waiting for you, and recent admin activity." />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Users" value={s.users.toLocaleString("en-US")} sub={`+${s.newUsers7d} in the last 7 days · ${s.disabled} disabled`} href="/admin/users" />
         <Stat label="Confirmed purchases" value={usd(s.purchasedUsd, false)} sub={`${s.purchases.toLocaleString("en-US")} purchases`} href="/admin/transactions?kind=purchase" />
         <Stat label="Payments waiting" value={String(s.pendingOrders)} sub={`${usd(s.pendingUsd, false)} to confirm`} href="/admin/payments" tone={s.pendingOrders ? "warn" : undefined} />

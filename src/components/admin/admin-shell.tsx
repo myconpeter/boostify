@@ -21,7 +21,7 @@ export function AdminShell({ children, pending, adminLabel }: { children: React.
   const pathname = usePathname();
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   return (
-    <div className="flex min-h-full flex-col bg-[#f6f7f9]">
+    <div className="flex min-h-dvh flex-col bg-[#f6f7f9]">
       <header className="sticky top-0 z-40 border-b border-[#eceef1] bg-white">
         <div className="flex h-16 items-center gap-3 px-4 sm:px-8">
           <Logo href="/admin" />
