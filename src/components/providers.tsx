@@ -4,9 +4,11 @@ import { ThemeProvider } from "next-themes";
 import { SessionProvider } from "next-auth/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { LangProvider, type Lang } from "@/lib/i18n";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children, lang = "en" }: { children: React.ReactNode; lang?: Lang }) {
   return (
+    <LangProvider initial={lang}>
     <SessionProvider>
       <ThemeProvider
         attribute="class"
@@ -20,5 +22,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </TooltipProvider>
       </ThemeProvider>
     </SessionProvider>
+    </LangProvider>
   );
 }

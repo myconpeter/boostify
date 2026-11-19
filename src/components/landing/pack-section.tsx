@@ -8,6 +8,7 @@ import { RefImage } from "@/components/ref-image";
 import { CountdownDHM } from "@/components/landing/countdown-dhm";
 import type { AssetKey } from "@/content/assets";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 export type PackCardData = {
   key: string;
@@ -47,6 +48,7 @@ export function PackSection({
   isAuthed: boolean;
   position: { amountUsd: number; tokenAmount: number } | null;
 }) {
+  const t = useT();
   const [tab, setTab] = useState(packs[0].key);
   const pack = packs.find((p) => p.key === tab) ?? packs[0];
 
@@ -56,15 +58,14 @@ export function PackSection({
       <div className="grid items-end gap-4 rounded-xl bg-white px-6 py-6 md:grid-cols-2">
         <div>
           <span className="inline-flex rounded-full bg-[#fbefaa] px-3 py-2 text-[17px] leading-none text-[#252629]">
-            The round has been extended
+            {t("round.pill")}
           </span>
           <h2 className="mt-4 text-[clamp(30px,2.9vw,40px)] leading-tight text-[#252629]">
-            The final window.
+            {t("round.title")}
           </h2>
         </div>
         <p className="max-w-[600px] pb-1 text-[17px] leading-[1.4] text-[#7b7e85]">
-          This is the final round. Join the ecosystem or increase your ATQM
-          position before the round closes.
+          {t("round.body")}
         </p>
       </div>
 
@@ -118,17 +119,18 @@ export function HoldersBoard({
   isAuthed: boolean;
   position: { amountUsd: number; tokenAmount: number } | null;
 }) {
+  const t = useT();
   return (
     <div className="space-y-2">
       {/* Holders + position */}
       <div className="grid gap-2 md:grid-cols-2">
         <div className="flex items-center justify-between rounded-xl bg-white px-8 py-8">
-          <span className="text-[17px] text-[#7b7e85]">S3 holders</span>
+          <span className="text-[17px] text-[#7b7e85]">{t("pack.holders")}</span>
           <span className="text-[clamp(30px,2.9vw,40px)] text-[#252629] tabular-nums">{holders}</span>
         </div>
         <div className="flex items-center justify-between gap-6 rounded-xl bg-white px-8 py-6">
           <div>
-            <p className="text-[17px] text-[#7b7e85]">Your position</p>
+            <p className="text-[17px] text-[#7b7e85]">{t("pack.position")}</p>
             {isAuthed ? (
               <p className="mt-2 text-[17px] text-[#252629] tabular-nums">
                 {position && position.amountUsd > 0
@@ -137,7 +139,7 @@ export function HoldersBoard({
               </p>
             ) : (
               <p className="mt-2 text-[17px] text-[#7b7e85]">
-                Log in to your BoostyFi account to view your position.
+                {t("pack.positionHint")}
               </p>
             )}
           </div>
@@ -153,7 +155,7 @@ export function HoldersBoard({
       <div className="overflow-hidden rounded-xl border border-[#eceef1] bg-white">
         <div className="grid grid-cols-[110px_1fr_1fr] px-6 py-3.5 text-[15px] text-[#a3a6ac] md:grid-cols-[150px_1fr_360px]">
           <span>#</span>
-          <span>Username</span>
+          <span>{t("pack.username")}</span>
           <span>%</span>
         </div>
         {leaders.map((r, i) => (
@@ -194,6 +196,7 @@ function maskLeader(handle: string) {
 /* ------------------------------------------------------------------ */
 
 export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boolean }) {
+  const t = useT();
   const [amount, setAmount] = useState("10000");
   const raisedM = pack.raisedUsd / 1e6;
   const targetM = pack.targetUsd / 1e6;
@@ -221,11 +224,11 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
         <h3 className="text-[clamp(30px,2.9vw,40px)] leading-tight text-[#252629]">{pack.title}</h3>
         {pack.intro && <p className="mt-3 max-w-[520px] text-[15px] leading-[1.45] text-[#7b7e85]">{pack.intro}</p>}
         <p className="mt-4 text-[17px] text-[#7b7e85]">
-          Available until <span className="text-[#8a6a00]">{pack.availableUntil}</span>
+          {t("pack.until")} <span className="text-[#8a6a00]">{pack.availableUntil}</span>
         </p>
 
         <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-[22px] text-[#252629]">Total raised (USDT)</span>
+          <span className="text-[22px] text-[#252629]">{t("pack.raised")}</span>
           <span className="flex items-baseline gap-3 text-[22px] tabular-nums">
             <span>
               <b className="font-bold text-[#252629]">{raisedLabel} /</b>{" "}
@@ -248,15 +251,15 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
         )}
 
         <dl className="mt-6 grid gap-x-8 text-[13px] sm:grid-cols-2 [&>div:nth-child(-n+2)>dd]:max-w-none [&>div:nth-child(-n+2)>dd]:whitespace-nowrap">
-          <PriceRow label="Price per ATQM" value={`${pack.priceNow.toFixed(3)} USDT per ATQM`} />
-          <PriceRow label="Next price per ATQM" value={`${pack.priceNext.toFixed(3)} USDT per ATQM`} gold divider />
-          <PriceRow label="Minimum price per ATQM" value={`${pack.priceMin.toFixed(3)} USDT per ATQM`} />
-          <PriceRow label="Minimum entry" value={`$${pack.minimumEntry.toLocaleString("en-US")}`} divider />
+          <PriceRow label={t("pack.price")} value={`${pack.priceNow.toFixed(3)} USDT per ATQM`} />
+          <PriceRow label={t("pack.next")} value={`${pack.priceNext.toFixed(3)} USDT per ATQM`} gold divider />
+          <PriceRow label={t("pack.min")} value={`${pack.priceMin.toFixed(3)} USDT per ATQM`} />
+          <PriceRow label={t("pack.entry")} value={`$${pack.minimumEntry.toLocaleString("en-US")}`} divider />
         </dl>
 
         <div className="mt-auto pt-10">
           <div className="flex items-center justify-between rounded-lg bg-[#fffbe5] px-4 py-4 text-[17px] text-[#252629]">
-            <span>The collective purchase will end in:</span>
+            <span>{t("pack.ends")}</span>
             <span className="flex items-center gap-2">
               <ClockIcon />
               <CountdownDHM to={pack.closesAt} />
@@ -282,7 +285,7 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
               href={isAuthed ? `/rounds/${pack.roundSlug}/buy?amount=${value || pack.minimumEntry}` : "/login"}
               className="btn-brand inline-flex h-[58px] items-center justify-center rounded-lg text-[18px]"
             >
-              {isAuthed ? "Buy" : "Log in to buy"}
+              {isAuthed ? t("pack.buy") : t("pack.login")}
             </Link>
           </div>
         </div>

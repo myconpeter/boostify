@@ -10,6 +10,7 @@ import { TokenIcon } from "@/components/token-icon";
 import { Reveal } from "@/components/motion/reveal";
 import { assetSrc, type AssetKey } from "@/content/assets";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,6 +28,7 @@ export function Gold({ children }: { children: React.ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 export function Hero() {
+  const t = useT();
   const reduce = useReducedMotion();
   return (
     <section className={cn("relative overflow-hidden pb-14", GUTTER)}>
@@ -60,11 +62,11 @@ export function Hero() {
             transition={{ duration: 0.8, ease: EASE }}
             className="text-[clamp(44px,4.6vw,88px)] leading-[1.04] tracking-[-0.015em] text-[#252629]"
           >
-            ATQM for a
+            {t("hero.l1")}
             <br />
-            <Gold>post-quantum</Gold>
+            <Gold>{t("hero.l2")}</Gold>
             <br />
-            <Gold>ecosystem</Gold>
+            <Gold>{t("hero.l3")}</Gold>
           </motion.h1>
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -72,8 +74,7 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
             className="mt-5 max-w-[640px] text-[clamp(15px,1.25vw,24px)] leading-[1.38] text-[#252629]"
           >
-            ATQM is designed for transactions on Atom Quantum,
-            <br className="max-sm:hidden" /> a network being built around post-quantum cryptography.
+            {t("hero.sub")}
           </motion.p>
         </div>
 
@@ -84,10 +85,10 @@ export function Hero() {
           className="relative z-10 mt-10 md:absolute md:bottom-[9%] md:left-0 md:mt-0"
         >
           <Link
-            href="/atqm"
+            href="/tokens/atqm"
             className="btn-brand inline-flex h-[clamp(50px,3.9vw,75px)] w-[clamp(260px,23vw,443px)] items-center justify-center gap-4 rounded-lg text-[clamp(17px,1.3vw,25px)]"
           >
-            Explore ATQM
+            {t("hero.cta")}
             <ArrowUpRight className="size-[1.1em]" />
           </Link>
         </motion.div>
@@ -143,17 +144,18 @@ export const EXPO_VIDEOS: VideoCard[] = [
 ];
 
 export function ExpoVideos() {
+  const t = useT();
   const [open, setOpen] = useState<VideoCard | null>(null);
   return (
     <section className={cn("pt-[clamp(64px,10vw,180px)]", GUTTER)}>
       <SectionHead
-        eyebrow="ATOM Global AI Expo / 16–18.10"
+        eyebrow={t("expo.eyebrow")}
         title={
           <>
-            ATOM projects at <Gold>Expo</Gold>
+            {t("expo.title")} <Gold>{t("expo.word")}</Gold>
           </>
         }
-        lead="The event brought the community together around ATOM projects. Watch highlights from Expo."
+        lead={t("expo.lead")}
       />
       <div className="mt-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {EXPO_VIDEOS.map((v, i) => (
@@ -253,17 +255,17 @@ type MapNode = {
 };
 
 const MAP_NODES: MapNode[] = [
-  { id: "jggl", label: "JGGL", x: 379, y: 55, w: 110, h: 132, href: "/jggl", kind: "token", slug: "jggl", gradient: "linear-gradient(135deg,#ff7a1f,#ff3d17)" },
-  { id: "arteki", label: "ARTEKI", x: 513, y: 55, w: 110, h: 132, href: "/arteki", kind: "token", slug: "arteki", gradient: "linear-gradient(135deg,#6fd8ff,#36bdf0)" },
-  { id: "atleta", label: "ATLETA", x: 647, y: 55, w: 110, h: 132, href: "/atleta", kind: "token", slug: "atleta", gradient: "linear-gradient(135deg,#5866ff,#2231d3)" },
-  { id: "imba", label: "IMBA", x: 781, y: 55, w: 110, h: 132, href: "/imba", kind: "token", slug: "imba", gradient: "linear-gradient(135deg,#ff4f86,#d9174f)" },
-  { id: "ixo", label: "iXo", x: 232, y: 226, w: 110, h: 137, href: "/atqm", kind: "side", title: "ATQM", image: "logo-ixo" },
-  { id: "atqm", label: "ATQM", x: 535, y: 237, w: 210, h: 135, href: "/atqm", kind: "center", image: "ecosystem-atqm" },
-  { id: "cognisphere", label: "Cognisphere", x: 979, y: 141, w: 111, h: 138, href: "/expo", kind: "side", title: "Cognisphere" },
-  { id: "green-valley", label: "Green Valley", x: 979, y: 330, w: 111, h: 138, href: "/expo", kind: "side", title: "GREEN VALLEY", image: "ecosystem-green-valley" },
-  { id: "med", label: "ATQM MED", x: 355, y: 432, w: 161, h: 137, href: "/med", kind: "tile", title: "MED", image: "ecosystem-med" },
-  { id: "agtech", label: "ATQM AGTECH", x: 555, y: 435, w: 161, h: 137, href: "/agtech", kind: "tile", title: "AGTECH", image: "ecosystem-agtech" },
-  { id: "mobile", label: "ATQM MOBILE", x: 755, y: 430, w: 161, h: 137, href: "/mobile", kind: "tile", title: "MOBILE", image: "ecosystem-mobile" },
+  { id: "jggl", label: "JGGL", x: 379, y: 55, w: 110, h: 132, href: "/tokens/jggl", kind: "token", slug: "jggl", gradient: "linear-gradient(135deg,#ff7a1f,#ff3d17)" },
+  { id: "arteki", label: "ARTEKI", x: 513, y: 55, w: 110, h: 132, href: "/tokens/arteki", kind: "token", slug: "arteki", gradient: "linear-gradient(135deg,#6fd8ff,#36bdf0)" },
+  { id: "atleta", label: "ATLETA", x: 647, y: 55, w: 110, h: 132, href: "/tokens/atla", kind: "token", slug: "atleta", gradient: "linear-gradient(135deg,#5866ff,#2231d3)" },
+  { id: "imba", label: "IMBA", x: 781, y: 55, w: 110, h: 132, href: "/tokens/imba", kind: "token", slug: "imba", gradient: "linear-gradient(135deg,#ff4f86,#d9174f)" },
+  { id: "ixo", label: "iXo", x: 232, y: 226, w: 110, h: 137, href: "/tokens/atqm", kind: "side", title: "ATQM", image: "logo-ixo" },
+  { id: "atqm", label: "ATQM", x: 535, y: 237, w: 210, h: 135, href: "/tokens/atqm", kind: "center", image: "ecosystem-atqm" },
+  { id: "cognisphere", label: "Cognisphere", x: 979, y: 141, w: 111, h: 138, href: "/tokens/expo", kind: "side", title: "Cognisphere" },
+  { id: "green-valley", label: "Green Valley", x: 979, y: 330, w: 111, h: 138, href: "/tokens/expo", kind: "side", title: "GREEN VALLEY", image: "ecosystem-green-valley" },
+  { id: "med", label: "ATQM MED", x: 355, y: 432, w: 161, h: 137, href: "/tokens/med", kind: "tile", title: "MED", image: "ecosystem-med" },
+  { id: "agtech", label: "ATQM AGTECH", x: 555, y: 435, w: 161, h: 137, href: "/tokens/agtech", kind: "tile", title: "AGTECH", image: "ecosystem-agtech" },
+  { id: "mobile", label: "ATQM MOBILE", x: 755, y: 430, w: 161, h: 137, href: "/tokens/mobile", kind: "tile", title: "MOBILE", image: "ecosystem-mobile" },
 ];
 
 // Yellow connectors from the centre card, in canvas coordinates.
@@ -281,18 +283,19 @@ const MAP_LINES = [
 ];
 
 export function EcosystemMap() {
+  const t = useT();
   return (
     <section className={cn("pt-[clamp(64px,8vw,140px)]", GUTTER)}>
       <Reveal className="grid items-end gap-6 px-[clamp(0px,2.3vw,32px)] md:grid-cols-[minmax(0,620px)_1fr]">
         <div>
-          <p className="mb-2 text-[16px] tracking-wide text-[#7b7e85]">ATOM ECOSYSTEM</p>
+          <p className="mb-2 text-[16px] tracking-wide text-[#7b7e85]">{t("eco.eyebrow")}</p>
           <h2 className={H2}>
-            ATOM brings together projects in AI, medicine, agricultural technology and digital products.
+            {t("eco.title")}
           </h2>
         </div>
         <div className="md:pl-6">
-          <Link href="/expo" className="btn-brand inline-flex h-[54px] items-center rounded-lg px-9 text-[17px]">
-            View the EXPO Pack
+          <Link href="/tokens/expo" className="btn-brand inline-flex h-[54px] items-center rounded-lg px-9 text-[17px]">
+            {t("eco.cta")}
           </Link>
         </div>
       </Reveal>
@@ -479,6 +482,7 @@ const VENTURES: Venture[] = [
 ];
 
 export function Ventures() {
+  const t = useT();
   const [active, setActive] = useState(VENTURES[0].key);
   const v = VENTURES.find((x) => x.key === active)!;
 
@@ -487,12 +491,12 @@ export function Ventures() {
       <SectionHead
         title={
           <>
-            From personal AI to a place
+            {t("ventures.t1")}
             <br />
-            <Gold>for technology teams</Gold>
+            <Gold>{t("ventures.t2")}</Gold>
           </>
         }
-        lead="Explore the products and infrastructure being developed within ATOM. Each project’s current stage is shown below."
+        lead={t("ventures.lead")}
       />
 
       <Reveal className="mt-10 grid overflow-hidden rounded-xl bg-white lg:grid-cols-[350px_1fr]">
@@ -551,7 +555,7 @@ export function Ventures() {
                 </div>
               ))}
             </div>
-            <Link href="/expo" className="btn-brand flex h-[57px] items-center justify-center gap-3 text-[17px]">
+            <Link href="/tokens/expo" className="btn-brand flex h-[57px] items-center justify-center gap-3 text-[17px]">
               View the EXPO Pack <ArrowUpRight className="size-5" />
             </Link>
           </motion.div>
@@ -583,13 +587,14 @@ const ORBIT = [
 ];
 
 export function HowItWorks() {
+  const t = useT();
   const reduce = useReducedMotion();
   return (
     <section className={cn("pt-[clamp(64px,8vw,130px)]", GUTTER)}>
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Reveal className="relative min-h-[460px] overflow-hidden rounded-xl bg-white">
           <h2 className={cn(H2, "px-8 pt-8")}>
-            <span className="text-[#f4cf03]">How</span> it works
+            <span className="text-[#f4cf03]">{t("how.how")}</span> {t("how.rest")}
           </h2>
           <svg viewBox="0 0 654 630" preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none" aria-hidden>
             {[230, 310, 400].map((r, i) => (
@@ -646,6 +651,7 @@ const DASH_SLIDES = [
 ];
 
 export function DashboardPreview() {
+  const t = useT();
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const slide = DASH_SLIDES[i];
@@ -658,17 +664,17 @@ export function DashboardPreview() {
     <section className={cn("pt-[clamp(64px,8vw,116px)]", GUTTER)}>
       <div className="grid gap-2 lg:grid-cols-[462px_1fr]">
         <Reveal className="flex flex-col rounded-xl bg-white p-10">
-          <span className="inline-flex self-start rounded-full bg-[#f6f7f9] px-4 py-2 text-[17px] text-[#252629]">Your dashboard</span>
+          <span className="inline-flex self-start rounded-full bg-[#f6f7f9] px-4 py-2 text-[17px] text-[#252629]">{t("dash.pill")}</span>
           <h2 className="mt-6 text-[clamp(32px,2.9vw,40px)] leading-[1.2] text-[#252629]">
-            Take Control
+            {t("dash.t1")}
             <br />
-            of Your Portfolio
+            {t("dash.t2")}
           </h2>
           <p className="mt-6 text-[17px] leading-[1.4] text-[#7b7e85]">
-            Stay on top of your token holdings, staking positions, collective purchases, and portfolio activity with real-time insights in one place.
+            {t("dash.body")}
           </p>
           <Link href="/dashboard" className="btn-brand mt-12 inline-flex h-[54px] w-[233px] items-center justify-center rounded-lg text-[17px] lg:mt-auto">
-            Check dashboard
+            {t("dash.cta")}
           </Link>
         </Reveal>
 
@@ -775,6 +781,7 @@ function MiniDashboard({ tab }: { tab: string }) {
 /* ------------------------------------------------------------------ */
 
 export function AssistantBand() {
+  const t = useT();
   const prompts = [
     { t: "Show me ATQM", x: "24%", y: "18%" },
     { t: "Help me buy ATQM pack", x: "28%", y: "43%" },
@@ -784,15 +791,15 @@ export function AssistantBand() {
     <section className={cn("pt-[clamp(64px,8vw,116px)]", GUTTER)}>
       <Reveal className="assistant-wash relative grid overflow-hidden rounded-xl lg:grid-cols-[1fr_1fr]">
         <div className="relative z-10 p-10">
-          <span className="inline-flex rounded-full bg-[#f6f7f9] px-2 py-2 text-[17px] leading-none text-[#252629]">AI Assistant</span>
+          <span className="inline-flex rounded-full bg-[#f6f7f9] px-2 py-2 text-[17px] leading-none text-[#252629]">{t("ai.pill")}</span>
           <h2 className="mt-5 text-[clamp(30px,2.9vw,40px)] leading-tight text-[#252629]">
-            Everything you need. <span className="text-[#f4cf03]">Just ask.</span>
+            {t("ai.t1")} <span className="text-[#f4cf03]">{t("ai.t2")}</span>
           </h2>
           <p className="mt-4 max-w-[540px] text-[17px] leading-[1.4] text-[#7b7e85]">
-            Your BoostyFi AI Assistant helps you understand products, discover opportunities, navigate the platform, and complete actions — directly from the chat.
+            {t("ai.body")}
           </p>
           <Link href="/assistant" className="btn-brand mt-10 inline-flex h-[54px] w-[233px] items-center justify-center gap-2.5 rounded-lg text-[17px]">
-            Ask BoostyFi AI
+            {t("ai.cta")}
             <span className="flex size-5 items-center justify-center rounded-full bg-[#252629]">
               <span className="block h-[2px] w-2 rounded bg-[#f4cf03] shadow-[0_3px_0_#f4cf03]" />
             </span>
@@ -846,6 +853,7 @@ export function Faq({
   managerTitle?: React.ReactNode;
   defaultOpen?: number;
 }) {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(items[defaultOpen]?.id ?? null);
   return (
     <section className={cn("pt-[clamp(64px,8vw,116px)]", GUTTER)}>
@@ -854,9 +862,9 @@ export function Faq({
           <h2 className="px-4 pt-4 text-[clamp(40px,4vw,56px)] leading-[1.12] text-[#252629]">
             {title ?? (
               <>
-                We&apos;ve got
+                {t("faq.t1")}
                 <br />
-                <span className="text-white">answers</span>
+                <span className="text-white">{t("faq.t2")}</span>
               </>
             )}
           </h2>
@@ -873,15 +881,15 @@ export function Faq({
                 <p className="text-[22px] text-[#252629]">
                   {managerTitle ?? (
                     <>
-                      Need help? <Gold>Ask a manager</Gold>
+                      {t("faq.help")} <Gold>{t("faq.ask")}</Gold>
                     </>
                   )}
                 </p>
-                <p className="text-[17px] text-[#252629]">Your personal manager</p>
+                <p className="text-[17px] text-[#252629]">{t("faq.manager")}</p>
               </div>
             </div>
             <Link href="#contact" onClick={openContact} className="btn-brand mt-4 flex h-[54px] items-center justify-center rounded-lg text-[17px]">
-              Connect
+              {t("faq.connect")}
             </Link>
           </div>
         </Reveal>
@@ -932,19 +940,20 @@ function openContact(e: React.MouseEvent) {
 /* ------------------------------------------------------------------ */
 
 export function QuantumCloser() {
+  const t = useT();
   return (
     <section className={cn("pt-[clamp(80px,10vw,150px)] pb-[clamp(80px,10vw,160px)] text-center", GUTTER)}>
       <Reveal>
-        <p className="text-[16px] tracking-wide text-[#7b7e85]">ATOM QUANTUM</p>
+        <p className="text-[16px] tracking-wide text-[#7b7e85]">{t("q.eyebrow")}</p>
         <h2 className={cn(H2, "mt-5")}>
-          Post-quantum protection
+          {t("q.t1")}
           <br />
-          <Gold>for your digital assets</Gold>
+          <Gold>{t("q.t2")}</Gold>
         </h2>
         <p className={cn(LEAD, "mx-auto mt-6 max-w-[1280px]")}>
-          Before a transfer can go through, Atom Quantum verifies a digital signature. The network uses signatures designed to resist forgery even by attackers using quantum computers.
+          {t("q.p1")}
         </p>
-        <p className={cn(LEAD, "mt-4")}>ATQM is the network’s native token, designed to pay transaction fees.</p>
+        <p className={cn(LEAD, "mt-4")}>{t("q.p2")}</p>
       </Reveal>
     </section>
   );

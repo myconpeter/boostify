@@ -67,14 +67,14 @@ export function AtqmPage({ pack, isAuthed, media }: { pack: PackCardData; isAuth
           lead="Atom Quantum combines smart contracts and post-quantum cryptography in one blockchain, with ATQM as its utility token"
         />
         <div className="mt-6 grid gap-2">
-          <ExploreTile image="hero-med" label="ATQM MED" big="MED" href="/med" tone="blue" className="aspect-[2.55]" />
-          <ExploreTile image="hero-agtech" label="ATQM AGTECH" big="AGTECH" href="/agtech" tone="green" className="aspect-[2.55]" />
-          <ExploreTile image="hero-mobile" label="ATQM MOBILE" big="MOBILE" href="/mobile" tone="red" className="aspect-[2.55]" />
+          <ExploreTile image="hero-med" label="ATQM MED" big="MED" href="/tokens/med" tone="blue" className="aspect-[2.55]" />
+          <ExploreTile image="hero-agtech" label="ATQM AGTECH" big="AGTECH" href="/tokens/agtech" tone="green" className="aspect-[2.55]" />
+          <ExploreTile image="hero-mobile" label="ATQM MOBILE" big="MOBILE" href="/tokens/mobile" tone="red" className="aspect-[2.55]" />
           <div className="grid gap-2 sm:grid-cols-2">
-            <ExploreTile image="hero-jggl" label="JGGL" href="/jggl" tone="warm" buttonTop className="aspect-[1.77]" />
-            <ExploreTile image="hero-arteki" label="ARTEKI" href="/arteki" tone="warm" buttonTop className="aspect-[1.77]" />
-            <ExploreTile image="hero-atleta" label="ATLETA" href="/atleta" tone="blue" buttonTop className="aspect-[1.77]" />
-            <ExploreTile image="hero-imba" label="IMBA" href="/imba" tone="dark" buttonTop className="aspect-[1.77]" />
+            <ExploreTile image="hero-jggl" label="JGGL" href="/tokens/jggl" tone="warm" buttonTop className="aspect-[1.77]" />
+            <ExploreTile image="hero-arteki" label="ARTEKI" href="/tokens/arteki" tone="warm" buttonTop className="aspect-[1.77]" />
+            <ExploreTile image="hero-atleta" label="ATLETA" href="/tokens/atla" tone="blue" buttonTop className="aspect-[1.77]" />
+            <ExploreTile image="hero-imba" label="IMBA" href="/tokens/imba" tone="dark" buttonTop className="aspect-[1.77]" />
           </div>
         </div>
 

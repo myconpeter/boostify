@@ -1,39 +1,55 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { JpFlag, UkFlag } from "@/components/site-header";
-
-const RESOURCES = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Cookie Policy", href: "/cookie-policy" },
-  { label: "Terms of Use", href: "/terms-of-use" },
-];
+import { useLang, useT } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export function SiteFooter() {
+  const t = useT();
+  const { lang, setLang } = useLang();
+  const resources = [
+    { label: t("footer.privacy"), href: "/privacy-policy" },
+    { label: t("footer.cookie"), href: "/cookie-policy" },
+    { label: t("footer.terms"), href: "/terms-of-use" },
+  ];
+
   return (
     <footer className="footer-glow relative mt-auto overflow-hidden">
       <div className="grid gap-10 px-[clamp(16px,2.7vw,52px)] pt-[clamp(40px,5vw,96px)] pb-24 md:grid-cols-[1fr_auto]">
         <Logo className="self-start" />
         <div className="grid grid-cols-2 gap-x-[clamp(40px,10vw,190px)] gap-y-10 text-[clamp(16px,1.3vw,25px)] sm:grid-cols-3">
-          <Col title="Resources">
-            {RESOURCES.map((r) => (
-              <Link key={r.href} href={r.href} className="block text-[#252629] transition-colors hover:text-[#8a6a00]">
+          <Col title={t("footer.resources")}>
+            {resources.map((r) => (
+              <Link key={r.href} href={r.href} className="block text-[#252629] transition-colors hover:text-[var(--pa-text)]">
                 {r.label}
               </Link>
             ))}
           </Col>
-          <Col title="Socials">
-            <a href="https://t.me/" target="_blank" rel="noreferrer" className="block text-[#252629] hover:text-[#8a6a00]">
+          <Col title={t("footer.socials")}>
+            <a href="https://t.me/" target="_blank" rel="noreferrer" className="block text-[#252629] hover:text-[var(--pa-text)]">
               Telegram
             </a>
           </Col>
-          <Col title="Language">
-            <span className="flex items-center gap-2 text-[#252629]">
-              <UkFlag className="size-[1.1em]" /> English
-            </span>
-            <span className="flex items-center gap-2 text-[#252629]">
-              <JpFlag className="size-[1.1em]" /> Japanese
-            </span>
+          <Col title={t("footer.language")}>
+            {(
+              [
+                ["en", t("lang.en"), <UkFlag key="u" className="size-[1.1em]" />],
+                ["ja", t("lang.ja"), <JpFlag key="j" className="size-[1.1em]" />],
+              ] as const
+            ).map(([code, label, flag]) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={cn("flex items-center gap-2 text-left text-[#252629] transition-opacity", lang !== code && "opacity-60 hover:opacity-100")}
+                aria-pressed={lang === code}
+              >
+                {flag} {label}
+              </button>
+            ))}
           </Col>
         </div>
       </div>
@@ -41,9 +57,7 @@ export function SiteFooter() {
       <div className="absolute bottom-0 left-[clamp(16px,6.6vw,128px)]">
         <ThemeSwitcher />
       </div>
-      <p className="absolute right-[clamp(16px,2.7vw,52px)] bottom-3 text-[clamp(13px,1vw,19px)] text-white">
-        © 2026 BoostyFi. All rights reserved.
-      </p>
+      <p className="absolute right-[clamp(16px,2.7vw,52px)] bottom-3 text-[clamp(13px,1vw,19px)] text-white">{t("footer.rights")}</p>
     </footer>
   );
 }

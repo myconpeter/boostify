@@ -58,6 +58,10 @@ export function LegionRace({
   const [tab, setTab] = useState<"all" | "mine">("all");
   const [shown, setShown] = useState(20);
   const [rules, setRules] = useState(false);
+  // Deep link from the hour-update popup: /legion-race?rules=1
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("rules")) setRules(true);
+  }, []);
   const rows = (tab === "all" ? feed : feed.filter((f) => f.mine)).slice(0, shown);
 
   return (

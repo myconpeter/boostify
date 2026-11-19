@@ -12,6 +12,7 @@ import { RefImage } from "@/components/ref-image";
 import { TokenIcon } from "@/components/token-icon";
 import { PRODUCTS, productForPath, type Product } from "@/content/products";
 import { cn } from "@/lib/utils";
+import { useLang, useT } from "@/lib/i18n";
 
 export type HeaderProject = { slug: string; symbol: string; themeKey: string };
 
@@ -24,6 +25,7 @@ export function SiteHeader({
   mediaCount?: number;
 }) {
   const pathname = usePathname();
+  const t = useT();
   const { data: session, status } = useSession();
   const isAuthed = status === "authenticated";
   const active = productForPath(pathname);
@@ -69,7 +71,7 @@ export function SiteHeader({
           <span className="flex size-[34px] items-center justify-center rounded-full bg-white/45">
             <SwordsIcon />
           </span>
-          Join the Legion Race
+          {t("nav.legion")}
         </Link>
 
         <nav
@@ -77,7 +79,7 @@ export function SiteHeader({
           onMouseLeave={scheduleClose}
         >
           <NavItem href="/" active={onMain}>
-            Main
+            {t("nav.main")}
           </NavItem>
 
           <button
@@ -90,7 +92,7 @@ export function SiteHeader({
               active || menuOpen ? "bg-[var(--hdr-accent)] text-[var(--hdr-accent-fg)]" : "hover:bg-[#f1f2f4]",
             )}
           >
-            {active ? active.menuLabel : "Products"}
+            {active ? active.menuLabel : t("nav.products")}
             <ChevronDown
               className={cn("size-5 transition-transform duration-300", menuOpen && "rotate-180")}
               strokeWidth={2.2}
@@ -98,7 +100,7 @@ export function SiteHeader({
           </button>
 
           <NavItem href="/media" active={onMedia}>
-            Media
+            {t("nav.media")}
             {mediaCount > 0 && !onMedia && (
               <span className="ml-2 inline-flex size-[22px] items-center justify-center rounded-full bg-[var(--hdr-accent)] text-[13px] text-[var(--hdr-accent-fg)] tabular-nums">
                 {mediaCount > 9 ? 1 : mediaCount}
@@ -135,7 +137,7 @@ export function SiteHeader({
                 href="/login"
                 className="btn-ink inline-flex h-[46px] w-[118px] items-center justify-center rounded-full text-[17px]"
               >
-                Login
+                {t("nav.login")}
               </Link>
               <Link
                 href="/register"
@@ -148,7 +150,7 @@ export function SiteHeader({
                   color: accentFg,
                 }}
               >
-                Sign up
+                {t("nav.signup")}
               </Link>
             </div>
           )}
@@ -200,6 +202,7 @@ function NavItem({
 /* ------------------------------------------------------------------ */
 
 function ProductsMenu({ onEnter, onLeave }: { onEnter: () => void; onLeave: () => void }) {
+  const t = useT();
   const [focus, setFocus] = useState<Product>(PRODUCTS[0]);
   const sectors = PRODUCTS.filter((p) => p.row === "sector");
   const partners = PRODUCTS.filter((p) => p.row === "partner");
@@ -238,7 +241,7 @@ function ProductsMenu({ onEnter, onLeave }: { onEnter: () => void; onLeave: () =
                   color: focus.accentForeground,
                 }}
               >
-                Explore {focus.menuLabel === "EXPO" ? "EXPO" : focus.menuLabel}
+                {t("nav.explore", { name: focus.menuLabel })}
                 <Maximize2 className="size-4" />
               </Link>
             </motion.div>
@@ -291,7 +294,10 @@ function MenuLink({ product, onFocus, icon }: { product: Product; onFocus: () =>
 
 function LanguageButton() {
   const [open, setOpen] = useState(false);
-  const [lang, setLang] = useState<"EN" | "JA">("EN");
+  const t = useT();
+  const { lang: code, setLang: setCode } = useLang();
+  const lang = code === "ja" ? "JA" : "EN";
+  const setLang = (c: "EN" | "JA") => setCode(c === "JA" ? "ja" : "en");
   return (
     <div className="relative hidden sm:block">
       <button
@@ -314,8 +320,8 @@ function LanguageButton() {
           >
             {(
               [
-                ["EN", "English", <UkFlag key="u" />],
-                ["JA", "Japanese", <JpFlag key="j" />],
+                ["EN", t("lang.en"), <UkFlag key="u" />],
+                ["JA", t("lang.ja"), <JpFlag key="j" />],
               ] as const
             ).map(([code, label, flag]) => (
               <button
@@ -386,6 +392,7 @@ function AccountButton({ name }: { name: string }) {
 }
 
 function MobileMenu({ isAuthed, onClose }: { isAuthed: boolean; onClose: () => void }) {
+  const t = useT();
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -409,15 +416,15 @@ function MobileMenu({ isAuthed, onClose }: { isAuthed: boolean; onClose: () => v
           </button>
         </div>
         <Link href="/legion-race" className="pill-legion mb-2 rounded-full px-4 py-3 text-[#55400d]">
-          Join the Legion Race
+          {t("nav.legion")}
         </Link>
-        <MobileLink href="/">Main</MobileLink>
+        <MobileLink href="/">{t("nav.main")}</MobileLink>
         {PRODUCTS.map((p) => (
           <MobileLink key={p.slug} href={p.href} indent>
             {p.menuLabel}
           </MobileLink>
         ))}
-        <MobileLink href="/media">Media</MobileLink>
+        <MobileLink href="/media">{t("nav.media")}</MobileLink>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {isAuthed ? (
             <Link href="/dashboard" className="btn-brand col-span-2 rounded-full py-3 text-center">
@@ -426,10 +433,10 @@ function MobileMenu({ isAuthed, onClose }: { isAuthed: boolean; onClose: () => v
           ) : (
             <>
               <Link href="/login" className="btn-ink rounded-full py-3 text-center">
-                Login
+                {t("nav.login")}
               </Link>
               <Link href="/register" className="btn-brand rounded-full py-3 text-center">
-                Sign up
+                {t("nav.signup")}
               </Link>
             </>
           )}

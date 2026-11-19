@@ -40,7 +40,7 @@ export function themeVars(p?: Product): React.CSSProperties | undefined {
 export const PRODUCTS: Product[] = [
   {
     slug: "atqm",
-    href: "/atqm",
+    href: "/tokens/atqm",
     menuLabel: "ATQM",
     name: "ATQM",
     menuBlurb:
@@ -54,7 +54,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "med",
-    href: "/med",
+    href: "/tokens/med",
     menuLabel: "MED",
     name: "ATQM MED",
     menuBlurb:
@@ -67,7 +67,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "agtech",
-    href: "/agtech",
+    href: "/tokens/agtech",
     menuLabel: "AGTECH",
     name: "ATQM AGTECH",
     menuBlurb:
@@ -81,7 +81,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "mobile",
-    href: "/mobile",
+    href: "/tokens/mobile",
     menuLabel: "MOBILE",
     name: "ATQM MOBILE",
     menuBlurb:
@@ -95,7 +95,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "expo",
-    href: "/expo",
+    href: "/tokens/expo",
     menuLabel: "EXPO",
     name: "The EXPO Pack",
     menuBlurb:
@@ -108,7 +108,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "jggl",
-    href: "/jggl",
+    href: "/tokens/jggl",
     menuLabel: "JGGL",
     name: "JGGL",
     menuBlurb: "Create music and discover AI artists on JGGL.",
@@ -121,7 +121,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "atleta",
-    href: "/atleta",
+    href: "/tokens/atla",
     menuLabel: "ATLETA",
     name: "ATLA",
     menuBlurb: "Built for Champions. Powered by ATLA.",
@@ -134,7 +134,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "arteki",
-    href: "/arteki",
+    href: "/tokens/arteki",
     menuLabel: "ARTEKI",
     name: "ARTEKI",
     menuBlurb: "Arteki develops animated films with AI-assisted production tools.",
@@ -147,7 +147,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "imba",
-    href: "/imba",
+    href: "/tokens/imba",
     menuLabel: "IMBA",
     name: "IMBA",
     menuBlurb: "Find First. Own First. Be IMBA.",

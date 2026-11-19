@@ -218,7 +218,7 @@ export function SaleCompletedRow({
             The ATQM Pack is the current collective purchase on BoostyFi.
           </p>
           <Link
-            href="/atqm"
+            href="/tokens/atqm"
             className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-md text-[clamp(12px,0.8vw,15px)]"
             style={{ background: accent === "#f4cf03" ? "linear-gradient(180deg,#f4cf03 0%,#f4cf03 52%,#f7dc45 100%)" : accent, color: accentFg }}
           >
@@ -376,7 +376,7 @@ export function OpportunityCta({
   accentWord,
   body,
   cta = "View ATQM Pack",
-  href = "/atqm",
+  href = "/tokens/atqm",
   accentColor = "var(--pa-text)",
 }: {
   title: string;

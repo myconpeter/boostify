@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
+import { LANG_COOKIE } from "@/lib/lang-cookie";
 import { Providers } from "@/components/providers";
 
 const geistSans = Geist({
@@ -28,15 +30,16 @@ export const metadata: Metadata = {
     "Browse tokenised projects, join collective purchase rounds, stake, and track your portfolio in one place.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const lang = (await cookies()).get(LANG_COOKIE)?.value === "ja" ? "ja" : "en";
   return (
     <html
-      lang="en"
+      lang={lang}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${wordmark.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Providers>{children}</Providers>
+        <Providers lang={lang}>{children}</Providers>
       </body>
     </html>
   );

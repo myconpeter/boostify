@@ -7,11 +7,13 @@ import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "motion/
 import { ChevronRight, MessageSquare, X } from "lucide-react";
 
 import { productForPath } from "@/content/products";
+import { HourUpdate, type HourLegion } from "@/components/landing/hour-update";
+import { useT } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** iXo launcher, Contact Us chat, sticky pack CTA and cookie banner. */
-export function FloatingChrome() {
+export function FloatingChrome({ legions = [] }: { legions?: HourLegion[] }) {
   const pathname = usePathname();
   const product = productForPath(pathname);
   const accent = product?.accent ?? "#f4cf03";
@@ -22,8 +24,9 @@ export function FloatingChrome() {
     <>
       <IxoLauncher />
       <ContactWidget accent={accent} accentFg={accentFg} isYellow={isYellow} />
-      {(pathname === "/" || pathname === "/expo") && <StickyPackCta />}
+      {(pathname === "/" || pathname === "/tokens/expo") && <StickyPackCta />}
       <CookieBanner />
+      {legions.length > 0 && <HourUpdate legions={legions} />}
     </>
   );
 }
@@ -47,6 +50,7 @@ function IxoLauncher() {
 }
 
 function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentFg: string; isYellow: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -68,15 +72,15 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
             transition={{ duration: 0.32, ease: EASE }}
             className="flex h-[min(600px,calc(100vh-120px))] w-[min(400px,calc(100vw-40px))] origin-bottom-right flex-col rounded-2xl bg-[#f8f9fb] p-4 shadow-[0_30px_80px_-20px_rgb(0_0_0/.35)]"
           >
-            <p className="px-1 pt-1 text-[24px] text-[#252629]">Welcome to BoostyFi 👋</p>
+            <p className="px-1 pt-1 text-[24px] text-[#252629]">{t("contact.welcome")}</p>
             <p className="mt-2 px-1 text-[17px] leading-[1.6] text-[#6b6e75]">
-              We’re the team behind the ATOM ecosystem. Ask us anything — a real person is always nearby.
+              {t("contact.body")}
             </p>
             <div className="mt-auto rounded-xl border border-[#e8eaee] bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[16px] font-semibold text-[#252629]">We are online</p>
-                  <p className="mt-1 text-[16px] leading-[1.45] text-[#6b6e75]">Typically replies in a few minutes</p>
+                  <p className="text-[16px] font-semibold text-[#252629]">{t("contact.online")}</p>
+                  <p className="mt-1 text-[16px] leading-[1.45] text-[#6b6e75]">{t("contact.replies")}</p>
                 </div>
                 <div className="flex -space-x-2 pt-1">
                   {["#c2763a", "#6d3a22", "#e3542a"].map((c) => (
@@ -92,7 +96,7 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
                 className="mt-4 inline-flex items-center gap-1 text-[16px]"
                 style={{ color: isYellow ? "#e2bd00" : accent }}
               >
-                Start Conversation <ChevronRight className="size-4" />
+                {t("contact.start")} <ChevronRight className="size-4" />
               </a>
             </div>
           </motion.div>
@@ -113,7 +117,7 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
         ) : (
           <>
             <MessageSquare className="size-5 fill-current" />
-            Contact Us
+            {t("contact.us")}
           </>
         )}
       </motion.button>
@@ -122,6 +126,7 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
 }
 
 function StickyPackCta() {
+  const t = useT();
   const { scrollY } = useScroll();
   const [show, setShow] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setShow(y > 520));
@@ -136,8 +141,8 @@ function StickyPackCta() {
           transition={{ duration: 0.4, ease: EASE }}
           className="fixed bottom-4 left-1/2 z-40"
         >
-          <Link href="/expo" className="btn-brand inline-flex h-[56px] items-center rounded-md px-10 text-[17px] shadow-[0_12px_30px_-12px_rgb(0_0_0/.35)]">
-            Buy the EXPO Pack
+          <Link href="/tokens/expo" className="btn-brand inline-flex h-[56px] items-center rounded-md px-10 text-[17px] shadow-[0_12px_30px_-12px_rgb(0_0_0/.35)]">
+            {t("sticky.buy")}
           </Link>
         </motion.div>
       )}
@@ -148,6 +153,7 @@ function StickyPackCta() {
 const COOKIE_KEY = "boostyfi-cookie-consent";
 
 export function CookieBanner() {
+  const t = useT();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -184,21 +190,20 @@ export function CookieBanner() {
             <X className="size-5" />
           </button>
           <p className="text-[15px] leading-[1.45]">
-            We use cookies to provide, improve, protect and promote our services. Visit our{" "}
-            <Link href="/privacy-policy" className="text-[#1a62d6] underline">Privacy Policy</Link> and{" "}
-            <Link href="/privacy-policy" className="text-[#1a62d6] underline">Privacy Policy FAQs</Link> to learn more. You can manage your personal
-            preferences, including your ‘Do not sell or share my personal data to third parties’ setting using the “Customize cookies” button below.
+            {t("cookie.a")}{" "}
+            <Link href="/privacy-policy" className="text-[#1a62d6] underline">{t("cookie.privacy")}</Link> {t("cookie.and")}{" "}
+            <Link href="/privacy-policy" className="text-[#1a62d6] underline">{t("cookie.faq")}</Link> {t("cookie.b")}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <Link href="/cookie-policy" className="border-b border-[#252629] text-[16px] font-semibold">
-              Customize cookies
+              {t("cookie.customize")}
             </Link>
             <div className="flex gap-2">
               <button type="button" onClick={() => decide("declined")} className="h-10 rounded-lg border border-[#c9ccd1] px-3 text-[16px] font-semibold">
-                Decline
+                {t("cookie.decline")}
               </button>
               <button type="button" onClick={() => decide("accepted")} className="h-10 rounded-lg bg-black px-3 text-[16px] font-semibold text-white">
-                Accept All
+                {t("cookie.accept")}
               </button>
             </div>
           </div>
