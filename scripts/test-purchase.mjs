@@ -45,7 +45,7 @@ async function snapshot(email) {
 const AMOUNT = 250;
 
 console.log("--- BEFORE ---");
-const before = await snapshot("demo@noble.test");
+const before = await snapshot("demo@boostyfi.test");
 console.log(before);
 
 const browser = await chromium.launch({
@@ -56,7 +56,7 @@ const page = await browser.newPage();
 
 await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
 const form = page.locator('form:has(input[name="password"])');
-await form.locator('input[name="email"]').fill("demo@noble.test");
+await form.locator('input[name="email"]').fill("demo@boostyfi.test");
 await form.locator('input[name="password"]').fill("demo12345");
 await Promise.all([
   page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 }),
@@ -79,7 +79,7 @@ await page.waitForTimeout(600);
 await browser.close();
 
 console.log("\n--- AFTER ---");
-const after = await snapshot("demo@noble.test");
+const after = await snapshot("demo@boostyfi.test");
 console.log(after);
 
 /* ---------------- assertions ---------------- */

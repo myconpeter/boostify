@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Noble - Discover and back early-stage projects",
-    template: "%s | Noble",
+    default: "BoostyFi - Discover and back early-stage projects",
+    template: "%s | BoostyFi",
   },
   description:
     "Browse tokenised projects, join collective purchase rounds, stake, and track your portfolio in one place.",

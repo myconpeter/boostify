@@ -73,7 +73,7 @@ export function SiteFooter() {
       <div className="border-t border-hairline">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            &copy; {new Date().getFullYear()} Noble. All rights reserved.
+            &copy; {new Date().getFullYear()} BoostyFi. All rights reserved.
           </p>
           <p className="max-w-2xl sm:text-right">
             Token purchases carry risk. Nothing here is investment advice.

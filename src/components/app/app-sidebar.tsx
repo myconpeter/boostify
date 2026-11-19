@@ -28,7 +28,7 @@ const MAIN: Item[] = [
 
 const SECONDARY: Item[] = [
   { href: "/legion-race", label: "Legion Race", icon: Swords },
-  { href: "/assistant", label: "Noble AI", icon: MessagesSquare },
+  { href: "/assistant", label: "BoostyFi AI", icon: MessagesSquare },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

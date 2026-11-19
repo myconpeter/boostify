@@ -53,10 +53,10 @@ export function Logo({
         "group inline-flex items-center gap-2 text-foreground",
         className,
       )}
-      aria-label="Noble home"
+      aria-label="BoostyFi home"
     >
       {showMark && <LogoMark className="shrink-0" />}
-      <span className="wordmark text-[19px] leading-none">NOBLE</span>
+      <span className="wordmark text-[19px] leading-none">BOOSTYFI</span>
     </Link>
   );
 }

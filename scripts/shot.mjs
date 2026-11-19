@@ -47,7 +47,7 @@ if (useAuth) {
   // Scope to the credentials form: the Google form also has a submit button
   // and appears first in the DOM.
   const form = page.locator('form:has(input[name="password"])');
-  await form.locator('input[name="email"]').fill("demo@noble.test");
+  await form.locator('input[name="email"]').fill("demo@boostyfi.test");
   await form.locator('input[name="password"]').fill("demo12345");
   await Promise.all([
     page.waitForURL((u) => !u.pathname.startsWith("/login"), {

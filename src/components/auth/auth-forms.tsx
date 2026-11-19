@@ -1,13 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
+import { motion } from "motion/react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import {
+  ConsentBlock,
+  FieldLabel,
+  FormError,
+  GoogleGlyph,
+  OrDivider,
+  PasswordField,
+  PrimaryButton,
+  SocialButton,
+  TextField,
+  WalletGlyph,
+  inputClass,
+} from "@/components/auth/auth-primitives";
 import {
   loginAction,
   registerAction,
@@ -18,269 +28,370 @@ import { cn } from "@/lib/utils";
 
 const initial: AuthFormState = {};
 
-function SubmitButton({ children }: { children: React.ReactNode }) {
+function Submit({
+  children,
+  disabled,
+}: {
+  children: React.ReactNode;
+  disabled?: boolean;
+}) {
   const { pending } = useFormStatus();
   return (
-    <Button
-      type="submit"
-      disabled={pending}
-      className="h-11 w-full rounded-xl bg-brand font-semibold text-brand-foreground hover:bg-brand/90"
-    >
-      {pending ? "Just a moment..." : children}
-    </Button>
+    <PrimaryButton disabled={disabled} pending={pending}>
+      {children}
+    </PrimaryButton>
   );
 }
 
-function GoogleButton({ next }: { next: string }) {
+function Title({ children }: { children: React.ReactNode }) {
   return (
-    <form action={googleSignInAction}>
-      <input type="hidden" name="next" value={next} />
-      <Button
-        type="submit"
-        variant="outline"
-        className="h-11 w-full rounded-xl font-medium"
+    <h1 className="mb-7 text-center text-[36px] leading-tight font-normal">
+      {children}
+    </h1>
+  );
+}
+
+function SocialRow({ next }: { next: string }) {
+  return (
+    <div className="space-y-3">
+      <form action={googleSignInAction}>
+        <input type="hidden" name="next" value={next} />
+        <SocialButton icon={<GoogleGlyph />}>Continue with Google</SocialButton>
+      </form>
+
+      <SocialButton
+        type="button"
+        icon={<WalletGlyph />}
+        onClick={() =>
+          alert(
+            "Wallet sign-in is not connected yet. Add a wallet provider to enable it.",
+          )
+        }
       >
-        <GoogleGlyph />
-        Continue with Google
-      </Button>
-    </form>
-  );
-}
-
-function GoogleGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.5 5.5 0 0 1-2.4 3.6v3h3.88c2.27-2.09 3.57-5.17 3.57-8.63Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.96-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58v-3.1H1.27a12 12 0 0 0 0 10.78l4-3.1Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4 3.1C6.22 6.86 8.87 4.75 12 4.75Z"
-      />
-    </svg>
-  );
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <p className="mt-1.5 text-xs text-negative">{message}</p>;
-}
-
-function Divider() {
-  return (
-    <div className="flex items-center gap-3 py-1">
-      <span className="h-px flex-1 bg-hairline" />
-      <span className="text-xs text-muted-foreground">
-        or continue with email
-      </span>
-      <span className="h-px flex-1 bg-hairline" />
+        Continue with Wallet
+      </SocialButton>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* Sign in                                                            */
+/* ================================================================== */
 
 export function LoginForm({ next = "/dashboard" }: { next?: string }) {
   const [state, action] = useActionState(loginAction, initial);
+  const [accepted, setAccepted] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface-raised p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight">Welcome back</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        Sign in to see your positions and keep going.
-      </p>
+    <div>
+      <Title>Sign in</Title>
 
-      <div className="mt-6 space-y-3">
-        <GoogleButton next={next} />
-        <Divider />
-      </div>
+      <div className="space-y-6">
+        <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} />
 
-      <form action={action} className="space-y-4">
-        <input type="hidden" name="next" value={next} />
+        <SocialRow next={next} />
 
-        <div>
-          <Label htmlFor="email" className="mb-1.5">
-            Email
-          </Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="you@example.com"
-            className="h-11 rounded-xl"
-          />
-        </div>
+        <OrDivider>or continue with email and password</OrDivider>
 
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
-            <Link
-              href="/reset-password"
-              className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Forgot password?
-            </Link>
+        <form action={action} className="space-y-5">
+          <input type="hidden" name="next" value={next} />
+
+          <div>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <TextField
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="e.g. john@gmail.com"
+              required
+            />
           </div>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className="h-11 rounded-xl"
-          />
-        </div>
 
-        {state.error && (
-          <p className="rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">
-            {state.error}
-          </p>
-        )}
+          <div>
+            <FieldLabel
+              htmlFor="password"
+              action={
+                <Link
+                  href="/reset-password"
+                  className="text-[14px] text-neutral-500 transition-colors hover:text-foreground"
+                >
+                  Forgot my password
+                </Link>
+              }
+            >
+              Password
+            </FieldLabel>
+            <PasswordField id="password" name="password" />
+          </div>
 
-        <SubmitButton>Sign in</SubmitButton>
-      </form>
+          <FormError message={state.error} />
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        No account yet?{" "}
-        <Link href="/register" className="font-medium text-foreground underline">
-          Create one
-        </Link>
-      </p>
+          <Submit disabled={!accepted}>Sign in</Submit>
+        </form>
+
+        <p className="text-center text-[15px] text-neutral-500">
+          Don&apos;t have an account?{" "}
+          <Link href="/register" className="font-semibold text-foreground">
+            Create account
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* Create account                                                     */
+/* ================================================================== */
+
+const REQUIREMENTS = [
+  { label: "At least 8 characters", test: (v: string) => v.length >= 8 },
+  {
+    label: "Include uppercase and lowercase letters",
+    test: (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v),
+  },
+  { label: "Include at least one number", test: (v: string) => /\d/.test(v) },
+];
 
 export function RegisterForm({ referral }: { referral?: string }) {
   const [state, action] = useActionState(registerAction, initial);
+  const [accepted, setAccepted] = useState(false);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState(referral ?? "");
+  const [codeChecked, setCodeChecked] = useState<null | boolean>(null);
+
+  const met = REQUIREMENTS.filter((r) => r.test(password)).length;
+  const strength = password.length === 0 ? 0 : Math.max(1, met + (password.length >= 12 ? 2 : 1));
+
   const fe = state.fieldErrors ?? {};
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface-raised p-6 sm:p-8">
-      <h2 className="text-2xl font-semibold tracking-tight">Create account</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        It takes about a minute.
+    <div>
+      <Title>Create account</Title>
+
+      <div className="space-y-6">
+        <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} />
+
+        <SocialRow next="/dashboard" />
+
+        <OrDivider>or continue with email</OrDivider>
+
+        <form action={action} className="space-y-5">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="name">Username</FieldLabel>
+              <TextField
+                id="name"
+                name="name"
+                autoComplete="username"
+                placeholder="e.g. john"
+                required
+              />
+              {fe.name && (
+                <p className="mt-1.5 text-xs text-negative">{fe.name}</p>
+              )}
+            </div>
+            <div>
+              <FieldLabel htmlFor="reg-email" required>
+                Email
+              </FieldLabel>
+              <TextField
+                id="reg-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="e.g. john@gmail.com"
+                required
+              />
+              {fe.email && (
+                <p className="mt-1.5 text-xs text-negative">{fe.email}</p>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <label htmlFor="reg-password" className="text-[15px] font-semibold">
+                Password<span>*</span>
+              </label>
+              <StrengthMeter value={strength} />
+            </div>
+            <PasswordField
+              id="reg-password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={setPassword}
+            />
+
+            <div className="mt-3">
+              <p className="text-[14px] font-medium">Password requirements:</p>
+              <ul className="mt-1 space-y-0.5">
+                {REQUIREMENTS.map((r) => {
+                  const ok = r.test(password);
+                  return (
+                    <li
+                      key={r.label}
+                      className={cn(
+                        "flex items-center gap-2 text-[14px] transition-colors",
+                        ok ? "text-positive" : "text-neutral-500",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "size-1.5 shrink-0 rounded-full",
+                          ok ? "bg-positive" : "bg-neutral-400",
+                        )}
+                      />
+                      {r.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            {fe.password && (
+              <p className="mt-1.5 text-xs text-negative">{fe.password}</p>
+            )}
+          </div>
+
+          {/* Referral */}
+          <div className="rounded-xl bg-brand-muted p-4">
+            <p className="mb-2.5 text-[15px] font-semibold">
+              Have a referral code?
+            </p>
+            <div className="flex gap-2">
+              <input
+                id="referralCode"
+                name="referralCode"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setCodeChecked(null);
+                }}
+                placeholder="BOOSTY-XXXX"
+                className={cn(inputClass, "bg-white dark:bg-surface-raised")}
+              />
+              <button
+                type="button"
+                onClick={() => setCodeChecked(code.trim().length > 3)}
+                className="shrink-0 rounded-lg bg-white px-6 text-[15px] font-medium transition-colors hover:bg-neutral-50 dark:bg-surface-raised"
+              >
+                Check
+              </button>
+            </div>
+            {codeChecked !== null && (
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(
+                  "mt-2 text-[13px]",
+                  codeChecked ? "text-positive" : "text-negative",
+                )}
+              >
+                {codeChecked
+                  ? "Code will be applied when you create the account."
+                  : "That code doesn't look right."}
+              </motion.p>
+            )}
+          </div>
+
+          <FormError message={state.error || fe.acceptTerms} />
+
+          <Submit disabled={!accepted}>Create account</Submit>
+        </form>
+
+        <p className="text-center text-[15px] text-neutral-500">
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-foreground">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StrengthMeter({ value }: { value: number }) {
+  return (
+    <div className="flex gap-1">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <motion.span
+          key={i}
+          animate={{
+            backgroundColor:
+              i < value
+                ? value <= 2
+                  ? "var(--negative)"
+                  : value <= 3
+                    ? "var(--warning)"
+                    : "var(--positive)"
+                : "var(--hairline)",
+          }}
+          transition={{ duration: 0.2 }}
+          className="h-1 w-5 rounded-full"
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ================================================================== */
+/* Reset password                                                     */
+/* ================================================================== */
+
+export function ResetPasswordForm() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  return (
+    <div>
+      <Title>Reset password</Title>
+
+      <p className="mx-auto mb-7 max-w-[420px] text-center text-[15px] leading-relaxed text-neutral-500">
+        Enter the email address associated with your account, and we&apos;ll
+        send you a verification code to reset your password.
       </p>
 
-      <div className="mt-6 space-y-3">
-        <GoogleButton next="/dashboard" />
-        <Divider />
-      </div>
-
-      <form action={action} className="space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSent(true);
+        }}
+        className="space-y-5"
+      >
         <div>
-          <Label htmlFor="name" className="mb-1.5">
-            Name
-          </Label>
-          <Input
-            id="name"
-            name="name"
-            required
-            autoComplete="name"
-            placeholder="Your name"
-            className={cn("h-11 rounded-xl", fe.name && "border-negative")}
-          />
-          <FieldError message={fe.name} />
-        </div>
-
-        <div>
-          <Label htmlFor="reg-email" className="mb-1.5">
+          <FieldLabel htmlFor="reset-email" required>
             Email
-          </Label>
-          <Input
-            id="reg-email"
+          </FieldLabel>
+          <TextField
+            id="reset-email"
             name="email"
             type="email"
+            placeholder="e.g. john@gmail.com"
+            value={email}
+            onChange={setEmail}
             required
-            autoComplete="email"
-            placeholder="you@example.com"
-            className={cn("h-11 rounded-xl", fe.email && "border-negative")}
-          />
-          <FieldError message={fe.email} />
-        </div>
-
-        <div>
-          <Label htmlFor="reg-password" className="mb-1.5">
-            Password
-          </Label>
-          <Input
-            id="reg-password"
-            name="password"
-            type="password"
-            required
-            autoComplete="new-password"
-            placeholder="At least 8 characters"
-            className={cn("h-11 rounded-xl", fe.password && "border-negative")}
-          />
-          <FieldError message={fe.password} />
-        </div>
-
-        <div>
-          <Label htmlFor="referralCode" className="mb-1.5">
-            Referral code{" "}
-            <span className="font-normal text-muted-foreground">
-              (optional)
-            </span>
-          </Label>
-          <Input
-            id="referralCode"
-            name="referralCode"
-            defaultValue={referral}
-            placeholder="NOBLE-XXXX"
-            className="h-11 rounded-xl"
           />
         </div>
 
-        <div className="space-y-3 pt-1">
-          <label className="flex items-start gap-2.5 text-xs leading-relaxed">
-            <Checkbox name="acceptTerms" className="mt-0.5" />
-            <span className="text-muted-foreground">
-              I accept the{" "}
-              <Link href="/legal/terms" className="underline">
-                Terms of Use
-              </Link>{" "}
-              and the{" "}
-              <Link href="/legal/privacy" className="underline">
-                Privacy Policy
-              </Link>
-              .
-            </span>
-          </label>
-          <FieldError message={fe.acceptTerms} />
-
-          <label className="flex items-start gap-2.5 text-xs leading-relaxed">
-            <Checkbox name="marketingOptIn" className="mt-0.5" />
-            <span className="text-muted-foreground">
-              Send me occasional updates about new rounds and projects.
-            </span>
-          </label>
-        </div>
-
-        {state.error && (
-          <p className="rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">
-            {state.error}
-          </p>
-        )}
-
-        <SubmitButton>Create account</SubmitButton>
+        <PrimaryButton disabled={!email.includes("@")}>Send Code</PrimaryButton>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link href="/login" className="font-medium text-foreground underline">
-          Sign in
+      {sent && (
+        <motion.p
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4 rounded-lg bg-brand-muted px-4 py-3 text-[14px]"
+        >
+          Email delivery is not connected yet. Wire a mail provider to send a
+          real verification code.
+        </motion.p>
+      )}
+
+      <p className="mt-7 text-center text-[15px]">
+        <Link href="/login" className="font-semibold text-foreground">
+          Back to Sign In
         </Link>
       </p>
     </div>

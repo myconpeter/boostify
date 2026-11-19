@@ -88,7 +88,7 @@ async function main() {
         symbol: "VRTX",
         tagline: "The settlement layer for the ecosystem",
         summary:
-          "Vertex is the utility token used across every project on Noble. It settles network fees, secures staking, and carries governance weight as the ecosystem grows.",
+          "Vertex is the utility token used across every project on BoostyFi. It settles network fees, secures staking, and carries governance weight as the ecosystem grows.",
         sector: "Infrastructure",
         status: "live",
         themeKey: "flagship",
@@ -365,18 +365,18 @@ async function main() {
     .values([
       {
         name: "Demo Investor",
-        email: "demo@noble.test",
+        email: "demo@boostyfi.test",
         passwordHash: demoPassword,
         handle: "demoinvestor",
-        referralCode: "NOBLE-DEMO",
+        referralCode: "BOOSTY-DEMO",
         emailVerified: daysAgo(30),
         isAdmin: true,
       },
       ...HANDLES.map((h, i) => ({
         name: h,
-        email: `${h}@noble.test`,
+        email: `${h}@boostyfi.test`,
         handle: h,
-        referralCode: `NOBLE-${h.slice(0, 4).toUpperCase()}${i}`,
+        referralCode: `BOOSTY-${h.slice(0, 4).toUpperCase()}${i}`,
         emailVerified: daysAgo(20 + i),
       })),
     ])
@@ -713,7 +713,7 @@ async function main() {
       scope: "global",
       question: "What is VRTX in this round?",
       answer:
-        "VRTX is the utility token used across every project on Noble. In this round you are buying an allocation of it at the round's current price, which is shared by everyone in the pool.",
+        "VRTX is the utility token used across every project on BoostyFi. In this round you are buying an allocation of it at the round's current price, which is shared by everyone in the pool.",
       sortOrder: 0,
     },
     {
@@ -775,7 +775,7 @@ async function main() {
   console.log(`  ${contributionValues.length} contributions`);
   console.log(`  ${purchaseValues.length} legion purchases`);
   console.log("");
-  console.log("  Demo login:  demo@noble.test  /  demo12345");
+  console.log("  Demo login:  demo@boostyfi.test  /  demo12345");
   console.log("");
 
   process.exit(0);

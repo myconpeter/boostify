@@ -153,10 +153,10 @@
 }
 
 :root {
-  /* Primary brand: voltage lime. High chroma, reads on dark ink text. */
-  --brand: oklch(0.885 0.182 118);
+  /* Primary brand: signal yellow (#FFD900). Always paired with ink text. */
+  --brand: oklch(0.887 0.186 99);
   --brand-foreground: oklch(0.16 0 0);
-  --brand-muted: oklch(0.965 0.06 118);
+  --brand-muted: oklch(0.968 0.055 99);
 
   /* Ink: near-black used for solid buttons and dark bands */
   --ink: oklch(0.17 0 0);
@@ -174,15 +174,15 @@
   /* Default project accent falls back to brand */
   --accent-project: var(--brand);
   --accent-project-foreground: oklch(0.16 0 0);
-  --accent-project-soft: oklch(0.965 0.06 118);
+  --accent-project-soft: oklch(0.968 0.055 99);
 
   --radius: 0.75rem;
 }
 
 .dark {
-  --brand: oklch(0.885 0.182 118);
+  --brand: oklch(0.887 0.186 99);
   --brand-foreground: oklch(0.16 0 0);
-  --brand-muted: oklch(0.28 0.06 118);
+  --brand-muted: oklch(0.3 0.06 99);
 
   --ink: oklch(0.985 0 0);
   --ink-foreground: oklch(0.17 0 0);
@@ -195,7 +195,7 @@
   --negative: oklch(0.7 0.19 25);
   --warning: oklch(0.82 0.16 75);
 
-  --accent-project-soft: oklch(0.28 0.06 118);
+  --accent-project-soft: oklch(0.3 0.06 99);
 }
 
 /* ---- Per-project accent themes -------------------------------
@@ -203,9 +203,9 @@
    Every descendant using bg-project / text-project reskins at once. */
 
 .theme-flagship {
-  --accent-project: oklch(0.885 0.182 118);
+  --accent-project: oklch(0.887 0.186 99);
   --accent-project-foreground: oklch(0.16 0 0);
-  --accent-project-soft: oklch(0.965 0.06 118);
+  --accent-project-soft: oklch(0.968 0.055 99);
 }
 .theme-med {
   --accent-project: oklch(0.52 0.215 266);

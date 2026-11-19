@@ -108,7 +108,7 @@ export async function registerAction(
       handle,
       referredByUserId,
       marketingOptIn: marketingOptIn === "on",
-      referralCode: `NOBLE-${handle.slice(0, 6).toUpperCase()}${Math.floor(
+      referralCode: `BOOSTY-${handle.slice(0, 6).toUpperCase()}${Math.floor(
         Math.random() * 90 + 10,
       )}`,
     })
