@@ -23,11 +23,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BoostyFi",
+    default: "BoostyFi — Discover the Next Generation of Tokenized Projects",
     template: "%s | BoostyFi",
   },
-  description:
-    "Browse tokenised projects, join collective purchase rounds, stake, and track your portfolio in one place.",
+  description: "Explore innovative AI, blockchain, gaming, sports, and technology ecosystems.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

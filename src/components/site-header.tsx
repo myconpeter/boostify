@@ -118,16 +118,7 @@ export function SiteHeader({
         <div className="ml-auto flex items-center gap-3">
           <LanguageButton />
 
-          <Link
-            href={isAuthed ? "/dashboard" : "/login"}
-            aria-label="Notifications"
-            className="relative hidden size-[46px] items-center justify-center rounded-full bg-white sm:flex"
-          >
-            <Bell className="size-5 fill-[#252629] text-[#252629]" />
-            <span className="absolute top-1 right-1 flex size-[18px] items-center justify-center rounded-full bg-[var(--hdr-accent)] text-[11px] text-[var(--hdr-accent-fg)]">
-              1
-            </span>
-          </Link>
+          <NotificationsButton />
 
           {isAuthed ? (
             <AccountButton name={session?.user?.name ?? session?.user?.email ?? "Account"} />
@@ -291,6 +282,68 @@ function MenuLink({ product, onFocus, icon }: { product: Product; onFocus: () =>
 }
 
 /* ------------------------------------------------------------------ */
+
+function NotificationsButton() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative hidden sm:block">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Notifications"
+        aria-expanded={open}
+        className="flex size-[46px] items-center justify-center rounded-full bg-white transition-colors hover:bg-[#f1f2f4]"
+      >
+        <Bell className="size-5 fill-[#252629] text-[#252629]" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className="absolute top-[calc(100%+14px)] right-[-60px] flex h-[min(500px,calc(100vh-130px))] w-[min(400px,calc(100vw-32px))] origin-top flex-col rounded-xl bg-white shadow-[0_24px_60px_-20px_rgb(0_0_0/.25)]"
+            role="dialog"
+            aria-label="Notification"
+          >
+            <p className="border-b border-[#eceef1] py-5 text-center text-[22px] text-[#252629]">Notification</p>
+            <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+              <span className="flex size-14 items-center justify-center rounded-lg bg-[#fffbe5]">
+                <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+                  <rect x="5" y="5" width="14" height="14" rx="2" fill="#f4cf03" />
+                  <rect x="9" y="10" width="6" height="1.6" rx=".8" fill="#fffbe5" />
+                </svg>
+              </span>
+              <p className="mt-6 text-[22px] text-[#252629]">No Notifications Yet</p>
+              <p className="mt-3 text-[16px] leading-[1.5] text-[#7b7e85]">
+                You’re all caught up. New notifications will appear here when there’s something to share.
+              </p>
+            </div>
+            <button type="button" disabled className="border-t border-[#eceef1] py-4 text-[16px] text-[#c4c6cb]">
+              Mark all as read
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function LanguageButton() {
   const [open, setOpen] = useState(false);
