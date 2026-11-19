@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
 import { getProfile } from "@/lib/app-data";
-import { LanguageSelect, LogoutButton, NotificationsToggle, ThemeSegment } from "@/components/app/settings-controls";
-import { Card, GreyButton, PageTitle, T } from "@/components/app/ui";
+import Link from "next/link";
+import { LanguageSelect, LogoutButton, ThemeSegment } from "@/components/app/settings-controls";
+import { EmailButton, PasswordButton } from "@/components/app/dialogs";
+import { Card, PageTitle, T } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -16,14 +18,23 @@ export default async function SettingsPage() {
       <h2 className={cn(T.section, "mt-10 mb-6")}>Account Security</h2>
       <Card className="px-6">
         <Row label="Username" value={me.handle ?? "-"} />
-        <Row label="Email" value={me.email ?? "-"} action={<GreyButton className="w-[200px]">{me.email ? "Change" : "Add"}</GreyButton>} />
-        <Row label="Password" value={me.hasPassword ? "*********" : "-"} action={<GreyButton className="w-[200px]">{me.hasPassword ? "Edit" : "Set"}</GreyButton>} last />
+        <Row label="Email" value={me.email ?? "-"} action={<EmailButton email={me.email} />} />
+        <Row label="Password" value={me.hasPassword ? "*********" : "-"} action={<PasswordButton email={me.email} hasPassword={me.hasPassword} />} last />
       </Card>
       <h2 className={cn(T.section, "mt-12 mb-6")}>Preferences</h2>
       <Card className="px-6">
         <Row label="Language" action={<LanguageSelect />} />
         <Row label="Theme" action={<ThemeSegment />} />
-        <Row label="Notifications" action={<NotificationsToggle />} last />
+        <Row
+          label="Notifications"
+          value="On"
+          action={
+            <Link href="/dashboard/settings/notifications" className={cn(T.body, "flex h-14 w-[200px] items-center justify-center rounded-lg bg-[#f6f7f9] text-[#252629] hover:bg-[#eceef1]")}>
+              Edit
+            </Link>
+          }
+          last
+        />
       </Card>
       <Card className="mt-10 px-6">
         <Row label="Logout" action={<LogoutButton />} last />

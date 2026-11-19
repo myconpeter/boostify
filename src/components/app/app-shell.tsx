@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
+import { openGuide } from "@/components/app/guide-modal";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -163,10 +164,10 @@ function SidebarBody() {
         })}
       </nav>
       <div className="mt-[clamp(40px,5vw,100px)] px-10">
-        <Link href="/assistant" className="btn-brand inline-flex h-14 w-full max-w-[248px] items-center justify-center gap-3 rounded-lg text-[18px]">
+        <button type="button" onClick={openGuide} className="btn-brand inline-flex h-14 w-full max-w-[248px] items-center justify-center gap-3 rounded-lg text-[18px]">
           <BookText className="size-5 fill-[#252629] text-[#f4cf03]" />
           BoostyFi guide
-        </Link>
+        </button>
       </div>
       <button
         type="button"

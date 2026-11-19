@@ -40,7 +40,7 @@ export default async function HomePage() {
     <div className="pb-6">
       <Hero />
 
-      <section className="px-[clamp(16px,2.7vw,52px)]">
+      <section id="round" className="scroll-mt-4 px-[clamp(16px,2.7vw,52px)]">
         <PackSection packs={[expo, atqm]} holders={round.holderCount} leaders={leaders} isAuthed={isAuthed} position={position} />
       </section>
 

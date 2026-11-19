@@ -7,6 +7,7 @@ import { getFeaturedRound } from "@/lib/queries";
 import { RefImage } from "@/components/ref-image";
 import { CountdownDHM } from "@/components/landing/countdown-dhm";
 import { AtqmCard, TabPanels } from "@/components/app/client-bits";
+import { BuyButton } from "@/components/app/buy-button";
 import { HistoryTable } from "@/components/app/history-table";
 import { Card, CardHead, EmptyRow, PoolCard, SectionLink, T, money } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
@@ -31,9 +32,12 @@ export default async function OverviewPage() {
         <RefImage k="expo-pack-render" tone="warm" className="size-[112px] rounded-lg bg-[#2c2d31]" imgClassName="object-contain" />
         <p className="flex-1 text-[clamp(22px,1.65vw,32px)] text-white">Get into the Expo Pack while you still can.</p>
         <div className="flex flex-col items-center gap-3 py-2">
-          <Link href="/rounds/expo-pack/buy" className="btn-brand inline-flex h-14 w-[200px] items-center justify-center rounded-lg text-[18px]">
+          <BuyButton
+            req={{ product: "ATQM Genesis", pack: "The EXPO Pack", price: pools[0]?.price ?? 0.15, minimum: 1000, roundSlug: "expo-pack" }}
+            className="btn-brand inline-flex h-14 w-[200px] items-center justify-center rounded-lg text-[18px]"
+          >
             Join
-          </Link>
+          </BuyButton>
           {round && (
             <span className="flex items-center gap-2 text-[clamp(14px,0.95vw,18px)] text-[#f4cf03]">
               <span className="size-4 rounded-full bg-[#f4cf03]" />

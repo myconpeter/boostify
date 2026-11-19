@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Gift, ShoppingBasket, Trophy } from "lucide-react";
+import { ChevronRight, ShoppingBasket, Trophy } from "lucide-react";
 
 import { requireUser } from "@/lib/session";
 import { getTokenBalances } from "@/lib/app-data";
 import { TokenIcon } from "@/components/token-icon";
 import { Collapsible, Reveal } from "@/components/app/client-bits";
+import { BuyButton } from "@/components/app/buy-button";
+import { GiftButton } from "@/components/app/dialogs";
 import { Card, PageTitle, T } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
 
@@ -35,9 +37,7 @@ export default async function TokensPage() {
     <div className="space-y-6">
       <PageTitle
         action={
-          <button type="button" className="btn-brand inline-flex h-14 items-center gap-2 rounded-lg px-5 text-[clamp(15px,0.95vw,18px)]">
-            <Gift className="size-5" /> Activate a gift
-          </button>
+          <GiftButton />
         }
       >
         Token balances
@@ -69,9 +69,13 @@ function Grid({ tokens, bal }: { tokens: Tok[]; bal: Map<string, { balance: numb
                 <Link href={t.href} className={cn(T.body, "flex h-14 items-center gap-2 rounded-lg bg-[#f6f7f9] px-4 text-[#252629] hover:bg-[#eceef1]")}>
                   About token <ChevronRight className="size-4" />
                 </Link>
-                <Link href="/rounds/expo-pack/buy" aria-label={`Buy ${t.symbol}`} className="flex size-14 items-center justify-center rounded-lg bg-[#f6f7f9] hover:bg-[#eceef1]">
+                <BuyButton
+                  label={`Buy ${t.symbol}`}
+                  req={{ product: t.symbol === "ATQM Genesis" ? "ATQM Genesis" : t.symbol, pack: "The EXPO Pack", price: 0.15, minimum: 1000, roundSlug: "expo-pack" }}
+                  className="flex size-14 items-center justify-center rounded-lg bg-[#f6f7f9] hover:bg-[#eceef1]"
+                >
                   <ShoppingBasket className="size-5 fill-[#252629]" />
-                </Link>
+                </BuyButton>
               </span>
             </div>
             {t.market ? (

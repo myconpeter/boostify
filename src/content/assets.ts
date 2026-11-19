@@ -52,6 +52,7 @@ export const ASSETS = {
   "hero-arteki": "/ref/hero-arteki.svg",
   "hero-imba": "/ref/hero-imba.webp",
   "atqm-pack": "/ref/atqm-pack.png",
+  "guide-coin": "/ref/guide-coin.webp",
   "hour-update": "/ref/hour-update.webp",
   "legion-key": "/ref/legion-key.webp",
   "pack-the-voice": "/ref/pack-the-voice.webp",

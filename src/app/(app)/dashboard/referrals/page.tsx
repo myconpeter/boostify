@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { headers } from "next/headers";
 
 import { requireUser } from "@/lib/session";
@@ -54,7 +55,9 @@ export default async function ReferralsPage() {
             <p className={cn(T.body, "text-[#c4c6cb]")}>Claim your rewards to use them for purchases on BoostyFi.</p>
             <p className={cn(T.big, "mt-2")}>$0.00</p>
           </div>
-          <button type="button" className={cn(T.body, "btn-brand h-14")}>Use rewards</button>
+          <Link href="/#round" className={cn(T.body, "btn-brand flex h-14 items-center justify-center")}>
+            Use rewards
+          </Link>
         </Card>
       </div>
       <ReferralHistory rows={refs.history.map((r) => ({ ...r, date: r.date.toISOString() }))} />

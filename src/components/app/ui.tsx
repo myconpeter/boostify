@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, ShoppingBasket } from "lucide-react";
 
 import { TokenIcon } from "@/components/token-icon";
+import { BuyButton } from "@/components/app/buy-button";
 import type { Pool } from "@/lib/app-data";
 import { cn } from "@/lib/utils";
 
@@ -81,9 +82,18 @@ export function PoolCard({ pool }: { pool: Pool }) {
             {pool.active ? "Active" : "Completed"}
           </span>
         </span>
-        <Link href={`/rounds/${pool.slug === "atqm" ? "expo-pack" : pool.slug}/buy`} className={cn(T.body, "flex h-14 items-center gap-2 rounded-lg bg-[#f6f7f9] px-4 text-[#252629] hover:bg-[#eceef1]")}>
+        <BuyButton
+          req={{
+            product: pool.slug === "atqm" ? "ATQM" : "ATQM Genesis",
+            pack: pool.name,
+            price: pool.price,
+            minimum: pool.slug === "atqm" ? 911 : 1000,
+            roundSlug: pool.slug === "atqm" ? "expo-pack" : pool.slug,
+          }}
+          className={cn(T.body, "flex h-14 items-center gap-2 rounded-lg bg-[#f6f7f9] px-4 text-[#252629] hover:bg-[#eceef1]")}
+        >
           Buy token <ShoppingBasket className="size-5 fill-[#252629]" />
-        </Link>
+        </BuyButton>
       </div>
       <div className="px-6 py-6">
         <div className={cn(T.body, "flex justify-between")}>

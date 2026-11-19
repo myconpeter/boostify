@@ -116,12 +116,21 @@ export function SiteHeader({
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          {isAuthed && (
+            <Link href="/dashboard/tokens" className="hidden h-[46px] items-center rounded-full bg-white px-8 text-[17px] text-[#252629] transition-colors hover:bg-[#f1f2f4] sm:inline-flex">
+              Migrate
+            </Link>
+          )}
           <LanguageButton />
 
           <NotificationsButton />
 
           {isAuthed ? (
-            <AccountButton name={session?.user?.name ?? session?.user?.email ?? "Account"} />
+            <div className="hidden items-center gap-2.5 sm:flex">
+              <Link href="/dashboard" className="btn-ink inline-flex h-[46px] items-center rounded-full px-9 text-[17px]">
+                Account
+              </Link>
+            </div>
           ) : (
             <div className="hidden items-center gap-2.5 sm:flex">
               <Link
