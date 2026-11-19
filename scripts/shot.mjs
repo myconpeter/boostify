@@ -1,0 +1,71 @@
+/**
+ * Screenshot helper for local review.
+ *
+ *   node scripts/shot.mjs <path> <outfile> [--auth] [--width=1440] [--full]
+ *
+ * With --auth it signs in as the seeded demo user first, so authenticated
+ * screens can be captured. Dev-only tooling; not part of the build.
+ */
+import { chromium } from "playwright-core";
+import path from "node:path";
+
+const [, , route = "/", out = "shot.png", ...flags] = process.argv;
+
+const useAuth = flags.includes("--auth");
+const full = flags.includes("--full");
+const width = Number(
+  (flags.find((f) => f.startsWith("--width=")) ?? "--width=1440").split("=")[1],
+);
+const height = Number(
+  (flags.find((f) => f.startsWith("--height=")) ?? "--height=1100").split(
+    "=",
+  )[1],
+);
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const EXECUTABLE =
+  process.env.CHROME_PATH ??
+  path.join(
+    process.env.HOME,
+    ".cache/ms-playwright/chromium-1228/chrome-linux64/chrome",
+  );
+
+const browser = await chromium.launch({
+  executablePath: EXECUTABLE,
+  args: ["--no-sandbox"],
+});
+
+const context = await browser.newContext({
+  viewport: { width, height },
+  deviceScaleFactor: 1,
+});
+
+const page = await context.newPage();
+
+if (useAuth) {
+  await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
+  // Scope to the credentials form: the Google form also has a submit button
+  // and appears first in the DOM.
+  const form = page.locator('form:has(input[name="password"])');
+  await form.locator('input[name="email"]').fill("demo@noble.test");
+  await form.locator('input[name="password"]').fill("demo12345");
+  await Promise.all([
+    page.waitForURL((u) => !u.pathname.startsWith("/login"), {
+      timeout: 30000,
+    }),
+    form.locator('button[type="submit"]').click(),
+  ]);
+}
+
+await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+await page.waitForTimeout(1200);
+
+await page.screenshot({ path: out, fullPage: full });
+
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+
+console.log(`saved ${out}  (${route}${useAuth ? ", authed" : ""})`);
+if (errors.length) console.log("page errors:", errors);
+
+await browser.close();

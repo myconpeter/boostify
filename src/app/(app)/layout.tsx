@@ -1,0 +1,32 @@
+import { redirect } from "next/navigation";
+
+import { auth } from "@/lib/auth";
+import { SiteHeader } from "@/components/site-header";
+import { AppSidebar, AppTabBar } from "@/components/app/app-sidebar";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { getNavProjects, getMedia } from "@/lib/queries";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+
+  const [projects, media] = await Promise.all([getNavProjects(), getMedia()]);
+
+  return (
+    <>
+      <SiteHeader projects={projects} mediaCount={media.length} />
+      <AppTabBar />
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1">
+        <AppSidebar />
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {children}
+        </main>
+      </div>
+      <ThemeSwitcher />
+    </>
+  );
+}
