@@ -81,7 +81,7 @@ export function AppTopBar({ children }: { children?: React.ReactNode }) {
               <button type="button" onClick={() => setMobileNav(false)} aria-label="Close menu" className="ml-4 flex size-10 items-center justify-center rounded-lg bg-[#f6f7f9]">
                 <X className="size-5" />
               </button>
-              <SidebarBody />
+              <SidebarBody onAction={() => setMobileNav(false)} />
             </motion.div>
           </motion.div>
         )}
@@ -146,7 +146,7 @@ export function AppSidebar() {
   );
 }
 
-function SidebarBody() {
+function SidebarBody({ onAction }: { onAction?: () => void } = {}) {
   const pathname = usePathname();
   return (
     <div className="pt-10 pb-6">
@@ -164,14 +164,23 @@ function SidebarBody() {
         })}
       </nav>
       <div className="mt-[clamp(40px,5vw,100px)] px-10">
-        <button type="button" onClick={openGuide} className="btn-brand inline-flex h-14 w-full max-w-[248px] items-center justify-center gap-3 rounded-lg text-[18px]">
+        <button
+          type="button"
+          onClick={() => {
+            onAction?.();
+            openGuide();
+          }}
+          className="btn-brand inline-flex h-14 w-full max-w-[248px] items-center justify-center gap-3 rounded-lg text-[18px]">
           <BookText className="size-5 fill-[#252629] text-[#f4cf03]" />
           BoostyFi guide
         </button>
       </div>
       <button
         type="button"
-        onClick={() => window.dispatchEvent(new CustomEvent("open-contact"))}
+        onClick={() => {
+          onAction?.();
+          window.dispatchEvent(new CustomEvent("open-contact"));
+        }}
         className="mt-10 flex w-full items-center justify-between bg-[linear-gradient(90deg,#1f2023_0%,#252629_55%,#5b4a12_100%)] px-10 py-6 text-left"
       >
         <span>

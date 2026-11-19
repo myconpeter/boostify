@@ -105,8 +105,8 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
             aria-modal="true"
             aria-label="Collective purchase"
           >
-            <div className="relative min-h-0 overflow-y-auto rounded-xl bg-white px-8 pt-8 pb-8">
-              <button type="button" onClick={() => setReq(null)} aria-label="Close" className="absolute top-2 right-8 flex size-12 items-center justify-center rounded-lg bg-[#f6f7f9]">
+            <div className="relative min-h-0 overflow-y-auto rounded-xl bg-white px-5 pt-6 pb-6 sm:px-8 sm:pt-8 sm:pb-8">
+              <button type="button" onClick={() => setReq(null)} aria-label="Close" className="absolute top-2 right-5 flex size-12 sm:right-8 items-center justify-center rounded-lg bg-[#f6f7f9]">
                 <X className="size-5" />
               </button>
               <h2 className="mt-14 text-[clamp(30px,2.2vw,42px)] text-[#252629]">Collective purchase</h2>
@@ -191,14 +191,13 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
               </AnimatePresence>
             </div>
 
-            <div className="flex shrink-0 items-center gap-4 rounded-xl bg-[#fff6c9] p-6">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-white">
+            <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-xl bg-[#fff6c9] p-4 sm:flex-nowrap sm:gap-4 sm:p-6">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white sm:size-16">
                 <Headphones className="size-7 text-[#252629]" />
               </span>
               <div className="flex-1">
-                <p className="text-[clamp(19px,1.25vw,24px)] leading-tight text-[#252629]">
-                  Need help?
-                  <br />
+                <p className="text-[clamp(17px,1.25vw,24px)] leading-tight text-[#252629]">
+                  Need help? <br className="hidden sm:block" />
                   Ask a manager
                 </p>
                 <p className={cn(B, "mt-1 text-[#7b7e85]")}>Your personal manager</p>
@@ -209,7 +208,7 @@ export function BuyModal({ demoMode }: { demoMode: boolean }) {
                   setReq(null);
                   window.dispatchEvent(new CustomEvent("open-contact"));
                 }}
-                className={cn(B, "btn-brand h-14 rounded-full px-16")}
+                className={cn(B, "btn-brand h-12 w-full rounded-full px-16 sm:h-14 sm:w-auto")}
               >
                 Connect
               </button>

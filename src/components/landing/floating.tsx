@@ -108,7 +108,7 @@ export function ContactWidget({ accent = "#f4cf03", accentFg = "#252629", isYell
         onClick={() => setOpen((v) => !v)}
         layout
         transition={{ duration: 0.3, ease: EASE }}
-        className="inline-flex h-[64px] items-center justify-center gap-2 rounded-full px-6 text-[17px] shadow-[0_12px_30px_-10px_rgb(0_0_0/.35)]"
+        className="inline-flex size-14 items-center justify-center gap-2 rounded-full text-[17px] shadow-[0_12px_30px_-10px_rgb(0_0_0/.35)] sm:h-[64px] sm:w-auto sm:px-6"
         style={{ background: bg, color: accentFg, width: open ? 64 : undefined, paddingInline: open ? 0 : undefined }}
         aria-expanded={open}
       >
@@ -117,7 +117,7 @@ export function ContactWidget({ accent = "#f4cf03", accentFg = "#252629", isYell
         ) : (
           <>
             <MessageSquare className="size-5 fill-current" />
-            {t("contact.us")}
+            <span className="sr-only sm:not-sr-only">{t("contact.us")}</span>
           </>
         )}
       </motion.button>}
@@ -135,13 +135,13 @@ function StickyPackCta() {
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ y: 80, opacity: 0, x: "-50%" }}
-          animate={{ y: 0, opacity: 1, x: "-50%" }}
-          exit={{ y: 80, opacity: 0, x: "-50%" }}
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.4, ease: EASE }}
-          className="fixed bottom-4 left-1/2 z-40"
+          className="fixed bottom-5 left-4 right-[88px] z-40 sm:right-auto sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2"
         >
-          <Link href="/tokens/expo" className="btn-brand inline-flex h-[56px] items-center rounded-md px-10 text-[17px] shadow-[0_12px_30px_-12px_rgb(0_0_0/.35)]">
+          <Link href="/tokens/expo" className="btn-brand flex h-14 w-full items-center justify-center rounded-md px-6 text-[17px] shadow-[0_12px_30px_-12px_rgb(0_0_0/.35)] sm:inline-flex sm:w-auto sm:px-10">
             {t("sticky.buy")}
           </Link>
         </motion.div>

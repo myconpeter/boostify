@@ -24,9 +24,9 @@ export function Segmented({
   className?: string;
 }) {
   return (
-    <div className={cn("inline-flex rounded-lg bg-white p-1", className)}>
+    <div className={cn("inline-flex max-w-full overflow-x-auto rounded-lg bg-white p-1 [scrollbar-width:none]", className)}>
       {tabs.map((t) => (
-        <button key={t} type="button" onClick={() => onChange(t)} className="relative z-10 rounded-md px-5 py-3 text-[clamp(15px,0.95vw,18px)] text-[#252629]">
+        <button key={t} type="button" onClick={() => onChange(t)} className="relative z-10 shrink-0 rounded-md px-4 py-3 text-[clamp(15px,0.95vw,18px)] whitespace-nowrap text-[#252629] sm:px-5">
           {value === t && <motion.span layoutId={id} transition={{ duration: 0.35, ease: EASE }} className="absolute inset-0 -z-10 rounded-md bg-[#eceef1]" />}
           {t}
         </button>
@@ -56,7 +56,7 @@ export function AtqmCard({ balance }: { balance: number }) {
   const [open, setOpen] = useState(true);
   return (
     <div className="rounded-xl bg-white p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex h-12 items-center gap-1.5 rounded-lg bg-[#252629] px-4 text-[18px] tracking-[0.18em] text-white">
           AT<span className="relative">Q</span>M
           <svg viewBox="0 0 48 24" className="ml-1 h-5 w-auto" aria-hidden>
@@ -104,7 +104,7 @@ export function CopyButton({ value, disabled }: { value: string; disabled?: bool
           setTimeout(() => setDone(false), 1600);
         } catch {}
       }}
-      className="btn-brand inline-flex h-14 items-center gap-2 rounded-lg px-5 text-[clamp(15px,0.95vw,18px)] disabled:opacity-50"
+      className="btn-brand inline-flex h-14 items-center justify-center gap-2 rounded-lg px-5 text-[clamp(15px,0.95vw,18px)] whitespace-nowrap disabled:opacity-50"
     >
       {done ? "Copied" : "Copy link"} {done ? <Check className="size-4" /> : <Copy className="size-4" />}
     </button>

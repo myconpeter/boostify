@@ -74,8 +74,8 @@ export function PoolCard({ pool }: { pool: Pool }) {
   const share = pool.raisedUsd > 0 ? (pool.contributedUsd / pool.raisedUsd) * 100 : 0;
   return (
     <Card>
-      <div className="flex items-center justify-between border-b border-[#eceef1] px-6 py-4">
-        <span className={cn(T.body, "flex items-center gap-3 text-[#252629]")}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef1] px-4 py-4 sm:px-6">
+        <span className={cn(T.body, "flex flex-wrap items-center gap-x-3 gap-y-1 text-[#252629]")}>
           <TokenIcon slug="atqm" gradient="radial-gradient(circle at 40% 35%,#d9dade,#6d6f75 60%,#2a2b2f)" className="size-9" />
           {pool.name}
           <span className={cn("rounded-full px-2 py-1 text-[clamp(14px,0.95vw,18px)]", pool.active ? "bg-[#dff7e6] text-[#18c25a]" : "bg-[#f1f2f4] text-[#7b7e85]")}>
@@ -90,13 +90,13 @@ export function PoolCard({ pool }: { pool: Pool }) {
             minimum: pool.slug === "atqm" ? 911 : 1000,
             roundSlug: pool.slug === "atqm" ? "expo-pack" : pool.slug,
           }}
-          className={cn(T.body, "flex h-14 items-center gap-2 rounded-lg bg-[#f6f7f9] px-4 text-[#252629] hover:bg-[#eceef1]")}
+          className={cn(T.body, "flex h-12 items-center gap-2 rounded-lg bg-[#f6f7f9] px-4 whitespace-nowrap text-[#252629] hover:bg-[#eceef1] sm:h-14")}
         >
           Buy token <ShoppingBasket className="size-5 fill-[#252629]" />
         </BuyButton>
       </div>
-      <div className="px-6 py-6">
-        <div className={cn(T.body, "flex justify-between")}>
+      <div className="px-4 py-5 sm:px-6 sm:py-6">
+        <div className={cn(T.body, "flex flex-wrap justify-between gap-x-4")}>
           <span className="text-[#7b7e85]">Total raised (USDT)</span>
           <span className="text-[#252629]">
             {money(pool.raisedUsd, { compact: true })} / <span className="text-[#7b7e85]">{money(pool.targetUsd, { compact: true })}</span>

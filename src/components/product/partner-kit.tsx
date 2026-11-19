@@ -46,13 +46,13 @@ export function PartnerTitleBar({
         <div className="flex size-[clamp(70px,4.7vw,90px)] items-center justify-center rounded-tl-lg" style={{ background: gradient }}>
           <TokenIcon slug={slug} gradient="transparent" className="size-[70%] shadow-none" />
         </div>
-        <div className="flex h-[clamp(70px,4.7vw,90px)] min-w-[240px] flex-1 items-center gap-6 bg-white px-6 lg:max-w-[360px]">
+        <div className="flex h-[clamp(70px,4.7vw,90px)] min-w-0 flex-1 items-center gap-3 bg-white px-4 sm:gap-6 sm:px-6 lg:max-w-[360px]">
           <h1 className="text-[clamp(28px,2.2vw,42px)] text-[#252629]">{name}</h1>
           <span className="rounded-full bg-[#f6f7f9] px-2.5 py-1.5 text-[clamp(12px,0.75vw,14px)] whitespace-nowrap text-[#252629]">Purchases are closed</span>
         </div>
-        <div className="grid h-[clamp(70px,4.7vw,90px)] flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${socials.length}, minmax(0,1fr))` }}>
+        <div className="grid h-14 basis-full gap-1.5 sm:h-[clamp(70px,4.7vw,90px)] sm:basis-auto sm:flex-1" style={{ gridTemplateColumns: `repeat(${socials.length}, minmax(0,1fr))` }}>
           {socials.map((s, i) => (
-            <a key={s} href="#" aria-label={s} className={cn("flex items-center justify-center bg-white text-[#252629] transition-colors hover:bg-[#fafbfc]", i === socials.length - 1 && "rounded-tr-lg")}>
+            <a key={s} href="#" aria-label={s} className={cn("flex items-center justify-center bg-white text-[#252629] transition-colors hover:bg-[#fafbfc]", i === socials.length - 1 && "sm:rounded-tr-lg")}>
               <SocialIcon kind={s} />
             </a>
           ))}
@@ -428,7 +428,7 @@ export function MarketChart({ symbol, price, change, low, high, accentWords }: {
         <span className="flex h-10 w-[167px] items-center justify-center rounded-md bg-[#e8eaed] text-[14px] text-[#b5b8bd]">Buy ${symbol}</span>
       </Reveal>
       <Reveal className="mt-6 rounded-lg bg-white p-4">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="flex items-baseline gap-3 text-[clamp(24px,1.6vw,30px)] text-[#252629]">
               ${price.toFixed(3)}
@@ -437,7 +437,7 @@ export function MarketChart({ symbol, price, change, low, high, accentWords }: {
                 {Math.abs(change)}%
               </span>
             </p>
-            <p className="mt-2 flex gap-3 text-[11px] text-[#b5b8bd]">
+            <p className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-[#b5b8bd]">
               {["O", "H", "L", "C"].map((k) => (
                 <span key={k}>
                   {k} <span className="text-[#e2bd00]">${price.toFixed(4)}</span>

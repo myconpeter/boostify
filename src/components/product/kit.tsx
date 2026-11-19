@@ -72,11 +72,11 @@ export function ProductHero({
         <div className="flex h-[clamp(70px,4.7vw,90px)] w-[clamp(80px,7.3vw,140px)] items-center justify-center rounded-tl-lg bg-white">
           <TokenIcon slug={logoSlug} logo={logo} gradient={logoGradient ?? "radial-gradient(circle at 40% 35%,#d9dade,#6d6f75 60%,#2a2b2f)"} className="size-[clamp(40px,3.4vw,64px)]" />
         </div>
-        <div className="flex h-[clamp(70px,4.7vw,90px)] min-w-0 flex-1 items-center gap-4 bg-white px-6">
-          <h1 className="truncate text-[clamp(28px,2.9vw,56px)] text-[#252629]">{name}</h1>
-          {date && <span className="text-[clamp(12px,0.8vw,15px)] whitespace-nowrap text-[#252629]">{date}</span>}
+        <div className="flex h-[clamp(70px,4.7vw,90px)] min-w-0 flex-1 flex-col items-start justify-center gap-1 bg-white px-4 sm:flex-row sm:items-center sm:justify-start sm:gap-4 sm:px-6">
+          <h1 className="max-w-full truncate text-[clamp(24px,2.9vw,56px)] leading-tight text-[#252629]">{name}</h1>
+          {date && <span className="text-[clamp(11px,0.8vw,15px)] whitespace-nowrap text-[#252629]">{date}</span>}
           {status && (
-            <span className="ml-auto shrink-0 rounded-full bg-[#f6f7f9] px-3 py-2 text-[clamp(12px,0.85vw,15px)] text-[#252629]">{status}</span>
+            <span className="shrink-0 rounded-full bg-[#f6f7f9] px-2 py-0.5 text-[clamp(11px,0.85vw,15px)] whitespace-nowrap text-[#252629] sm:ml-auto sm:px-3 sm:py-2">{status}</span>
           )}
         </div>
         {socials.map((s, i) => (

@@ -31,13 +31,13 @@ export function Hero() {
   const t = useT();
   const reduce = useReducedMotion();
   return (
-    <section className={cn("relative overflow-hidden pb-14", GUTTER)}>
-      <div className="relative min-h-[clamp(420px,43vw,640px)]">
+    <section className={cn("relative overflow-hidden pb-10 md:pb-14", GUTTER)}>
+      <div className="relative flex flex-col md:block md:min-h-[clamp(420px,43vw,640px)]">
         <motion.div
           initial={reduce ? false : { opacity: 0, scale: 0.96, y: 30 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.1, ease: EASE }}
-          className="pointer-events-none absolute top-[6%] right-[-1%] w-[min(1020px,74%)] max-md:relative max-md:top-0 max-md:mt-6 max-md:w-full"
+          className="pointer-events-none order-2 -mx-4 mt-4 w-[calc(100%+32px)] md:absolute md:top-[6%] md:right-[-1%] md:mx-0 md:mt-0 md:w-[min(1020px,74%)]"
         >
           <motion.div
             animate={reduce ? undefined : { y: [0, -10, 0] }}
@@ -55,12 +55,12 @@ export function Hero() {
           </motion.div>
         </motion.div>
 
-        <div className="relative z-10 max-md:absolute max-md:top-0">
+        <div className="relative z-10 order-1">
           <motion.h1
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="text-[clamp(44px,4.6vw,88px)] leading-[1.04] tracking-[-0.015em] text-[#252629]"
+            className="text-[clamp(40px,4.6vw,88px)] leading-[1.04] tracking-[-0.015em] text-[#252629]"
           >
             {t("hero.l1")}
             <br />
@@ -82,11 +82,11 @@ export function Hero() {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-          className="relative z-10 mt-10 md:absolute md:bottom-[9%] md:left-0 md:mt-0"
+          className="relative z-10 order-3 mt-2 md:absolute md:bottom-[9%] md:left-0 md:mt-0"
         >
           <Link
             href="/tokens/atqm"
-            className="btn-brand inline-flex h-[clamp(50px,3.9vw,75px)] w-[clamp(260px,23vw,443px)] items-center justify-center gap-4 rounded-lg text-[clamp(17px,1.3vw,25px)]"
+            className="btn-brand inline-flex h-[clamp(52px,3.9vw,75px)] w-full sm:w-[clamp(260px,23vw,443px)] items-center justify-center gap-4 rounded-lg text-[clamp(17px,1.3vw,25px)]"
           >
             {t("hero.cta")}
             <ArrowUpRight className="size-[1.1em]" />
@@ -663,7 +663,7 @@ export function DashboardPreview() {
   return (
     <section className={cn("pt-[clamp(64px,8vw,116px)]", GUTTER)}>
       <div className="grid gap-2 lg:grid-cols-[462px_1fr]">
-        <Reveal className="flex flex-col rounded-xl bg-white p-10">
+        <Reveal className="flex flex-col rounded-xl bg-white p-6 sm:p-10">
           <span className="inline-flex self-start rounded-full bg-[#f6f7f9] px-4 py-2 text-[17px] text-[#252629]">{t("dash.pill")}</span>
           <h2 className="mt-6 text-[clamp(32px,2.9vw,40px)] leading-[1.2] text-[#252629]">
             {t("dash.t1")}
@@ -673,15 +673,15 @@ export function DashboardPreview() {
           <p className="mt-6 text-[17px] leading-[1.4] text-[#7b7e85]">
             {t("dash.body")}
           </p>
-          <Link href="/dashboard" className="btn-brand mt-12 inline-flex h-[54px] w-[233px] items-center justify-center rounded-lg text-[17px] lg:mt-auto">
+          <Link href="/dashboard" className="btn-brand mt-10 inline-flex h-[54px] w-full items-center justify-center rounded-lg text-[17px] sm:w-[233px] lg:mt-auto">
             {t("dash.cta")}
           </Link>
         </Reveal>
 
-        <Reveal delay={0.08} className="overflow-hidden rounded-xl bg-white p-10 pb-0">
-          <div className="flex items-start justify-between gap-6">
+        <Reveal delay={0.08} className="overflow-hidden rounded-xl bg-white p-5 pb-0 sm:p-10 sm:pb-0">
+          <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:gap-6">
             <div>
-              <p className="text-[22px] text-[#252629]">
+              <p className="text-[22px] whitespace-nowrap text-[#252629]">
                 <span className="tabular-nums">{i + 1}</span>
                 <span className="text-[#c4c6cb]"> / {DASH_SLIDES.length}</span>
                 <span className="ml-4">{slide.title}</span>
@@ -734,7 +734,7 @@ function MiniDashboard({ tab }: { tab: string }) {
           <span className="rounded-full bg-[#252629] px-3 py-1 text-white">John</span>
         </span>
       </div>
-      <div className="grid h-full grid-cols-[150px_1fr]">
+      <div className="grid h-full grid-cols-[96px_1fr] sm:grid-cols-[150px_1fr]">
         <div className="space-y-1 bg-white p-4 text-[10px]">
           {items.map((it) => (
             <div key={it} className={cn("flex items-center gap-2 rounded px-2 py-1.5", it === tab && "bg-[#fffbe5]")}>

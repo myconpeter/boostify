@@ -18,7 +18,7 @@ export function SiteFooter({ plain }: { plain?: boolean } = {}) {
 
   return (
     <footer className={cn("relative mt-auto overflow-hidden", plain ? "border-t border-[#eceef1] bg-white" : "footer-glow")}>
-      <div className="grid gap-10 px-[clamp(16px,2.7vw,52px)] pt-[clamp(40px,5vw,96px)] pb-24 md:grid-cols-[1fr_auto]">
+      <div className="grid gap-10 px-[clamp(16px,2.7vw,52px)] pt-[clamp(40px,5vw,96px)] pb-6 sm:pb-24 md:grid-cols-[1fr_auto]">
         <Logo className="self-start" />
         <div className="grid grid-cols-2 gap-x-[clamp(40px,10vw,190px)] gap-y-10 text-[clamp(16px,1.3vw,25px)] sm:grid-cols-3">
           <Col title={t("footer.resources")}>
@@ -54,10 +54,12 @@ export function SiteFooter({ plain }: { plain?: boolean } = {}) {
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-[clamp(16px,6.6vw,128px)]">
+      <div className="flex flex-col-reverse items-start gap-4 px-[clamp(16px,2.7vw,52px)] sm:block sm:px-0">
+      <div className="sm:absolute sm:bottom-0 sm:left-[clamp(16px,6.6vw,128px)]">
         <ThemeSwitcher className={plain ? "mb-6 rounded-xl bg-[#f6f7f9] pb-1" : undefined} />
       </div>
-      <p className={cn("absolute right-[clamp(16px,2.7vw,52px)] bottom-3 text-[clamp(13px,1vw,19px)]", plain ? "text-[#b5b8bd]" : "text-white")}>{t("footer.rights")}</p>
+      <p className={cn("text-[clamp(13px,1vw,19px)] sm:absolute sm:right-[clamp(16px,2.7vw,52px)] sm:bottom-3", plain ? "text-[#b5b8bd]" : "text-[#7b7e85] sm:text-white")}>{t("footer.rights")}</p>
+      </div>
     </footer>
   );
 }

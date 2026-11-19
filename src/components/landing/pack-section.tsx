@@ -124,11 +124,11 @@ export function HoldersBoard({
     <div className="space-y-2">
       {/* Holders + position */}
       <div className="grid gap-2 md:grid-cols-2">
-        <div className="flex items-center justify-between rounded-xl bg-white px-8 py-8">
+        <div className="flex items-center justify-between rounded-xl bg-white px-5 py-6 sm:px-8 sm:py-8">
           <span className="text-[17px] text-[#7b7e85]">{t("pack.holders")}</span>
           <span className="text-[clamp(30px,2.9vw,40px)] text-[#252629] tabular-nums">{holders}</span>
         </div>
-        <div className="flex items-center justify-between gap-6 rounded-xl bg-white px-8 py-6">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-xl bg-white px-5 py-6 sm:flex-row sm:items-center sm:gap-6 sm:px-8">
           <div>
             <p className="text-[17px] text-[#7b7e85]">{t("pack.position")}</p>
             {isAuthed ? (
@@ -144,7 +144,7 @@ export function HoldersBoard({
             )}
           </div>
           {!isAuthed && (
-            <Link href="/login" className="btn-ink inline-flex h-[54px] w-[136px] shrink-0 items-center justify-center rounded-lg text-[17px]">
+            <Link href="/login" className="btn-ink inline-flex h-[54px] w-full shrink-0 sm:w-[136px] items-center justify-center rounded-lg text-[17px]">
               Login
             </Link>
           )}
@@ -153,7 +153,7 @@ export function HoldersBoard({
 
       {/* Leaderboard */}
       <div className="overflow-hidden rounded-xl border border-[#eceef1] bg-white">
-        <div className="grid grid-cols-[110px_1fr_1fr] px-6 py-3.5 text-[15px] text-[#a3a6ac] md:grid-cols-[150px_1fr_360px]">
+        <div className="grid grid-cols-[44px_1fr_auto] gap-x-3 px-4 py-3.5 sm:grid-cols-[110px_1fr_1fr] sm:px-6 text-[15px] text-[#a3a6ac] md:grid-cols-[150px_1fr_360px]">
           <span>#</span>
           <span>{t("pack.username")}</span>
           <span>%</span>
@@ -166,7 +166,7 @@ export function HoldersBoard({
             viewport={{ once: true }}
             transition={{ delay: i * 0.06, duration: 0.45, ease: EASE }}
             className={cn(
-              "grid h-[66px] grid-cols-[110px_1fr_1fr] items-center border-t border-[#eceef1] px-6 text-[15px] md:grid-cols-[150px_1fr_360px]",
+              "grid h-[60px] grid-cols-[44px_1fr_auto] gap-x-3 items-center border-t border-[#eceef1] px-4 sm:h-[66px] sm:grid-cols-[110px_1fr_1fr] sm:px-6 text-[15px] md:grid-cols-[150px_1fr_360px]",
               i === 0 && "rank-1",
               i === 1 && "rank-2",
               i === 2 && "rank-3",
@@ -180,7 +180,7 @@ export function HoldersBoard({
             >
               {i + 1}
             </span>
-            <span className="text-[#252629]">{maskLeader(r.handle)}</span>
+            <span className="truncate text-[#252629]">{maskLeader(r.handle)}</span>
             <span className="text-[#252629] tabular-nums">{r.sharePercent.toFixed(4)}</span>
           </motion.div>
         ))}
@@ -266,7 +266,7 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
             </span>
           </div>
 
-          <div className="mt-2 grid grid-cols-[1fr_86px_1fr] gap-2 sm:grid-cols-[1.1fr_86px_1.1fr]">
+          <div className="mt-2 grid grid-cols-[1fr_96px] gap-2 sm:grid-cols-[1.1fr_86px_1.1fr]">
             <label className="flex h-[58px] items-center rounded-lg border border-[#eceef1] px-4">
               <input
                 inputMode="decimal"
@@ -283,7 +283,7 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
             </div>
             <Link
               href={isAuthed ? `/rounds/${pack.roundSlug}/buy?amount=${value || pack.minimumEntry}` : "/login"}
-              className="btn-brand inline-flex h-[58px] items-center justify-center rounded-lg text-[18px]"
+              className="btn-brand col-span-2 inline-flex h-[58px] items-center justify-center rounded-lg text-[18px] sm:col-span-1"
             >
               {isAuthed ? t("pack.buy") : t("pack.login")}
             </Link>

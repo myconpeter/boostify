@@ -116,7 +116,7 @@ export function AtqmPage({ pack, isAuthed, media }: { pack: PackCardData; isAuth
       <section className={cn("mt-2", PGUTTER)}>
         <Reveal className="relative overflow-hidden rounded-xl bg-black">
           <RefImage k="atqm-coin" tone="warm" className="aspect-[1.6] w-full" label="ATQM coin render" />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-7 pt-32 pb-7">
+          <div className="relative -mt-20 bg-gradient-to-t from-black via-black/80 to-transparent px-5 pt-20 pb-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:px-7 sm:pt-32 sm:pb-7">
             <h2 className="text-[clamp(28px,2.1vw,40px)] leading-tight text-white">
               Q-Day is not a date.
               <br />

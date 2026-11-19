@@ -75,7 +75,7 @@ export function SiteHeader({
         </Link>
 
         <nav
-          className="relative hidden h-[46px] items-center rounded-full bg-white p-1 text-[17px] md:flex"
+          className="relative hidden h-[46px] items-center rounded-full bg-white p-1 text-[17px] lg:flex"
           onMouseLeave={scheduleClose}
         >
           <NavItem href="/" active={onMain}>
@@ -157,7 +157,7 @@ export function SiteHeader({
 
           <button
             type="button"
-            className="flex size-[46px] items-center justify-center rounded-full bg-white md:hidden"
+            className="flex size-[46px] items-center justify-center rounded-full bg-white lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
           >
@@ -460,7 +460,7 @@ function MobileMenu({ isAuthed, onClose }: { isAuthed: boolean; onClose: () => v
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[60] bg-black/30 md:hidden"
+      className="fixed inset-0 z-[60] bg-black/30 lg:hidden"
       onClick={onClose}
     >
       <motion.div

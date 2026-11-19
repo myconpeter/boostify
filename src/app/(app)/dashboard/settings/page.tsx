@@ -45,9 +45,9 @@ export default async function SettingsPage() {
 
 function Row({ label, value, action, last }: { label: string; value?: string; action?: React.ReactNode; last?: boolean }) {
   return (
-    <div className={cn("flex min-h-[104px] items-center justify-between gap-4 py-6", !last && "border-b border-[#eceef1]")}>
+    <div className={cn("flex min-h-[104px] flex-col items-stretch justify-between gap-3 py-5 sm:flex-row sm:items-center sm:gap-4 sm:py-6", !last && "border-b border-[#eceef1]")}>
       <span className={cn(T.body, "text-[#252629]")}>{label}</span>
-      <span className="flex items-center gap-4">
+      <span className="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
         {value !== undefined && <span className={cn(T.body, "text-[#7b7e85]")}>{value}</span>}
         {action}
       </span>

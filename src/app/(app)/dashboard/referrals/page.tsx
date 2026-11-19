@@ -26,8 +26,8 @@ export default async function ReferralsPage() {
           <p className={T.section}>Referral Link</p>
           <p className={cn(T.body, "mt-2 max-w-[400px] text-[#7b7e85]")}>Share it with friends. When they buy a pack, you earn a bonus.</p>
         </div>
-        <div className="flex gap-2">
-          <span className={cn(T.body, "flex h-14 w-[min(360px,60vw)] items-center justify-center truncate rounded-lg bg-[#f6f7f9] px-4 text-[#252629]")}>{link || "—"}</span>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <span className={cn(T.body, "flex h-14 w-full items-center justify-center truncate rounded-lg bg-[#f6f7f9] px-4 text-[#252629] sm:w-[min(360px,40vw)]")}>{link || "—"}</span>
           <CopyButton value={link} disabled={!link} />
         </div>
       </div>

@@ -439,7 +439,7 @@ export function ArtekiPage() {
           <h2 className={H3}>Heroes</h2>
         </Reveal>
         <Reveal className="mt-6 grid gap-6 rounded-lg bg-white p-1.5 lg:grid-cols-2">
-          <div className="relative rounded-md bg-[#f6f7f9] p-6 pb-3">
+          <div className="relative min-w-0 rounded-md bg-[#f6f7f9] p-4 pb-3 sm:p-6 sm:pb-3">
             <AnimatePresence mode="wait">
               <motion.div key={hero} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.35 }}>
                 <RefImage k={`arteki-hero-${hero}` as AssetKey} tone="light" className="mx-auto aspect-[0.8] w-[60%] bg-transparent" imgClassName="object-contain" label={HEROES[hero][0]} />
@@ -451,9 +451,9 @@ export function ArtekiPage() {
             <button type="button" onClick={() => setHero((h) => (h + 1) % HEROES.length)} aria-label="Next hero" className="absolute top-1/2 right-4 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white">
               <ChevronRight className="size-4" />
             </button>
-            <div className="mt-3 flex justify-center gap-1">
+            <div className="mt-3 flex gap-1 overflow-x-auto pb-1 sm:justify-center">
               {HEROES.map((h, i) => (
-                <button key={h[0]} type="button" onClick={() => setHero(i)} aria-label={h[0]} className={cn("size-14 overflow-hidden rounded-md transition-colors", hero === i ? "bg-[#f4cf03]" : "bg-white")}>
+                <button key={h[0]} type="button" onClick={() => setHero(i)} aria-label={h[0]} className={cn("size-12 shrink-0 overflow-hidden rounded-md transition-colors sm:size-14", hero === i ? "bg-[#f4cf03]" : "bg-white")}>
                   <RefImage k={`arteki-hero-${i}` as AssetKey} tone="light" className="size-full bg-transparent" imgClassName="object-contain" />
                 </button>
               ))}
