@@ -137,14 +137,14 @@ export function ConsentBlock({
         <span className="text-[15px] leading-snug text-neutral-500">
           I agree to {BRAND.name}&apos;s{" "}
           <Link
-            href="/legal/terms"
+            href="/terms-of-use"
             className="font-medium text-foreground underline-offset-2 hover:underline"
           >
             Terms of Use
           </Link>{" "}
           and acknowledge its{" "}
           <Link
-            href="/legal/privacy"
+            href="/privacy-policy"
             className="font-medium text-foreground underline-offset-2 hover:underline"
           >
             Privacy Policy

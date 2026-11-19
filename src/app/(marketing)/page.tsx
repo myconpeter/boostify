@@ -9,7 +9,6 @@ import {
   EcosystemMap,
   ExpoVideos,
   Faq,
-  GUTTER,
   Hero,
   HowItWorks,
   QuantumCloser,
@@ -41,7 +40,7 @@ export default async function HomePage() {
     <div className="pb-6">
       <Hero />
 
-      <section className={GUTTER}>
+      <section className="px-[clamp(16px,2.7vw,52px)]">
         <PackSection packs={[expo, atqm]} holders={round.holderCount} leaders={leaders} isAuthed={isAuthed} position={position} />
       </section>
 

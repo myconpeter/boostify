@@ -72,7 +72,7 @@ export function Hero() {
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
-            className="mt-5 max-w-[640px] text-[clamp(15px,1.25vw,24px)] leading-[1.38] text-[#252629]"
+            className="mt-5 max-w-[640px] whitespace-pre-line text-[clamp(15px,1.25vw,24px)] leading-[1.38] text-[#252629]"
           >
             {t("hero.sub")}
           </motion.p>

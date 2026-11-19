@@ -54,7 +54,7 @@ const DICT = {
     "hero.l1": "ATQM for a",
     "hero.l2": "post-quantum",
     "hero.l3": "ecosystem",
-    "hero.sub": "ATQM is designed for transactions on Atom Quantum, a network being built around post-quantum cryptography.",
+    "hero.sub": "ATQM is designed for transactions on Atom Quantum,\na network being built around post-quantum cryptography.",
     "hero.cta": "Explore ATQM",
     "round.pill": "The round has been extended",
     "round.title": "The final window.",

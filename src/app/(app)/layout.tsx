@@ -29,7 +29,9 @@ export default async function AppLayout({
           {children}
         </main>
       </div>
-      <ThemeSwitcher />
+      <div className="fixed bottom-5 left-5 z-40 hidden sm:block">
+        <ThemeSwitcher className="rounded-xl pb-1 shadow-lg shadow-black/5" />
+      </div>
     </>
   );
 }
