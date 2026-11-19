@@ -1,396 +1,105 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 
 import { requireUser } from "@/lib/session";
-import {
-  getPortfolio,
-  getWallet,
-  getUserStakes,
-  getActivity,
-  getFeaturedRound,
-  getReferralSummary,
-} from "@/lib/queries";
-import {
-  valueHoldings,
-  portfolioTotals,
-  buildValueSeries,
-  currentStakeReward,
-} from "@/lib/portfolio";
-import { resolveRoundPricing } from "@/lib/pricing";
-import {
-  formatUsd,
-  formatCompact,
-  formatPercent,
-  formatTokenAmount,
-  toNumber,
-} from "@/lib/money";
-import { PortfolioChart } from "@/components/app/portfolio-chart";
-import { Countdown } from "@/components/countdown";
-import { Button } from "@/components/ui/button";
+import { getActualPaid, getHistory, getPools, getReferralStats, getTokenBalances } from "@/lib/app-data";
+import { getFeaturedRound } from "@/lib/queries";
+import { RefImage } from "@/components/ref-image";
+import { CountdownDHM } from "@/components/landing/countdown-dhm";
+import { AtqmCard, TabPanels } from "@/components/app/client-bits";
+import { HistoryTable } from "@/components/app/history-table";
+import { Card, CardHead, EmptyRow, PoolCard, SectionLink, T, money } from "@/components/app/ui";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default async function DashboardPage() {
+export default async function OverviewPage() {
   const user = await requireUser();
-  const userId = user.id;
-
-  const [holdings, wallet, stakes, activity, round, referrals] =
-    await Promise.all([
-      getPortfolio(userId),
-      getWallet(userId),
-      getUserStakes(userId),
-      getActivity(userId, 6),
-      getFeaturedRound(),
-      getReferralSummary(userId),
-    ]);
-
-  const valued = valueHoldings(holdings);
-  const totals = portfolioTotals(valued);
-  const series = buildValueSeries(totals.totalValue, 30);
-
-  const activeStakes = stakes.filter((s) => s.status === "active");
-  const stakedRewards = activeStakes.reduce(
-    (sum, s) => sum + currentStakeReward(s),
-    0,
-  );
-  const referralTotal = referrals.rewards.reduce(
-    (s, r) => s + toNumber(r.rewardUsd),
-    0,
-  );
+  const [round, paid, pools, refs, balances, history] = await Promise.all([
+    getFeaturedRound(),
+    getActualPaid(user.id),
+    getPools(user.id),
+    getReferralStats(user.id),
+    getTokenBalances(user.id),
+    getHistory(user.id, 5),
+  ]);
 
   return (
-    <div className="theme-flagship space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Overview
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Your portfolio at a glance: value, positions, and recent activity.
-        </p>
-      </header>
-
-      {/* Stat row */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Portfolio value"
-          value={formatUsd(totals.totalValue)}
-          sub={
-            <DeltaLabel
-              value={totals.gain}
-              percent={totals.gainPercent}
-            />
-          }
-        />
-        <StatCard
-          label="Available balance"
-          value={formatUsd(wallet?.availableUsd ?? 0)}
-          sub={
-            <span className="text-muted-foreground">
-              Ready to deploy into a round
+    <div className="space-y-4">
+      {/* Expo banner */}
+      <div className="flex flex-wrap items-center gap-6 rounded-xl bg-[linear-gradient(90deg,#1f2023_0%,#252629_55%,#5b4a12_100%)] p-2 pr-6">
+        <RefImage k="expo-pack-render" tone="warm" className="size-[112px] rounded-lg bg-[#2c2d31]" imgClassName="object-contain" />
+        <p className="flex-1 text-[clamp(22px,1.65vw,32px)] text-white">Get into the Expo Pack while you still can.</p>
+        <div className="flex flex-col items-center gap-3 py-2">
+          <Link href="/rounds/expo-pack/buy" className="btn-brand inline-flex h-14 w-[200px] items-center justify-center rounded-lg text-[18px]">
+            Join
+          </Link>
+          {round && (
+            <span className="flex items-center gap-2 text-[clamp(14px,0.95vw,18px)] text-[#f4cf03]">
+              <span className="size-4 rounded-full bg-[#f4cf03]" />
+              <CountdownDHM to={round.closesAt.toISOString()} className="tabular-nums" />
             </span>
-          }
-        />
-        <StatCard
-          label="Staked rewards"
-          value={formatTokenAmount(stakedRewards, "ATQM")}
-          sub={
-            <span className="text-muted-foreground">
-              {activeStakes.length} active{" "}
-              {activeStakes.length === 1 ? "stake" : "stakes"}
-            </span>
-          }
-        />
-        <StatCard
-          label="Referral rewards"
-          value={formatUsd(referralTotal)}
-          sub={
-            <span className="text-muted-foreground">
-              {referrals.invited.length} invited
-            </span>
-          }
-        />
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        {/* Chart */}
-        <section className="rounded-2xl border border-hairline bg-surface-raised p-5">
-          <div className="mb-4 flex items-baseline justify-between">
-            <div>
-              <h2 className="text-sm font-medium text-muted-foreground">
-                Portfolio value
-              </h2>
-              <p className="tnum mt-0.5 text-2xl font-semibold">
-                {formatUsd(totals.totalValue)}
-              </p>
-            </div>
-            <span className="text-xs text-muted-foreground">Last 30 days</span>
-          </div>
-          <PortfolioChart data={series} />
-          <p className="mt-3 text-[11px] text-muted-foreground">
-            Derived from current holdings. Daily snapshots are not stored
-            yet, so history is indicative.
-          </p>
-        </section>
+      <AtqmCard balance={balances.get("ATQM")?.balance ?? 0} />
 
-        {/* Active round */}
-        {round && <ActiveRoundCard round={round} />}
-      </div>
+      <Card className="mt-10 px-6 py-6">
+        <p className={T.big}>{money(paid)}</p>
+        <p className={cn(T.body, "mt-4 text-[#7b7e85]")}>Actual paid</p>
+      </Card>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        {/* Holdings */}
-        <section className="overflow-hidden rounded-2xl border border-hairline bg-surface-raised">
-          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-            <h2 className="font-semibold">Holdings</h2>
-            <Link
-              href="/portfolio"
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              View all
-            </Link>
+        <Card>
+          <CardHead title="Staking" href="/dashboard/staking" linkLabel="View staking" />
+          <p className={cn(T.body, "flex min-h-[214px] items-center px-6 text-[#b5b8bd]")}>No staking positions yet.</p>
+        </Card>
+        <Card>
+          <CardHead title="Referrals" href="/dashboard/referrals" linkLabel="View referrals" />
+          <div className="grid min-h-[214px] grid-cols-2">
+            <div className="flex flex-col justify-between border-r border-[#eceef1] px-6 py-6">
+              <p className={cn(T.body, "text-[#b5b8bd]")}>Total referrals</p>
+              <p className={T.big}>{refs.count}</p>
+            </div>
+            <div className="flex flex-col">
+              <div className="flex-1 px-6 pt-10">
+                <p className={cn(T.body, "text-[#b5b8bd]")}>{refs.count} referrals</p>
+                <p className={cn(T.big, "mt-2")}>{money(refs.unclaimed, { cents: refs.unclaimed % 1 !== 0 })}</p>
+              </div>
+              <Link
+                href="/dashboard/referrals"
+                className={cn(T.body, "mt-4 flex h-14 items-center justify-center", refs.unclaimed > 0 ? "btn-brand" : "bg-[#f8e98a] text-[#a89a5a]")}
+              >
+                Claim
+              </Link>
+            </div>
           </div>
-
-          {valued.length === 0 ? (
-            <EmptyState
-              title="No holdings yet"
-              body="Join a collective round to take your first position."
-              href="/tokens"
-              cta="Browse projects"
-            />
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {valued.map((h) => (
-                <li
-                  key={h.projectId}
-                  className={cn(
-                    `theme-${h.themeKey}`,
-                    "flex items-center gap-3 px-5 py-3.5",
-                  )}
-                >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-project text-[10px] font-bold text-project-foreground">
-                    {h.symbol.slice(0, 2)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{h.name}</p>
-                    <p className="tnum text-xs text-muted-foreground">
-                      {formatCompact(h.balanceNum)} {h.symbol}
-                      {h.lockedNum > 0 && (
-                        <> &middot; {formatCompact(h.lockedNum)} locked</>
-                      )}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="tnum text-sm font-semibold">
-                      {formatUsd(h.valueUsd)}
-                    </p>
-                    {h.hasMarketPrice ? (
-                      <DeltaLabel
-                        value={h.gainUsd}
-                        percent={h.gainPercent}
-                        small
-                      />
-                    ) : (
-                      <p className="text-[11px] text-muted-foreground">
-                        At cost
-                      </p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* Activity */}
-        <section className="overflow-hidden rounded-2xl border border-hairline bg-surface-raised">
-          <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-            <h2 className="font-semibold">Recent activity</h2>
-            <Link
-              href="/activity"
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              View all
-            </Link>
-          </div>
-
-          {activity.length === 0 ? (
-            <EmptyState
-              title="Nothing here yet"
-              body="Your transactions will appear here as they happen."
-            />
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {activity.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">
-                      {a.description ?? a.kind}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {a.createdAt.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </p>
-                  </div>
-                  <span className="tnum shrink-0 text-sm font-medium">
-                    {a.amountUsd
-                      ? formatUsd(a.amountUsd)
-                      : a.tokenAmount
-                        ? formatCompact(a.tokenAmount)
-                        : "-"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-function StatCard({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string;
-  sub?: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-hairline bg-surface-raised p-5">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="tnum mt-1.5 text-2xl font-semibold tracking-tight">
-        {value}
-      </p>
-      <div className="mt-1 text-xs">{sub}</div>
-    </div>
-  );
-}
-
-function DeltaLabel({
-  value,
-  percent,
-  small,
-}: {
-  value: number;
-  percent: number;
-  small?: boolean;
-}) {
-  const up = value >= 0;
-  const Icon = up ? TrendingUp : TrendingDown;
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 font-medium",
-        up ? "text-positive" : "text-negative",
-        small ? "text-[11px]" : "text-xs",
-      )}
-    >
-      <Icon className={small ? "size-3" : "size-3.5"} />
-      <span className="tnum">
-        {up ? "+" : ""}
-        {formatUsd(value)} ({formatPercent(percent, 1)})
-      </span>
-    </span>
-  );
-}
-
-function ActiveRoundCard({
-  round,
-}: {
-  round: NonNullable<Awaited<ReturnType<typeof getFeaturedRound>>>;
-}) {
-  const pricing = resolveRoundPricing({
-    totalRaisedUsd: round.totalRaisedUsd,
-    targetRaisedUsd: round.targetRaisedUsd,
-    startPriceUsd: round.startPriceUsd,
-    floorPriceUsd: round.floorPriceUsd,
-    tiers: round.tiers,
-  });
-
-  return (
-    <section className="flex flex-col rounded-2xl border border-hairline bg-surface-raised p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Open round</h2>
-        <span className="rounded-full bg-brand-muted px-2.5 py-1 text-[11px] font-medium">
-          {round.status === "extended" ? "Extended" : "Open"}
-        </span>
+        </Card>
       </div>
 
-      <p className="mt-3 text-lg font-semibold tracking-tight">{round.name}</p>
-
-      <div className="mt-3 flex items-baseline justify-between text-sm">
-        <span className="text-muted-foreground">Raised</span>
-        <span className="tnum font-semibold">
-          ${formatCompact(round.totalRaisedUsd)} / $
-          {formatCompact(round.targetRaisedUsd)}
-        </span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-accent">
-        <div
-          className="h-full rounded-full bg-project"
-          style={{ width: `${pricing.progressPercent}%` }}
-        />
+      <div className="pt-8">
+        <SectionLink title="Collective purchases" href="/dashboard/collective" label="View pools" />
+        <div className="mt-6">{pools[0] && <PoolCard pool={pools[0]} />}</div>
       </div>
 
-      <dl className="mt-4 space-y-2 text-sm">
-        <div className="flex justify-between">
-          <dt className="text-muted-foreground">Current price</dt>
-          <dd className="tnum font-medium">
-            ${pricing.currentPrice.toFixed(3)}
-          </dd>
-        </div>
-        <div className="flex justify-between">
-          <dt className="text-muted-foreground">Closes in</dt>
-          <dd>
-            <Countdown to={round.closesAt} compact className="font-medium" />
-          </dd>
-        </div>
-      </dl>
-
-      <Button
-        asChild
-        className="mt-5 h-10 w-full rounded-xl bg-project font-semibold text-project-foreground hover:bg-project/90"
-      >
-        <Link href={`/rounds/${round.slug}`}>
-          Open round
-          <ArrowUpRight className="size-4" />
-        </Link>
-      </Button>
-    </section>
-  );
-}
-
-function EmptyState({
-  title,
-  body,
-  href,
-  cta,
-}: {
-  title: string;
-  body: string;
-  href?: string;
-  cta?: string;
-}) {
-  return (
-    <div className="px-5 py-10 text-center">
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">
-        {body}
-      </p>
-      {href && cta && (
-        <Button asChild variant="outline" size="sm" className="mt-4 rounded-full">
-          <Link href={href}>{cta}</Link>
-        </Button>
-      )}
+      <div className="pt-8">
+        <SectionLink title="Transaction History" href="/dashboard/history" label="View more" />
+        <TabPanels tabs={["Transactions", "Migrations"]} id="overview-history" className="mt-6">
+          {[
+            history.length ? (
+              <HistoryTable key="t" rows={history} compact />
+            ) : (
+              <Card key="t" className="border border-[#eceef1]">
+                <EmptyRow>Your transaction history will appear here.</EmptyRow>
+              </Card>
+            ),
+            <Card key="m" className="border border-[#eceef1]">
+              <EmptyRow>Your migrations will appear here.</EmptyRow>
+            </Card>,
+          ]}
+        </TabPanels>
+      </div>
     </div>
   );
 }

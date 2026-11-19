@@ -7,7 +7,7 @@ import { JpFlag, UkFlag } from "@/components/site-header";
 import { useLang, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function SiteFooter() {
+export function SiteFooter({ plain }: { plain?: boolean } = {}) {
   const t = useT();
   const { lang, setLang } = useLang();
   const resources = [
@@ -17,7 +17,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="footer-glow relative mt-auto overflow-hidden">
+    <footer className={cn("relative mt-auto overflow-hidden", plain ? "border-t border-[#eceef1] bg-white" : "footer-glow")}>
       <div className="grid gap-10 px-[clamp(16px,2.7vw,52px)] pt-[clamp(40px,5vw,96px)] pb-24 md:grid-cols-[1fr_auto]">
         <Logo className="self-start" />
         <div className="grid grid-cols-2 gap-x-[clamp(40px,10vw,190px)] gap-y-10 text-[clamp(16px,1.3vw,25px)] sm:grid-cols-3">
@@ -55,9 +55,9 @@ export function SiteFooter() {
       </div>
 
       <div className="absolute bottom-0 left-[clamp(16px,6.6vw,128px)]">
-        <ThemeSwitcher />
+        <ThemeSwitcher className={plain ? "mb-6 rounded-xl bg-[#f6f7f9] pb-1" : undefined} />
       </div>
-      <p className="absolute right-[clamp(16px,2.7vw,52px)] bottom-3 text-[clamp(13px,1vw,19px)] text-white">{t("footer.rights")}</p>
+      <p className={cn("absolute right-[clamp(16px,2.7vw,52px)] bottom-3 text-[clamp(13px,1vw,19px)]", plain ? "text-[#b5b8bd]" : "text-white")}>{t("footer.rights")}</p>
     </footer>
   );
 }

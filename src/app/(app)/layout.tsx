@@ -1,37 +1,34 @@
 import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
-import { SiteHeader } from "@/components/site-header";
-import { AppSidebar, AppTabBar } from "@/components/app/app-sidebar";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { getNavProjects, getMediaCount } from "@/lib/queries";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import { AppSidebar, AppTopBar } from "@/components/app/app-shell";
+import { UsernameModal } from "@/components/app/username-modal";
+import { LanguageButton, NotificationsButton } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { ContactWidget } from "@/components/landing/floating";
 
-export default async function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  if (!session?.user) redirect("/login");
+  if (!session?.user?.id) redirect("/login");
 
-  const [projects, mediaCount] = await Promise.all([
-    getNavProjects(),
-    getMediaCount(),
-  ]);
+  const [me] = await db.select({ handle: users.handle }).from(users).where(eq(users.id, session.user.id)).limit(1);
 
   return (
-    <>
-      <SiteHeader projects={projects} mediaCount={mediaCount} />
-      <AppTabBar />
-      <div className="mx-auto flex w-full max-w-[1400px] flex-1">
+    <div className="flex min-h-full flex-col bg-[#f6f7f9]">
+      <AppTopBar>
+        <LanguageButton />
+        <NotificationsButton />
+      </AppTopBar>
+      <div className="flex flex-1">
         <AppSidebar />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {children}
-        </main>
+        <main className="min-w-0 flex-1 px-[clamp(16px,2.5vw,48px)] pt-[clamp(24px,2.5vw,48px)] pb-12">{children}</main>
       </div>
-      <div className="fixed bottom-5 left-5 z-40 hidden sm:block">
-        <ThemeSwitcher className="rounded-xl pb-1 shadow-lg shadow-black/5" />
-      </div>
-    </>
+      <SiteFooter plain />
+      <ContactWidget hideLauncher />
+      {!me?.handle && <UsernameModal />}
+    </div>
   );
 }

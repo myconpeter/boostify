@@ -49,7 +49,7 @@ function IxoLauncher() {
   );
 }
 
-function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentFg: string; isYellow: boolean }) {
+export function ContactWidget({ accent = "#f4cf03", accentFg = "#252629", isYellow = true, hideLauncher }: { accent?: string; accentFg?: string; isYellow?: boolean; hideLauncher?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
 
@@ -103,7 +103,7 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
         )}
       </AnimatePresence>
 
-      <motion.button
+      {(!hideLauncher || open) && <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         layout
@@ -120,7 +120,7 @@ function ContactWidget({ accent, accentFg, isYellow }: { accent: string; accentF
             {t("contact.us")}
           </>
         )}
-      </motion.button>
+      </motion.button>}
     </div>
   );
 }

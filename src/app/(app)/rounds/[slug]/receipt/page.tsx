@@ -62,7 +62,7 @@ export default async function ReceiptPage({
           asChild
           className="h-11 flex-1 rounded-xl bg-project font-semibold text-project-foreground hover:bg-project/90"
         >
-          <Link href="/portfolio">View portfolio</Link>
+          <Link href="/dashboard/tokens">View tokens</Link>
         </Button>
         <Button
           asChild

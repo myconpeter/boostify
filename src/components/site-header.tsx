@@ -283,7 +283,7 @@ function MenuLink({ product, onFocus, icon }: { product: Product; onFocus: () =>
 
 /* ------------------------------------------------------------------ */
 
-function NotificationsButton() {
+export function NotificationsButton() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -345,7 +345,7 @@ function NotificationsButton() {
   );
 }
 
-function LanguageButton() {
+export function LanguageButton() {
   const [open, setOpen] = useState(false);
   const t = useT();
   const { lang: code, setLang: setCode } = useLang();
@@ -421,10 +421,10 @@ function AccountButton({ name }: { name: string }) {
           >
             {[
               ["/dashboard", "Overview"],
-              ["/portfolio", "Tokens"],
-              ["/referrals", "Referrals"],
-              ["/staking", "Staking"],
-              ["/settings", "Settings"],
+              ["/dashboard/tokens", "Tokens"],
+              ["/dashboard/referrals", "Referrals"],
+              ["/dashboard/staking", "Staking"],
+              ["/dashboard/settings", "Settings"],
             ].map(([href, label]) => (
               <Link key={href} href={href} className="block rounded-lg px-3 py-2.5 hover:bg-[#f6f7f9]">
                 {label}

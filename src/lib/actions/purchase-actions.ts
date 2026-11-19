@@ -248,7 +248,7 @@ export async function buyRoundAction(
   });
 
   revalidatePath("/dashboard");
-  revalidatePath("/portfolio");
+  revalidatePath("/dashboard", "layout");
   revalidatePath(`/rounds/${roundSlug}`);
   revalidatePath("/");
 
@@ -283,5 +283,5 @@ export async function depositAction(formData: FormData): Promise<void> {
   });
 
   revalidatePath("/dashboard");
-  revalidatePath("/portfolio");
+  revalidatePath("/dashboard", "layout");
 }
