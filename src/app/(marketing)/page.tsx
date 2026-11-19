@@ -1,102 +1,58 @@
 import { notFound } from "next/navigation";
 
-import { auth } from "@/lib/auth";
+import { getGlobalFaq } from "@/lib/queries";
+import { getExpoPack } from "@/lib/expo-pack";
+import { PackSection, type PackCardData } from "@/components/landing/pack-section";
 import {
-  getFeaturedRound,
-  getRecentBuyers,
-  getAllProjects,
-  getMedia,
-  getGlobalFaq,
-  getUserRoundPosition,
-} from "@/lib/queries";
-import { RoundCard } from "@/components/round/round-card";
-import {
-  Hero,
-  RoundBanner,
-  MediaGrid,
-  EcosystemIntro,
-  ProjectShowcase,
-  HowItWorks,
   AssistantBand,
+  DashboardPreview,
+  EcosystemMap,
+  ExpoVideos,
   Faq,
-  SecurityBand,
-  StickyBuyBar,
-  Section,
-} from "@/components/marketing/sections";
-import { Reveal } from "@/components/motion/reveal";
+  GUTTER,
+  Hero,
+  HowItWorks,
+  QuantumCloser,
+  Ventures,
+} from "@/components/landing/sections";
 
 export default async function HomePage() {
-  const [session, round, projects, media, faq] = await Promise.all([
-    auth(),
-    getFeaturedRound(),
-    getAllProjects(),
-    getMedia(6),
-    getGlobalFaq(),
-  ]);
+  const [data, faq] = await Promise.all([getExpoPack(), getGlobalFaq()]);
+  if (!data) notFound();
+  const { pack: expo, round, leaders, position, isAuthed } = data;
 
-  if (!round) notFound();
-
-  const [buyers, position] = await Promise.all([
-    getRecentBuyers(round.id, 5),
-    session?.user?.id
-      ? getUserRoundPosition(session.user.id, round.id)
-      : Promise.resolve(null),
-  ]);
-
-  const symbol = round.project?.symbol ?? "VRTX";
-  const projectSlug = round.project?.slug ?? "vertex";
-  const themeKey = round.project ? "flagship" : "flagship";
+  // The ATQM tab shows the standing ATQM pack.
+  const atqm: PackCardData = {
+    ...expo,
+    key: "atqm",
+    tabLabel: "ATQM",
+    title: "ATQM pack",
+    image: "atqm-pack",
+    intro: "Pooling purchases brings the ATQM price down from $0.2 to $0.12.",
+    raisedUsd: 5121,
+    targetUsd: 17_000_000,
+    priceNow: 0.2,
+    priceNext: 0.12,
+    priceMin: 0.11,
+    minimumEntry: 911,
+  };
 
   return (
-    <div className={`theme-${themeKey}`}>
-      <Hero symbol={symbol} slug={projectSlug} />
+    <div className="pb-6">
+      <Hero />
 
-      <RoundBanner />
+      <section className={GUTTER}>
+        <PackSection packs={[expo, atqm]} holders={round.holderCount} leaders={leaders} isAuthed={isAuthed} position={position} />
+      </section>
 
-      <Reveal>
-        <Section className="pb-6">
-          <RoundCard
-            round={round}
-            buyers={buyers}
-            isAuthed={!!session?.user}
-            position={position}
-          />
-        </Section>
-      </Reveal>
-
-      <Reveal>
-        <MediaGrid items={media} />
-      </Reveal>
-
-      <Reveal>
-        <EcosystemIntro roundSlug={round.slug} />
-      </Reveal>
-
-      <Reveal>
-        <ProjectShowcase projects={projects.filter((p) => !p.isFlagship)} />
-      </Reveal>
-
-      <Reveal>
-        <HowItWorks />
-      </Reveal>
-
-      <Reveal>
-        <AssistantBand />
-      </Reveal>
-
-      <Reveal>
-        <Faq items={faq} />
-      </Reveal>
-
-      <Reveal>
-        <SecurityBand />
-      </Reveal>
-
-      <StickyBuyBar
-        roundName={round.name}
-        roundSlug={round.slug}
-        symbol={symbol}
-      />
+      <ExpoVideos />
+      <EcosystemMap />
+      <Ventures />
+      <HowItWorks />
+      <DashboardPreview />
+      <AssistantBand />
+      <Faq items={faq.map((f) => ({ id: f.id, question: f.question, answer: f.answer }))} />
+      <QuantumCloser />
     </div>
   );
 }

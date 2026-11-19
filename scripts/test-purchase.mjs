@@ -22,7 +22,7 @@ function money(v) {
 async function snapshot(email) {
   const [user] = await sql`SELECT id FROM "user" WHERE email = ${email}`;
   const [wallet] = await sql`SELECT * FROM wallet WHERE user_id = ${user.id}`;
-  const [round] = await sql`SELECT * FROM round WHERE slug = 'summit-pack'`;
+  const [round] = await sql`SELECT * FROM round WHERE slug = 'expo-pack'`;
   const [holding] = await sql`
     SELECT * FROM holding
     WHERE user_id = ${user.id} AND project_id = ${round.project_id}`;
@@ -42,7 +42,7 @@ async function snapshot(email) {
   };
 }
 
-const AMOUNT = 250;
+const AMOUNT = 1000;
 
 console.log("--- BEFORE ---");
 const before = await snapshot("demo@boostyfi.test");
@@ -66,7 +66,7 @@ await Promise.all([
 ]);
 console.log("signed in ->", page.url());
 
-await page.goto(`${BASE}/rounds/summit-pack/buy?amount=${AMOUNT}`, {
+await page.goto(`${BASE}/rounds/expo-pack/buy?amount=${AMOUNT}`, {
   waitUntil: "networkidle",
 });
 

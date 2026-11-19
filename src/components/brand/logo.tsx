@@ -1,62 +1,24 @@
 import Link from "next/link";
+import { assetSrc } from "@/content/assets";
 import { cn } from "@/lib/utils";
 
-/**
- * Original wordmark: a stacked-bar glyph suggesting a rising position,
- * set against a geometric sans wordmark. No third-party assets.
- */
-export function LogoMark({ className }: { className?: string }) {
+/** BOOSTYFI wordmark. Uses the supplied logo file when present. */
+export function Logo({ className, href = "/" }: { className?: string; href?: string; showMark?: boolean }) {
+  const src = assetSrc("logo-boostyfi");
   return (
-    <svg
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-      className={cn("size-7", className)}
-    >
-      <rect x="1" y="16" width="5.5" height="11" rx="1.5" fill="currentColor" />
-      <rect
-        x="8.5"
-        y="10"
-        width="5.5"
-        height="17"
-        rx="1.5"
-        fill="currentColor"
-        opacity="0.72"
-      />
-      <rect
-        x="16"
-        y="4"
-        width="5.5"
-        height="23"
-        rx="1.5"
-        fill="currentColor"
-        opacity="0.46"
-      />
-      <circle cx="24.2" cy="4.4" r="3.2" className="fill-brand" />
-    </svg>
+    <Link href={href} aria-label="BoostyFi home" className={cn("inline-flex items-center text-[#252629] dark:text-white", className)}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="BoostyFi" className="h-[22px] w-auto dark:invert" />
+      ) : (
+        <span className="font-wordmark text-[clamp(20px,1.55vw,30px)] leading-none font-[800] tracking-[-0.02em]">
+          BOOSTYFI
+        </span>
+      )}
+    </Link>
   );
 }
 
-export function Logo({
-  className,
-  href = "/",
-  showMark = true,
-}: {
-  className?: string;
-  href?: string;
-  showMark?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex items-center gap-2 text-foreground",
-        className,
-      )}
-      aria-label="BoostyFi home"
-    >
-      {showMark && <LogoMark className="shrink-0" />}
-      <span className="wordmark text-[19px] leading-none">BOOSTYFI</span>
-    </Link>
-  );
+export function LogoMark({ className }: { className?: string }) {
+  return <span className={cn("font-wordmark font-[800]", className)}>B</span>;
 }

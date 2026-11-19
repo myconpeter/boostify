@@ -45,3 +45,6 @@ design-ref/**/*.png
 design-ref/**/*.jpg
 design-ref/**/*.mp4
 design-ref/**/*.webm
+
+# Assets pulled from the reference site (scripts/pull-assets.mjs)
+design-ref/assets/

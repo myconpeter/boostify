@@ -1,24 +1,18 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { getNavProjects, getMediaCount } from "@/lib/queries";
+import { FloatingChrome } from "@/components/landing/floating";
+import { getMediaCount } from "@/lib/queries";
+import { ThemedShell } from "@/components/themed-shell";
 
-export default async function MarketingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [projects, mediaCount] = await Promise.all([
-    getNavProjects(),
-    getMediaCount(),
-  ]);
+export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  const mediaCount = await getMediaCount();
 
   return (
-    <>
-      <SiteHeader projects={projects} mediaCount={mediaCount} />
+    <ThemedShell>
+      <SiteHeader mediaCount={mediaCount} />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-      <ThemeSwitcher />
-    </>
+      <FloatingChrome />
+    </ThemedShell>
   );
 }

@@ -59,13 +59,29 @@ if (useAuth) {
   ]);
 }
 
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+
+// Skip the cookie banner in review shots.
+await page.addInitScript(() => {
+  try { localStorage.setItem("boostyfi-cookie-consent", "accepted"); } catch {}
+});
 await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
 await page.waitForTimeout(1200);
 
-await page.screenshot({ path: out, fullPage: full });
+if (full) {
+  // Walk the page so scroll-triggered reveals fire, then return to the top.
+  const h = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < h; y += 500) {
+    await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+}
 
-const errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
+await page.screenshot({ path: out, fullPage: full });
 
 console.log(`saved ${out}  (${route}${useAuth ? ", authed" : ""})`);
 if (errors.length) console.log("page errors:", errors);

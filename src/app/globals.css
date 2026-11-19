@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), Arial Black, sans-serif;
+  --font-heading: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -138,6 +139,9 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-muted: var(--brand-muted);
+  --color-brand-wash: var(--brand-wash);
+  --color-gold: var(--gold);
+  --color-muted-ink: var(--muted-ink);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-surface: var(--surface);
@@ -153,36 +157,39 @@
 }
 
 :root {
-  /* Primary brand: signal yellow (#FFD900). Always paired with ink text. */
-  --brand: oklch(0.887 0.186 99);
-  --brand-foreground: oklch(0.16 0 0);
-  --brand-muted: oklch(0.968 0.055 99);
+  /* Values sampled from the reference screenshots. */
+  --brand: #f4cf03;              /* button and pill backgrounds only */
+  --brand-foreground: #252629;
+  --brand-muted: #fbefaa;        /* "round extended" pill, chips */
+  --brand-wash: #fffbe5;         /* countdown strip */
+  --gold: #8a6a00;               /* accent TEXT colour (headline highlights, dates) */
 
-  /* Ink: near-black used for solid buttons and dark bands */
-  --ink: oklch(0.17 0 0);
-  --ink-foreground: oklch(0.985 0 0);
+  --ink: #252629;
+  --ink-foreground: #ffffff;
 
-  /* Surfaces: page is faintly warm grey, cards are pure white */
-  --surface: oklch(0.975 0.002 90);
-  --surface-raised: oklch(1 0 0);
-  --hairline: oklch(0.915 0.002 90);
+  --surface: #f6f7f9;
+  --surface-raised: #ffffff;
+  --hairline: #eceef1;
+  --muted-ink: #7b7e85;
 
-  --positive: oklch(0.62 0.17 150);
-  --negative: oklch(0.6 0.22 25);
+  --positive: #1fae5b;
+  --negative: #e5484d;
   --warning: oklch(0.78 0.16 75);
 
-  /* Default project accent falls back to brand */
   --accent-project: var(--brand);
-  --accent-project-foreground: oklch(0.16 0 0);
-  --accent-project-soft: oklch(0.968 0.055 99);
+  --accent-project-foreground: #252629;
+  --accent-project-soft: #fbefaa;
 
   --radius: 0.75rem;
 }
 
 .dark {
-  --brand: oklch(0.887 0.186 99);
-  --brand-foreground: oklch(0.16 0 0);
-  --brand-muted: oklch(0.3 0.06 99);
+  --brand: #f4cf03;
+  --brand-foreground: #252629;
+  --brand-muted: #3a3210;
+  --brand-wash: #2a2610;
+  --gold: #e9c63a;
+  --muted-ink: #9a9da4;
 
   --ink: oklch(0.985 0 0);
   --ink-foreground: oklch(0.17 0 0);
@@ -255,4 +262,68 @@
     font-weight: 800;
     letter-spacing: -0.04em;
   }
+}
+
+
+/* ============================================================
+   Reference surfaces
+   ============================================================ */
+body { background: var(--surface); }
+
+/* Page accent. Yellow by default; product pages override these on the
+   shell (see ThemedShell). Every accent surface reads from here. */
+:root {
+  --pa: #f4cf03;
+  --pa-hi: #f7dc45;
+  --pa-fg: #252629;
+  --pa-text: #8a6a00;
+  --pa-soft: #fbefaa;
+  --pa-glow: #fbe98a;
+}
+
+.btn-brand {
+  background: linear-gradient(180deg, var(--pa) 0%, var(--pa) 52%, var(--pa-hi) 100%);
+  color: var(--pa-fg);
+  transition: filter .2s ease, transform .2s ease;
+}
+.btn-brand:hover { filter: brightness(1.04); }
+.btn-brand:active { transform: translateY(1px); }
+
+.btn-ink {
+  background: linear-gradient(180deg, #2c2d31 0%, #1f2023 100%);
+  color: #fff;
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / .45);
+}
+.btn-ink:hover { filter: brightness(1.15); }
+
+/* "We've got answers" card */
+.card-brand-glow {
+  background:
+    radial-gradient(120% 70% at 0% 0%, var(--pa-glow) 0%, transparent 55%),
+    linear-gradient(180deg, var(--pa) 0%, var(--pa-hi) 100%);
+}
+
+/* Legion Race pill in the header */
+.pill-legion {
+  background: linear-gradient(90deg, #fde68a 0%, #f8d84a 45%, #fdf3c4 100%);
+  border: 1px solid #f4cf03;
+}
+
+/* Footer yellow glow rising from the bottom edge */
+.footer-glow {
+  background:
+    radial-gradient(60% 120% at 0% 100%, var(--pa) 0%, transparent 70%),
+    radial-gradient(70% 90% at 100% 100%, var(--pa-hi) 0%, transparent 70%),
+    radial-gradient(80% 60% at 50% 100%, var(--pa-glow) 0%, transparent 80%),
+    var(--surface);
+}
+
+/* Leaderboard rank washes */
+.rank-1 { background: linear-gradient(90deg, #fdf1b8 0%, #fdf6d0 30%, #fff 60%); }
+.rank-2 { background: linear-gradient(90deg, #eceef1 0%, #f4f5f7 30%, #fff 60%); }
+.rank-3 { background: linear-gradient(90deg, #f5dcc0 0%, #f9eddd 30%, #fff 60%); }
+
+/* AI assistant band: white fading into warm yellow on the right */
+.assistant-wash {
+  background: linear-gradient(90deg, #fff 0%, #fff 50%, #fef7d2 75%, #fcefb0 100%);
 }

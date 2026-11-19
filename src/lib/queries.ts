@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { desc, eq, and, asc } from "drizzle-orm";
+import { desc, eq, and, asc, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -128,6 +128,31 @@ export const getRecentBuyers = cache(async (roundId: string, limit = 5) => {
     .limit(limit);
 });
 
+/** Largest positions in a round, as a share of everything raised. */
+export const getRoundLeaderboard = cache(async (roundId: string, limit = 5) => {
+  const total = sql<string>`sum(${contributions.amountUsd})`;
+  const rows = await db
+    .select({ handle: users.handle, amountUsd: total })
+    .from(contributions)
+    .innerJoin(users, eq(contributions.userId, users.id))
+    .where(and(eq(contributions.roundId, roundId), eq(contributions.status, "confirmed")))
+    .groupBy(users.handle)
+    .orderBy(desc(total))
+    .limit(limit);
+
+  const [round] = await db
+    .select({ totalRaisedUsd: rounds.totalRaisedUsd })
+    .from(rounds)
+    .where(eq(rounds.id, roundId));
+  const raised = Number(round?.totalRaisedUsd ?? 0) || 1;
+
+  return rows.map((r) => ({
+    handle: r.handle ?? "",
+    amountUsd: Number(r.amountUsd),
+    sharePercent: (Number(r.amountUsd) / raised) * 100,
+  }));
+});
+
 /* ------------------------------------------------------------------ */
 /* Packs                                                              */
 /* ------------------------------------------------------------------ */
@@ -166,6 +191,7 @@ export const getEventFeed = cache(async (eventId: string, limit = 25) => {
   return db
     .select({
       id: eventPurchases.id,
+      userId: eventPurchases.userId,
       paidUsd: eventPurchases.paidUsd,
       eventScore: eventPurchases.eventScore,
       phaseLabel: eventPurchases.phaseLabel,

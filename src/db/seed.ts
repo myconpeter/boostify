@@ -1,7 +1,7 @@
 /**
  * Seed script.  Run with:  npm run db:seed
  *
- * All projects, copy and figures below are invented for this platform.
+ * Content mirrors the reference site for the client demo; see src/lib/brand.ts for the rename point.
  * Safe to re-run: it truncates the tables it owns first.
  */
 import "dotenv/config";
@@ -56,6 +56,7 @@ function pick<T>(arr: T[]): T {
 }
 
 const HANDLES = [
+  "hermesvault", "burakdemir", "lorenzobay", "d9pk2x", "chrisalden",
   "atlasreed", "northwind", "silkroute", "emberline", "quartzbay",
   "halcyon77", "vireo", "solenne", "kestrelx", "mirabel",
   "orenvale", "pacific9", "lumenco", "basalt", "cindermoor",
@@ -83,12 +84,12 @@ async function main() {
     .insert(projects)
     .values([
       {
-        slug: "vertex",
-        name: "Vertex",
-        symbol: "VRTX",
-        tagline: "The settlement layer for the ecosystem",
+        slug: "atqm",
+        name: "ATQM",
+        symbol: "ATQM",
+        tagline: "ATQM for a post-quantum ecosystem",
         summary:
-          "Vertex is the utility token used across every project on BoostyFi. It settles network fees, secures staking, and carries governance weight as the ecosystem grows.",
+          "ATQM is the utility token of the post-quantum Atom Quantum blockchain, used to pay network fees and take part in the network.",
         sector: "Infrastructure",
         status: "live",
         themeKey: "flagship",
@@ -98,12 +99,12 @@ async function main() {
         totalSupply: "2000000000",
       },
       {
-        slug: "helix",
-        name: "Helix Health",
-        symbol: "HLX",
-        tagline: "Clinical technology, prepared for market",
+        slug: "med",
+        name: "ATQM MED",
+        symbol: "MED",
+        tagline: "AI in healthcare",
         summary:
-          "Helix supports medical technology teams through validation, regulatory groundwork, and the long path to a market-ready product.",
+          "ATQM MedTech helps medical technology teams prepare products for international markets.",
         sector: "Medical technology",
         status: "in_development",
         themeKey: "med",
@@ -112,12 +113,12 @@ async function main() {
         totalSupply: "800000000",
       },
       {
-        slug: "terrafold",
-        name: "Terrafold",
-        symbol: "TERRA",
-        tagline: "Infrastructure for the next generation of farming",
+        slug: "agtech",
+        name: "ATQM AGTECH",
+        symbol: "AGTECH",
+        tagline: "Technology for the Next Generation of Agriculture",
         summary:
-          "Terrafold combines field hardware, carbon measurement, and processing capacity into one operating model for working farmland.",
+          "A vertically integrated ecosystem combining agricultural hardware, carbon infrastructure, industrial hemp, and proprietary R&D.",
         sector: "Agricultural technology",
         status: "mvp",
         themeKey: "agtech",
@@ -126,12 +127,12 @@ async function main() {
         totalSupply: "1200000000",
       },
       {
-        slug: "palmline",
-        name: "Palmline",
-        symbol: "PALM",
-        tagline: "Everyday apps, shipped on a schedule",
+        slug: "mobile",
+        name: "ATQM MOBILE",
+        symbol: "MOBILE",
+        tagline: "Mobile apps for everyday tasks",
         summary:
-          "Palmline builds and tests consumer mobile apps on a fixed cadence, with a hard spend cap on every title and a clear rule for when to stop.",
+          "The team develops and tests consumer apps. Explore the portfolio below.",
         sector: "Consumer mobile",
         status: "live",
         themeKey: "mobile",
@@ -140,16 +141,31 @@ async function main() {
         totalSupply: "500000000",
       },
       {
-        slug: "arenaco",
-        name: "ArenaCo",
-        symbol: "ARNA",
-        tagline: "Digital squads, real competition",
-        summary:
-          "ArenaCo runs a digital football league where squads are owned outright by the people who assemble them.",
+        slug: "jggl",
+        name: "JGGL",
+        symbol: "JGGL",
+        tagline: "The era of AI artists has already begun",
+        summary: "Explore JGGL and learn how to access $JGGL through the ATQM ecosystem.",
+        sector: "Music",
+        status: "live",
+        themeKey: "jggl",
+        navOrder: 4,
+        isTradable: true,
+        saleCompleted: true,
+        totalSupply: "1000000000",
+        marketPriceUsd: "1.2840",
+        priceChange24h: "4.6000",
+      },
+      {
+        slug: "atleta",
+        name: "ATLA",
+        symbol: "ATLA",
+        tagline: "Built for Champions. Powered by ATLA.",
+        summary: "ATLA is the native token of the Atleta Network and the utility token of the Blockchain Sports platform.",
         sector: "Sports",
         status: "live",
         themeKey: "sports",
-        navOrder: 4,
+        navOrder: 5,
         isTradable: true,
         saleCompleted: true,
         totalSupply: "3000000000",
@@ -157,34 +173,43 @@ async function main() {
         priceChange24h: "-8.3000",
       },
       {
-        slug: "cadence",
-        name: "Cadence",
-        symbol: "CDNC",
-        tagline: "Where machine-made music finds an audience",
-        summary:
-          "Cadence is a marketplace and social layer for AI-assisted music, built so that creators keep ownership of what they make.",
-        sector: "Creative tools",
+        slug: "arteki",
+        name: "ARTEKI",
+        symbol: "TEKI",
+        tagline: "Arteki develops animated films with AI-assisted production tools.",
+        summary: "Explore Arteki's animated films and production plans.",
+        sector: "Film",
         status: "live",
         themeKey: "studio",
-        navOrder: 5,
-        isTradable: true,
+        navOrder: 6,
         saleCompleted: true,
         totalSupply: "1000000000",
-        marketPriceUsd: "1.2840",
-        priceChange24h: "4.6000",
+      },
+      {
+        slug: "imba",
+        name: "IMBA",
+        symbol: "IMBA",
+        tagline: "Find First. Own First. Be IMBA.",
+        summary: "Discover tracks and explore their Digital Cards on IMBA.",
+        sector: "Music",
+        status: "live",
+        themeKey: "imba",
+        navOrder: 7,
+        saleCompleted: true,
+        totalSupply: "1000000000",
       },
     ])
     .returning();
 
   const bySlug = Object.fromEntries(projectRows.map((p) => [p.slug, p]));
-  const vertex = bySlug["vertex"];
+  const atqm = bySlug["atqm"];
 
   /* ------------------------------------------------------ PROJECT PAGES */
   console.log("Seeding project sections...");
 
   await db.insert(projectSections).values([
     {
-      projectId: vertex.id,
+      projectId: atqm.id,
       kind: "roadmap",
       heading: "Roadmap",
       sortOrder: 0,
@@ -214,7 +239,7 @@ async function main() {
       },
     },
     {
-      projectId: vertex.id,
+      projectId: atqm.id,
       kind: "allocation",
       heading: "Token allocation",
       sortOrder: 1,
@@ -230,7 +255,7 @@ async function main() {
       },
     },
     {
-      projectId: bySlug["terrafold"].id,
+      projectId: bySlug["agtech"].id,
       kind: "pillars",
       heading: "One ecosystem, four pillars",
       sortOrder: 0,
@@ -251,18 +276,18 @@ async function main() {
   const [flagshipRound] = await db
     .insert(rounds)
     .values({
-      projectId: vertex.id,
-      slug: "summit-pack",
-      name: "The Summit Pack",
+      projectId: atqm.id,
+      slug: "expo-pack",
+      name: "The EXPO Pack",
       description:
-        "A collective purchase of VRTX. Everyone in the round pays the same price per token, and that price improves for the whole group as the pool fills.",
+        "Join a pack with other buyers. The price per token falls as the pack fills, and everyone in it settles at the same price - so bringing someone in makes your own entry cheaper.",
       status: "extended",
-      startPriceUsd: "0.03000000",
-      nextPriceUsd: "0.02400000",
-      floorPriceUsd: "0.01900000",
-      targetRaisedUsd: "20000000.00",
-      minimumEntryUsd: "10.00",
-      totalRaisedUsd: "13420000.00",
+      startPriceUsd: "0.15000000",
+      nextPriceUsd: "0.09700000",
+      floorPriceUsd: "0.09700000",
+      targetRaisedUsd: "25000000.00",
+      minimumEntryUsd: "1000.00",
+      totalRaisedUsd: "23560000.00",
       holderCount: 0,
       tokensSold: "0",
       opensAt: daysAgo(45),
@@ -271,34 +296,8 @@ async function main() {
     .returning();
 
   await db.insert(roundTiers).values([
-    {
-      roundId: flagshipRound.id,
-      thresholdUsd: "0.00",
-      pricePerTokenUsd: "0.03000000",
-      label: "Opening price",
-      sortOrder: 0,
-    },
-    {
-      roundId: flagshipRound.id,
-      thresholdUsd: "5000000.00",
-      pricePerTokenUsd: "0.02700000",
-      label: "First milestone",
-      sortOrder: 1,
-    },
-    {
-      roundId: flagshipRound.id,
-      thresholdUsd: "12000000.00",
-      pricePerTokenUsd: "0.02400000",
-      label: "Second milestone",
-      sortOrder: 2,
-    },
-    {
-      roundId: flagshipRound.id,
-      thresholdUsd: "20000000.00",
-      pricePerTokenUsd: "0.01900000",
-      label: "Collective price",
-      sortOrder: 3,
-    },
+    { roundId: flagshipRound.id, thresholdUsd: "0.00", pricePerTokenUsd: "0.15000000", label: "Starting price", sortOrder: 0 },
+    { roundId: flagshipRound.id, thresholdUsd: "25000000.00", pricePerTokenUsd: "0.09700000", label: "Collective price", sortOrder: 1 },
   ]);
 
   /* -------------------------------------------------------------- PACKS */
@@ -307,51 +306,11 @@ async function main() {
   const packRows = await db
     .insert(packs)
     .values([
-      {
-        projectId: vertex.id,
-        slug: "the-signal",
-        name: "THE SIGNAL",
-        tierLabel: null,
-        priceUsd: "19.00",
-        tokenAmount: "120",
-        sortOrder: 0,
-      },
-      {
-        projectId: vertex.id,
-        slug: "the-bench",
-        name: "THE BENCH",
-        tierLabel: "Associate",
-        priceUsd: "190.00",
-        tokenAmount: "1400",
-        sortOrder: 1,
-      },
-      {
-        projectId: vertex.id,
-        slug: "the-table",
-        name: "THE TABLE",
-        tierLabel: "Partner",
-        priceUsd: "1900.00",
-        tokenAmount: "17200",
-        sortOrder: 2,
-      },
-      {
-        projectId: vertex.id,
-        slug: "the-chamber",
-        name: "THE CHAMBER",
-        tierLabel: "Principal",
-        priceUsd: "19000.00",
-        tokenAmount: "212000",
-        sortOrder: 3,
-      },
-      {
-        projectId: vertex.id,
-        slug: "the-keystone",
-        name: "THE KEYSTONE",
-        tierLabel: "Founding",
-        priceUsd: "190000.00",
-        tokenAmount: "2600000",
-        sortOrder: 4,
-      },
+      { projectId: atqm.id, slug: "the-voice", name: "THE VOICE", tierLabel: null, priceUsd: "17.00", tokenAmount: "100", sortOrder: 0 },
+      { projectId: atqm.id, slug: "ark-seat", name: "ARK SEAT", tierLabel: "Legionary", priceUsd: "170.00", tokenAmount: "1250", sortOrder: 1 },
+      { projectId: atqm.id, slug: "the-deck", name: "THE DECK", tierLabel: "Centurion", priceUsd: "1700.00", tokenAmount: "15600", sortOrder: 2 },
+      { projectId: atqm.id, slug: "captains-table", name: "CAPTAIN'S TABLE", tierLabel: "Commander", priceUsd: "17000.00", tokenAmount: "195000", sortOrder: 3 },
+      { projectId: atqm.id, slug: "the-state-throne", name: "THE STATE THRONE", tierLabel: "Imperator", priceUsd: "170000.00", tokenAmount: "2400000", sortOrder: 4 },
     ])
     .returning();
 
@@ -388,7 +347,7 @@ async function main() {
   await db.insert(wallets).values(
     userRows.map((u) => ({
       userId: u.id,
-      availableUsd: u.id === demo.id ? "4250.00" : "0.00",
+      availableUsd: u.id === demo.id ? "15000.00" : "0.00",
     })),
   );
 
@@ -397,13 +356,13 @@ async function main() {
 
   const contributionValues = [];
   for (let i = 0; i < 60; i++) {
-    const u = pick(crowd);
-    const amount = pick([19, 19, 19, 190, 190, 1900, 19000]);
-    const price = 0.024;
+    const u = pick(crowd.slice(5));
+    const amount = pick([1000, 1000, 1700, 2500, 5000, 17000]);
+    const price = 0.15;
     contributionValues.push({
       userId: u.id,
       roundId: flagshipRound.id,
-      projectId: vertex.id,
+      projectId: atqm.id,
       amountUsd: amount.toFixed(2),
       pricePerTokenUsd: price.toFixed(8),
       tokenAmount: (amount / price).toFixed(8),
@@ -414,14 +373,30 @@ async function main() {
     });
   }
 
+  // The five largest positions, shown on the public leaderboard.
+  [1211786, 404252, 290094, 277254, 250278].forEach((amount, i) => {
+    contributionValues.push({
+      userId: crowd[i].id,
+      roundId: flagshipRound.id,
+      projectId: atqm.id,
+      amountUsd: amount.toFixed(2),
+      pricePerTokenUsd: "0.15000000",
+      tokenAmount: (amount / 0.15).toFixed(8),
+      status: "confirmed" as const,
+      externalRef: `seed_top_${i}`,
+      createdAt: daysAgo(20 - i),
+      confirmedAt: daysAgo(20 - i),
+    });
+  });
+
   // The demo user's own position
   contributionValues.push({
     userId: demo.id,
     roundId: flagshipRound.id,
-    projectId: vertex.id,
-    amountUsd: "1900.00",
-    pricePerTokenUsd: "0.02700000",
-    tokenAmount: "70370.37037037",
+    projectId: atqm.id,
+    amountUsd: "5000.00",
+    pricePerTokenUsd: "0.15000000",
+    tokenAmount: "33333.33333333",
     status: "confirmed" as const,
     externalRef: "seed_demo",
     createdAt: daysAgo(12),
@@ -432,7 +407,7 @@ async function main() {
 
   await db
     .update(rounds)
-    .set({ holderCount: crowd.length + 1, tokensSold: "559166666.67" })
+    .set({ holderCount: 18359, tokensSold: "157066666.67" })
     .where(sql`${rounds.id} = ${flagshipRound.id}`);
 
   /* ----------------------------------------------------------- HOLDINGS */
@@ -441,20 +416,20 @@ async function main() {
   await db.insert(holdings).values([
     {
       userId: demo.id,
-      projectId: vertex.id,
-      balance: "70370.37037037",
+      projectId: atqm.id,
+      balance: "33333.33333333",
       lockedBalance: "25000.00000000",
-      averageCostUsd: "0.02700000",
+      averageCostUsd: "0.15000000",
     },
     {
       userId: demo.id,
-      projectId: bySlug["arenaco"].id,
+      projectId: bySlug["atleta"].id,
       balance: "42.50000000",
       averageCostUsd: "58.10000000",
     },
     {
       userId: demo.id,
-      projectId: bySlug["cadence"].id,
+      projectId: bySlug["jggl"].id,
       balance: "1850.00000000",
       averageCostUsd: "0.94000000",
     },
@@ -471,16 +446,16 @@ async function main() {
     {
       userId: demo.id,
       kind: "purchase",
-      projectId: vertex.id,
-      amountUsd: "1900.00",
-      tokenAmount: "70370.37037037",
-      description: "The Summit Pack - collective purchase",
+      projectId: atqm.id,
+      amountUsd: "5000.00",
+      tokenAmount: "33333.33333333",
+      description: "The EXPO Pack - collective purchase",
       createdAt: daysAgo(12),
     },
     {
       userId: demo.id,
       kind: "stake_lock",
-      projectId: vertex.id,
+      projectId: atqm.id,
       tokenAmount: "25000.00000000",
       description: "Staked into 90-day plan",
       createdAt: daysAgo(8),
@@ -501,7 +476,7 @@ async function main() {
     .insert(stakingPlans)
     .values([
       {
-        projectId: vertex.id,
+        projectId: atqm.id,
         name: "Flexible",
         lockDays: 30,
         aprPercent: "6.5000",
@@ -510,7 +485,7 @@ async function main() {
         sortOrder: 0,
       },
       {
-        projectId: vertex.id,
+        projectId: atqm.id,
         name: "Standard",
         lockDays: 90,
         aprPercent: "12.0000",
@@ -519,7 +494,7 @@ async function main() {
         sortOrder: 1,
       },
       {
-        projectId: vertex.id,
+        projectId: atqm.id,
         name: "Committed",
         lockDays: 180,
         aprPercent: "18.5000",
@@ -528,7 +503,7 @@ async function main() {
         sortOrder: 2,
       },
       {
-        projectId: vertex.id,
+        projectId: atqm.id,
         name: "Founding",
         lockDays: 365,
         aprPercent: "26.0000",
@@ -542,7 +517,7 @@ async function main() {
   await db.insert(stakes).values({
     userId: demo.id,
     planId: planRows[1].id,
-    projectId: vertex.id,
+    projectId: atqm.id,
     principal: "25000.00000000",
     aprPercent: "12.0000",
     accruedReward: "65.75342466",
@@ -592,7 +567,7 @@ async function main() {
     .values({
       slug: "legion-race",
       name: "Legion Race",
-      subtitle: "Back your legion. Every purchase counts.",
+      subtitle: "Support your legion. Every purchase counts.",
       resetMinutes: 17,
       timerExpiresAt: new Date(now + 16 * 60 * 1000 + 12 * 1000),
       hardDeadline: daysFromNow(11),
@@ -605,10 +580,10 @@ async function main() {
     .values([
       {
         eventId: race.id,
-        slug: "the-forge",
-        name: "THE FORGE",
+        slug: "the-sword",
+        name: "THE SWORD",
         colorHex: "#E0483C",
-        icon: "hammer",
+        icon: "sword",
         multiplier: "1.0000",
         votes: "31380.00",
         paidScoreUsd: "533460.00",
@@ -616,8 +591,8 @@ async function main() {
       },
       {
         eventId: race.id,
-        slug: "the-bulwark",
-        name: "THE BULWARK",
+        slug: "the-shield",
+        name: "THE SHIELD",
         colorHex: "#2E6BE6",
         icon: "shield",
         multiplier: "1.0000",
@@ -627,12 +602,12 @@ async function main() {
       },
       {
         eventId: race.id,
-        slug: "the-cipher",
-        name: "THE CIPHER",
+        slug: "the-key",
+        name: "THE KEY",
         colorHex: "#8B4FE0",
         icon: "key",
         multiplier: "1.1700",
-        multiplierLabel: "Favour x1.17",
+        multiplierLabel: "Grace ×1.17",
         votes: "15248.12",
         paidScoreUsd: "259218.04",
         sortOrder: 2,
@@ -671,151 +646,132 @@ async function main() {
 
   await db.insert(mediaItems).values([
     {
-      title: "Inside the Terrafold field trials",
-      summary:
-        "We spent three days on the trial plots watching the measurement hardware run against a working harvest.",
-      kind: "media",
-      projectId: bySlug["terrafold"].id,
-      publishedAt: daysAgo(2),
+      title: 'The Legion Race is now live',
+      summary: "Join a Legion, a team based on your U.S. state. Every event pack you buy adds to your Legion's total. When the event ends, the ATQM from your packs is multiplied. The higher your Legion finishes, the bigger the multiplier.",
+      kind: "news",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(1),
       sortOrder: 0,
     },
     {
-      title: "How the collective purchase price actually moves",
-      summary:
-        "A short walkthrough of the milestone ladder, and why the price improves for everyone in the pool rather than only for late joiners.",
+      title: 'JGGL hits the streets of Tokyo',
+      summary: 'To put JGGL in the spotlight in Japan, we brought the brand to Tokyo with a drift promo. A bold way to get noticed in the country where drifting began.',
       kind: "media",
-      projectId: vertex.id,
+      projectId: bySlug["jggl"].id,
       publishedAt: daysAgo(4),
       sortOrder: 1,
     },
     {
-      title: "Helix Health clears its first regulatory review",
-      summary:
-        "The intake pathway has been accepted, which moves two of the six projects into clinical validation.",
-      kind: "news",
-      projectId: bySlug["helix"].id,
-      publishedAt: daysAgo(6),
+      title: 'What is ATOM?',
+      summary: 'A short introduction to the ATOM ecosystem and the projects being built inside it.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(5),
       sortOrder: 2,
     },
     {
-      title: "Palmline ships its fourth title this quarter",
-      summary:
-        "Four apps live, roughly one launch a week, and a hard spend cap on each one.",
+      title: 'Crypto multipliers for ATQM',
+      summary: 'How multipliers work for ATQM holders, explained step by step.',
       kind: "news",
-      projectId: bySlug["palmline"].id,
-      publishedAt: daysAgo(9),
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(6),
       sortOrder: 3,
     },
     {
-      title: "A walkthrough of the staking plans",
-      summary:
-        "Lock periods, rates and what happens if you exit early, explained end to end.",
+      title: 'iXo helps you solve real-life problems',
+      summary: 'iXo is the personal AI inside the ATOM ecosystem. Here is how it handles everyday tasks.',
       kind: "media",
-      projectId: vertex.id,
-      publishedAt: daysAgo(12),
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(7),
       sortOrder: 4,
     },
     {
-      title: "ArenaCo's first season in review",
-      summary:
-        "Squad ownership, tournament results, and what the second season changes.",
+      title: 'ATOM Golf Day',
+      summary: 'Partners and community members met for a day on the course.',
       kind: "media",
-      projectId: bySlug["arenaco"].id,
-      publishedAt: daysAgo(15),
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(7),
       sortOrder: 5,
     },
     {
-      title: "Cadence opens its marketplace to new artists",
-      summary:
-        "Applications are open, with per-track analytics for anyone holding a card.",
-      kind: "news",
-      projectId: bySlug["cadence"].id,
-      publishedAt: daysAgo(18),
+      title: 'Have you solved your problem yet?',
+      summary: 'Start with one question. iXo takes it from there.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(8),
       sortOrder: 6,
     },
     {
-      title: "What the settlement layer actually settles",
-      summary:
-        "Fees, staking and governance weight, and how they tie the projects together.",
+      title: 'JGGL — True Stories | Episode 20',
+      summary: 'The artists behind JGGL, in their own words.',
       kind: "media",
-      projectId: vertex.id,
-      publishedAt: daysAgo(21),
+      projectId: bySlug["jggl"].id,
+      publishedAt: daysAgo(9),
       sortOrder: 7,
     },
     {
-      title: "Terrafold signs its first processing partner",
-      summary:
-        "Local processing capacity moves the carbon workflow closer to audit readiness.",
-      kind: "news",
-      projectId: bySlug["terrafold"].id,
-      publishedAt: daysAgo(26),
+      title: 'Minsk Experience',
+      summary: 'Guests of ATOM GLOBAL AI EXPO on their first days in Minsk.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(9),
       sortOrder: 8,
     },
     {
-      title: "Behind the build: one week inside the studio",
-      summary:
-        "How the teams decide what to keep building and what to stop.",
+      title: 'What surprised our guests about Belarus?',
+      summary: 'Impressions of Belarus from the guests of ATOM GLOBAL AI EXPO.',
       kind: "media",
-      projectId: bySlug["palmline"].id,
-      publishedAt: daysAgo(30),
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(11),
       sortOrder: 9,
     },
     {
-      title: "The Legion Race is now live",
-      summary:
-        "Join a legion, and every pack you buy adds to its total. The higher your legion finishes, the bigger the multiplier.",
-      kind: "news",
-      projectId: vertex.id,
-      publishedAt: daysAgo(1),
+      title: 'How would you describe the scale of ATOM GLOBAL AI EXPO?',
+      summary: 'Impressions of Expo from the people who were there.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(11),
       sortOrder: 10,
     },
     {
-      title: "Helix Health: what regulatory readiness means",
-      summary:
-        "A clinician on each team reviews the medical claims before anything ships.",
+      title: 'The moment we introduced Green Valley',
+      summary: 'Green Valley starts here: the presentation of the planned AI/IT cluster.',
       kind: "media",
-      projectId: bySlug["helix"].id,
-      publishedAt: daysAgo(34),
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(12),
       sortOrder: 11,
+    },
+    {
+      title: "Dre London's first time in Minsk!",
+      summary: 'An interview with Dre London at ATOM GLOBAL AI EXPO.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(12),
+      sortOrder: 12,
+    },
+    {
+      title: 'Day 3 at ATOM GLOBAL AI EXPO',
+      summary: 'Highlights from the third day of the Expo.',
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(13),
+      sortOrder: 13,
+    },
+    {
+      title: "ATOM's biggest partners, together for the first time",
+      summary: "The ATOM Roundtable brought the ecosystem's partners into one room.",
+      kind: "media",
+      projectId: bySlug["atqm"].id,
+      publishedAt: daysAgo(13),
+      sortOrder: 14,
     },
   ]);
 
   await db.insert(faqItems).values([
-    {
-      scope: "global",
-      question: "What is VRTX in this round?",
-      answer:
-        "VRTX is the utility token used across every project on BoostyFi. In this round you are buying an allocation of it at the round's current price, which is shared by everyone in the pool.",
-      sortOrder: 0,
-    },
-    {
-      scope: "global",
-      question: "How does the collective price work?",
-      answer:
-        "The round has a price ladder tied to milestones. As the total raised crosses each milestone, the price per token steps down for every participant in the round, not only for people who join afterwards.",
-      sortOrder: 1,
-    },
-    {
-      scope: "global",
-      question: "Does the lowest price apply automatically?",
-      answer:
-        "Only if the round reaches its full target before it closes. The opening price is $0.030 per VRTX. The lowest price of $0.019 is conditional on the round reaching 20 million USD, and it is not guaranteed.",
-      sortOrder: 2,
-    },
-    {
-      scope: "global",
-      question: "Are all the projects already launched?",
-      answer:
-        "No. Each project page shows its current stage, which may be concept, in development, demo, MVP, or live. Read the stage label on a project before taking a position in it.",
-      sortOrder: 3,
-    },
-    {
-      scope: "global",
-      question: "What happens when a round closes?",
-      answer:
-        "Allocations are finalised at the price reached by the round, and the tokens appear in your portfolio. You can then stake them or hold them.",
-      sortOrder: 4,
-    },
+    { scope: "global", question: 'What is ATQM in this round?', answer: 'ATQM is the utility token of the post-quantum Atom Quantum blockchain. In this round you join a collective purchase of ATQM through the EXPO Pack, and everyone in the pack settles at the same price per token.', sortOrder: 0 },
+    { scope: "global", question: 'What does snapshot mean?', answer: "A snapshot is the record of every participant's position at the moment the round closes. Allocations are calculated from it.", sortOrder: 1 },
+    { scope: "global", question: 'Does the $0.097 price apply now?', answer: 'It is conditional on the collective reaching 25 million USDT and the round rules being met. The starting price is 0.150 USDT. The lower price of 0.097 USDT is not guaranteed before those conditions are confirmed.', sortOrder: 2 },
+    { scope: "global", question: 'Are all the products already launched?', answer: 'No. Each product page shows its current stage. Read the stage label on a product before taking a position in it.', sortOrder: 3 },
   ]);
 
   /* --------------------------------------------------------------- CHAT */
@@ -828,14 +784,14 @@ async function main() {
     {
       threadId: thread.id,
       role: "user",
-      content: "What is the Summit Pack?",
+      content: "What is the EXPO Pack?",
       createdAt: daysAgo(2),
     },
     {
       threadId: thread.id,
       role: "assistant",
       content:
-        "The Summit Pack is the current collective purchase round for VRTX. Everyone in the round pays the same price per token, and that price steps down as the pool crosses its milestones. It is currently at $0.024 per VRTX, with $13.42M raised against a $20M target.",
+        "The EXPO Pack is the current collective purchase of ATQM. Everyone in the pack settles at the same price per token. It starts at 0.150 USDT and falls to 0.097 USDT if the collective reaches 25 million USDT.",
       createdAt: daysAgo(2),
     },
   ]);

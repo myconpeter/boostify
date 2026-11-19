@@ -11,42 +11,32 @@ const OPTIONS = [
   { value: "system", icon: SunMoon, label: "System" },
 ] as const;
 
-/**
- * Floating segmented theme control, pinned bottom-left.
- */
-export function ThemeSwitcher() {
+/** Segmented light / dark / system control that sits in the footer. */
+export function ThemeSwitcher({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-
-  // Theme is only known client-side; render a stable shell until then
-  // so server and client markup match.
   useEffect(() => setMounted(true), []);
 
   return (
-    // bottom-20 clears the sticky purchase bar on pages that have one
-    <div className="fixed bottom-20 left-5 z-40 hidden sm:block">
-      <div className="flex items-center gap-0.5 rounded-full border border-hairline bg-surface-raised p-1 shadow-lg shadow-black/5">
-        {OPTIONS.map(({ value, icon: Icon, label }) => {
-          const active = mounted && theme === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setTheme(value)}
-              aria-label={`${label} theme`}
-              aria-pressed={active}
-              className={cn(
-                "flex size-8 items-center justify-center rounded-full transition-colors",
-                active
-                  ? "bg-ink text-ink-foreground"
-                  : "text-muted-foreground hover:bg-accent",
-              )}
-            >
-              <Icon className="size-4" />
-            </button>
-          );
-        })}
-      </div>
+    <div className={cn("inline-flex items-center rounded-t-xl bg-white p-1 pb-0", className)}>
+      {OPTIONS.map(({ value, icon: Icon, label }) => {
+        const active = mounted && theme === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setTheme(value)}
+            aria-label={`${label} theme`}
+            aria-pressed={active}
+            className={cn(
+              "flex h-[50px] w-[56px] items-center justify-center rounded-t-lg text-[#252629] transition-colors",
+              active ? "bg-[#f6f7f9]" : "hover:bg-[#f6f7f9]/70",
+            )}
+          >
+            <Icon className="size-6" fill={value === "dark" ? "currentColor" : "none"} />
+          </button>
+        );
+      })}
     </div>
   );
 }

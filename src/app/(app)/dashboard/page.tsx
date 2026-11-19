@@ -94,7 +94,7 @@ export default async function DashboardPage() {
         />
         <StatCard
           label="Staked rewards"
-          value={formatTokenAmount(stakedRewards, "VRTX")}
+          value={formatTokenAmount(stakedRewards, "ATQM")}
           sub={
             <span className="text-muted-foreground">
               {activeStakes.length} active{" "}
