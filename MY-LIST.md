@@ -86,7 +86,8 @@ What gets built once that's in place:
 2. **Forgot password** sends a real reset code.
 3. **Email 2FA** (optional, switched on in Settings): after the password, a code is emailed. No authenticator app.
 4. **Weekly announcement email** sent automatically to every user (no manual work each week), with an unsubscribe link.
-   Decide: ☐ everyone by default, users can opt out  ☐ only users who opt in. Who writes the weekly content, and from where? ______
+   Decided: everyone gets it by default and can unsubscribe. Content is generated automatically from each
+   user's own week (purchases, tokens, referral earnings, round progress); nobody writes anything by hand.
 
 ## 4. Legal and company details 🔴
 
