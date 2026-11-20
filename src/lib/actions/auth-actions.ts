@@ -1,5 +1,7 @@
 "use server";
 
+import { redirect } from "next/navigation";
+
 import { AuthError } from "next-auth";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -159,6 +161,7 @@ export async function loginAction(
 
 export async function googleSignInAction(formData: FormData) {
   const next = String(formData.get("next") ?? "/dashboard");
+  if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) redirect("/login?google=off");
   await signIn("google", {
     redirectTo: next.startsWith("/") ? next : "/dashboard",
   });

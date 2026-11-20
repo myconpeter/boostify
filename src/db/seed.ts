@@ -2,7 +2,12 @@
  * Seed script.  Run with:  npm run db:seed
  *
  * Content mirrors the reference site for the client demo; see src/lib/brand.ts for the rename point.
- * Safe to re-run: it truncates the tables it owns first.
+ * It ERASES the database first, so it refuses to run on a database that
+ * has real (non-test) users unless SEED_ALLOW_WIPE=1 is set.
+ *
+ * SEED_CONTENT_ONLY=1 (npm run db:seed:prod) seeds projects, rounds, packs,
+ * staking plans, the Legion Race, media and FAQ, then removes every demo
+ * user and everything they own: no fake accounts, purchases or balances.
  */
 import "dotenv/config";
 import { config } from "dotenv";
@@ -64,7 +69,19 @@ const HANDLES = [
   "tideglass", "fernhollow", "copperfin", "junipera", "wrenhaven",
 ];
 
+const CONTENT_ONLY = process.env.SEED_CONTENT_ONLY === "1";
+
 async function main() {
+  const real = await db.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM "user" WHERE email IS NULL OR email NOT LIKE '%@boostyfi.test'
+  `).catch(() => [{ n: 0 }]);
+  const realUsers = Number((real as unknown as Array<{ n: number }>)[0]?.n ?? 0);
+  if (realUsers > 0 && process.env.SEED_ALLOW_WIPE !== "1") {
+    console.error(`Refusing to seed: this database has ${realUsers} real user account(s) and seeding erases everything.`);
+    console.error("If you really mean to wipe it, run again with SEED_ALLOW_WIPE=1.");
+    process.exit(1);
+  }
+
   console.log("Clearing existing data...");
   await db.execute(sql`
     TRUNCATE TABLE
@@ -795,6 +812,17 @@ async function main() {
       createdAt: daysAgo(2),
     },
   ]);
+
+  if (CONTENT_ONLY) {
+    // Remove every demo account and all that hangs off it (wallets, holdings,
+    // contributions, stakes, referrals, Legion purchases, chats).
+    await db.execute(sql`DELETE FROM "user"`);
+    await db.execute(sql`TRUNCATE TABLE admin_action, payment_order`);
+    console.log("");
+    console.log("Content seed complete: no users, no purchases. Round totals and Legion scores keep their display values.");
+    console.log("Admin: go to /admin and sign in with ADMIN_EMAIL / ADMIN_PASSWORD.");
+    process.exit(0);
+  }
 
   console.log("");
   console.log("Seed complete.");

@@ -9,7 +9,6 @@ import { z } from "zod";
 import { db } from "@/db";
 import { ledgerEntries, paymentOrders, referralRewards, wallets } from "@/db/schema";
 import { currentActiveUser } from "@/lib/session";
-import { getSettlement } from "@/lib/settlement";
 import { executePurchase, validatePurchase } from "@/lib/purchase-core";
 import { confirmOrder, depositAddressFor, isDemoPayments } from "@/lib/orders";
 import { cryptoAmount, findCurrency, METHODS } from "@/lib/payments";
@@ -40,10 +39,9 @@ export async function buyRoundAction(_prev: PurchaseState, formData: FormData): 
   const check = await validatePurchase(roundSlug, amountUsd);
   if (!check.ok) return { error: check.error };
 
-  const charge = await getSettlement().charge({ userId: user.id, amountUsd, reference: `${roundSlug}_${Date.now()}`, description: `Purchase in ${check.round.name}` });
-  if (!charge.ok) return { error: charge.reason };
-
-  const res = await executePurchase({ userId: user.id, roundId: check.round.id, amountUsd, source: "wallet", externalRef: charge.externalRef });
+  // The wallet balance is our own ledger (funded by confirmed payments or
+  // admin top-ups), so paying from it is an internal debit in both modes.
+  const res = await executePurchase({ userId: user.id, roundId: check.round.id, amountUsd, source: "wallet", externalRef: `wallet_${crypto.randomUUID()}` });
   if (!res.ok) return { error: res.error };
 
   revalidateMoney(roundSlug);
