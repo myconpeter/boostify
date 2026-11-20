@@ -72,14 +72,21 @@ Also confirm:
 - [ ] **Hosting:** Vercel account / team access for deployment.
 - [ ] **Domain name:** ______, plus access to its DNS settings.
 
-## 3. Email 🔴
+## 3. Email 🔴 (after the domain is bought)
 
-Needed for: forgot password, verifying email addresses ("Send code"), and notifications.
+Provider decided: **Resend**. Waiting on the domain.
 
-- [ ] Email provider (Resend, Postmark, SendGrid, AWS SES…): ______  🔒 API key
+- [ ] Domain name bought: ______
+- [ ] Resend account; add the domain there and paste its 3 DNS records at the domain registrar.
+- [ ] 🔒 Resend API key → Vercel as `RESEND_API_KEY`
 - [ ] "From" address, e.g. `no-reply@yourdomain.com`: ______
-- [ ] Access to the domain's DNS so we can add the email records (SPF/DKIM).
-- [ ] Marketing emails: which tool holds the opt-in list (if any)? ______
+
+What gets built once that's in place:
+1. **Email verification by code (OTP).** A new account must confirm its email with a 6-digit code; it is not automatic.
+2. **Forgot password** sends a real reset code.
+3. **Email 2FA** (optional, switched on in Settings): after the password, a code is emailed. No authenticator app.
+4. **Weekly announcement email** sent automatically to every user (no manual work each week), with an unsubscribe link.
+   Decide: ☐ everyone by default, users can opt out  ☐ only users who opt in. Who writes the weekly content, and from where? ______
 
 ## 4. Legal and company details 🔴
 
