@@ -119,18 +119,26 @@ export function PasswordField({
 /* Consent checkboxes                                                 */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Terms + marketing checkboxes. They sit above the social buttons, outside the
+ * email form, so `formId` ties them to that form (HTML form attribute) and
+ * they are submitted with it.
+ */
 export function ConsentBlock({
   accepted,
   onAcceptedChange,
+  formId,
 }: {
   accepted: boolean;
   onAcceptedChange: (v: boolean) => void;
+  formId?: string;
 }) {
   return (
     <div className="space-y-4">
       <label className="flex cursor-pointer items-start gap-3">
         <SquareCheckbox
           name="acceptTerms"
+          form={formId}
           checked={accepted}
           onChange={onAcceptedChange}
         />
@@ -155,7 +163,7 @@ export function ConsentBlock({
 
       <div>
         <label className="flex cursor-pointer items-start gap-3">
-          <SquareCheckbox name="marketingOptIn" />
+          <SquareCheckbox name="marketingOptIn" form={formId} />
           <span className="text-[15px] leading-snug text-neutral-500">
             I&apos;d like to receive marketing emails from {BRAND.name} about
             product updates, exclusive offers and special purchases. I can
@@ -174,8 +182,10 @@ export function SquareCheckbox({
   name,
   checked,
   onChange,
+  form,
 }: {
   name: string;
+  form?: string;
   checked?: boolean;
   onChange?: (v: boolean) => void;
 }) {
@@ -185,6 +195,7 @@ export function SquareCheckbox({
     <input
       type="checkbox"
       name={name}
+      form={form}
       checked={controlled ? checked : undefined}
       onChange={onChange ? (e) => onChange(e.target.checked) : undefined}
       value="on"

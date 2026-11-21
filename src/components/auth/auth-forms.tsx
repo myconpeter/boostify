@@ -21,6 +21,7 @@ import {
 import {
   loginAction,
   registerAction,
+  checkReferralCodeAction,
   googleSignInAction,
   type AuthFormState,
 } from "@/lib/actions/auth-actions";
@@ -160,6 +161,7 @@ export function RegisterForm({ referral }: { referral?: string }) {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState(referral ?? "");
   const [codeChecked, setCodeChecked] = useState<null | boolean>(null);
+  const [checking, setChecking] = useState(false);
 
   const met = REQUIREMENTS.filter((r) => r.test(password)).length;
   const strength = password.length === 0 ? 0 : Math.max(1, met + (password.length >= 12 ? 2 : 1));
@@ -171,13 +173,13 @@ export function RegisterForm({ referral }: { referral?: string }) {
       <Title>Create account</Title>
 
       <div className="space-y-6">
-        <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} />
+        <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} formId="register-form" />
 
         <SocialRow next="/dashboard" />
 
         <OrDivider>or continue with email</OrDivider>
 
-        <form action={action} className="space-y-5">
+        <form id="register-form" action={action} className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <FieldLabel htmlFor="name">Username</FieldLabel>
@@ -274,10 +276,18 @@ export function RegisterForm({ referral }: { referral?: string }) {
               />
               <button
                 type="button"
-                onClick={() => setCodeChecked(code.trim().length > 3)}
+                disabled={checking || !code.trim()}
+                onClick={async () => {
+                  setChecking(true);
+                  try {
+                    setCodeChecked(await checkReferralCodeAction(code));
+                  } finally {
+                    setChecking(false);
+                  }
+                }}
                 className="shrink-0 rounded-lg bg-white px-6 text-[15px] font-medium transition-colors hover:bg-neutral-50 dark:bg-surface-raised"
               >
-                Check
+                {checking ? "Checking…" : "Check"}
               </button>
             </div>
             {codeChecked !== null && (
@@ -290,8 +300,8 @@ export function RegisterForm({ referral }: { referral?: string }) {
                 )}
               >
                 {codeChecked
-                  ? "Code will be applied when you create the account."
-                  : "That code doesn't look right."}
+                  ? "Valid code. It will be applied when you create the account."
+                  : "We couldn't find that code. Check it, or leave the box empty."}
               </motion.p>
             )}
           </div>

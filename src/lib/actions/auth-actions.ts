@@ -95,7 +95,8 @@ export async function registerAction(
       .from(users)
       .where(eq(users.referralCode, referralCode.toUpperCase()))
       .limit(1);
-    referredByUserId = referrer?.id ?? null;
+    if (!referrer) return { error: "That referral code doesn't exist. Check it, or leave the box empty." };
+    referredByUserId = referrer.id;
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -165,4 +166,12 @@ export async function googleSignInAction(formData: FormData) {
   await signIn("google", {
     redirectTo: next.startsWith("/") ? next : "/dashboard",
   });
+}
+
+/** Looks up a referral code for the register form's "Check" button. */
+export async function checkReferralCodeAction(code: string): Promise<boolean> {
+  const c = String(code ?? "").trim().toUpperCase();
+  if (c.length < 4 || c.length > 40) return false;
+  const [row] = await db.select({ id: users.id }).from(users).where(eq(users.referralCode, c)).limit(1);
+  return Boolean(row);
 }
