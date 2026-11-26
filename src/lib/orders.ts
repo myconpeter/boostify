@@ -2,7 +2,8 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { adminActions, payAddresses, paymentOrders } from "@/db/schema";
+import { adminActions, payAddresses, paymentOrders, rounds, users } from "@/db/schema";
+import { emails } from "@/lib/email";
 import { executePurchase } from "@/lib/purchase-core";
 import { addressEnvKey, DEMO_ADDRESS } from "@/lib/payments";
 
@@ -66,5 +67,13 @@ export async function confirmOrder(orderId: string, opts: { byAdmin?: boolean; t
       details: { orderId, reference: claimed.reference, txHash: opts.txHash ?? null, currency: claimed.currency, network: claimed.network },
     });
   }
+  const [info] = await db
+    .select({ email: users.email, round: rounds.name })
+    .from(users)
+    .leftJoin(rounds, eq(rounds.id, claimed.roundId))
+    .where(eq(users.id, claimed.userId))
+    .limit(1);
+  if (info?.email) await emails.paymentConfirmed(info.email, { reference: claimed.reference, amountUsd: Number(claimed.amountUsd), round: info.round });
+
   return { ok: true as const, contributionId: res.contributionId, roundSlug: res.roundSlug };
 }

@@ -33,14 +33,14 @@ const SECTIONS: Section[] = [
     icon: MapPin,
     slides: [
       {
-        title: "Welcome to BoostyFi",
-        body: "BoostyFi is a platform where you can explore products, purchase tokens, join collective purchases, earn rewards, and manage your assets — all in one place. Your Dashboard helps you keep track of your assets, investments, rewards, and activity across the platform.",
+        title: "Welcome to Atom Quantum Vault",
+        body: "Atom Quantum Vault is a platform where you can explore products, purchase tokens, join collective purchases, earn rewards, and manage your assets — all in one place. Your Dashboard helps you keep track of your assets, investments, rewards, and activity across the platform.",
         art: <CoinOrbit />,
         light: true,
       },
       {
         title: "Your Dashboard",
-        body: "Your Dashboard is your personal control center for BoostyFi. Here you can track your balance and assets, manage tokens, access personal offers, join Collective Purchases, earn rewards, use Staking, and review your transaction history.",
+        body: "Your Dashboard is your personal control center for Atom Quantum Vault. Here you can track your balance and assets, manage tokens, access personal offers, join Collective Purchases, earn rewards, use Staking, and review your transaction history.",
         art: <DashboardArt />,
       },
     ],
@@ -51,7 +51,7 @@ const SECTIONS: Section[] = [
     icon: House,
     slides: [
       {
-        title: "Your BoostyFi Overview",
+        title: "Your Atom Quantum Vault Overview",
         body: "Overview brings the most important information about your account together in one place. Quickly check your progress, balance, active Staking positions, Referral rewards, Collective Purchases, and recent transactions.",
         art: <OverviewArt />,
       },
@@ -79,7 +79,7 @@ const SECTIONS: Section[] = [
     slides: [
       {
         title: "Your token balances",
-        body: "Tokens shows every token you hold and every product available on BoostyFi. Tap the eye icon to hide or show a balance, About token to learn more, or the basket to buy.",
+        body: "Tokens shows every token you hold and every product available on Atom Quantum Vault. Tap the eye icon to hide or show a balance, About token to learn more, or the basket to buy.",
         art: <TokensArt />,
       },
       {
@@ -130,7 +130,7 @@ const SECTIONS: Section[] = [
       },
       {
         title: "Claim and use your rewards",
-        body: "Unclaimed rewards collect on the Referrals page. Claim them, then use them as a payment method for your next purchase on BoostyFi.",
+        body: "Unclaimed rewards collect on the Referrals page. Claim them, then use them as a payment method for your next purchase on Atom Quantum Vault.",
         art: <RewardsArt />,
       },
     ],
@@ -213,14 +213,14 @@ export function GuideModal() {
             className="relative w-full max-w-[1132px]"
             role="dialog"
             aria-modal="true"
-            aria-label="BoostyFi guide"
+            aria-label="Atom Quantum Vault guide"
           >
             <button type="button" onClick={() => setOpen(false)} aria-label="Close guide" className="absolute -top-16 right-0 flex size-12 items-center justify-center rounded-full bg-white shadow-md sm:-right-8">
               <X className="size-5" />
             </button>
             <div className="grid max-h-[calc(100vh-110px)] overflow-hidden rounded-xl bg-white md:grid-cols-[252px_1fr]">
               <aside className="hidden overflow-y-auto border-r border-[#eceef1] px-8 py-8 md:block">
-                <p className="text-[clamp(20px,1.3vw,24px)] text-[#252629]">BoostyFi guide</p>
+                <p className="text-[clamp(20px,1.3vw,24px)] text-[#252629]">Atom Quantum Vault guide</p>
                 <nav className="mt-6 space-y-4">
                   {SECTIONS.map((s, si) => {
                     const active = cur.si === si;
@@ -601,7 +601,7 @@ function ReferralArt() {
           <p className="mt-1 text-[15px] text-[#7b7e85]">Share it with friends. When they buy a pack, you earn a bonus.</p>
         </div>
         <span className="flex gap-2">
-          <span className="rounded-md bg-[#f6f7f9] px-4 py-3 text-[14px]">boostyfi.com/r/JOHN</span>
+          <span className="rounded-md bg-[#f6f7f9] px-4 py-3 text-[14px]">atomquantumvault.org/r/JOHN</span>
           <span className="btn-brand flex items-center gap-2 rounded-md px-4 text-[14px]">
             Copy link <Copy className="size-4" />
           </span>
@@ -680,7 +680,7 @@ function HistoryArt() {
         {[
           ["ATQM", "Purchase", "$5,000", "Completed"],
           ["ATQM", "Stake", "—", "Completed"],
-          ["BoostyFi", "Referral reward", "$47.5", "Completed"],
+          ["Atom Quantum Vault", "Referral reward", "$47.5", "Completed"],
         ].map(([p, o, a, s]) => (
           <p key={o} className="grid grid-cols-4 border-b border-[#eceef1] px-5 py-3.5 text-[14px] last:border-b-0">
             <span>{p}</span>

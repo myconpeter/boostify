@@ -35,10 +35,10 @@ export function ExpoPage({
     <div className="pb-4">
       <ProductHero image="hero-expo" tone="warm" logoSlug="atqm" logo="logo-atqm" name="The EXPO Pack" date="October 16-18, 2026 Minsk" />
       <IntroRow
-        lead="ATQM collective purchase on BoostyFi"
+        lead="ATQM collective purchase on Atom Quantum Vault"
         aside={
           <>
-            Explore the ATQM collective purchase on BoostyFi.
+            Explore the ATQM collective purchase on Atom Quantum Vault.
             <br />
             Current terms are shown in the pack details below.
             <br />
@@ -64,7 +64,7 @@ export function ExpoPage({
               <span className={YELLOW}>A shared milestone</span>
             </>
           }
-          lead="The EXPO Pack is a collective purchase of ATQM on BoostyFi. The round has a starting price and a lower price conditional on the collective reaching its target."
+          lead="The EXPO Pack is a collective purchase of ATQM on Atom Quantum Vault. The round has a starting price and a lower price conditional on the collective reaching its target."
         />
         <div className="mt-6 grid gap-2 md:grid-cols-2">
           <Reveal className="flex min-h-[280px] flex-col rounded-xl bg-white p-6">
@@ -169,7 +169,7 @@ export function ExpoPage({
         </Reveal>
         <div className="mt-2 grid gap-2 md:grid-cols-3">
           {[
-            [Search, "Choose your Silver path", "Open silver.boostyfi.com and select the option that matches the stage of your silver sale."],
+            [Search, "Choose your Silver path", "Open silver.atomquantumvault.org and select the option that matches the stage of your silver sale."],
             [Shuffle, "Get your Silver Code", "Receive your Silver Code once your silver sale through our broker has been confirmed."],
             [User, "Join using the code", "Use your Silver Code on the purchase page to apply the ×1.5 multiplier. Review the program conditions and final allocation before confirming your purchase."],
           ].map(([Icon, t, b], i) => {
@@ -198,7 +198,7 @@ export function ExpoPage({
           </>
         }
         items={[
-          { id: "e1", question: "Is the EXPO Pack a new token?", answer: "No. The EXPO Pack is a collective purchase of ATQM on BoostyFi." },
+          { id: "e1", question: "Is the EXPO Pack a new token?", answer: "No. The EXPO Pack is a collective purchase of ATQM on Atom Quantum Vault." },
           { id: "e2", question: "Is 25 million USDT the amount I need to contribute?", answer: "No. 25 million USDT is the collective target, not an individual entry amount. Your contribution is chosen on the purchase page." },
           { id: "e3", question: "Can I join without a Silver Code?", answer: "Yes. The Silver Code only applies the ×1.5 multiplier; you can join the collective purchase without one." },
           { id: "e4", question: "Does buying the pack include event admission?", answer: "No. The pack is a purchase of ATQM. Event admission is not included." },

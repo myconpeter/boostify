@@ -14,8 +14,8 @@ const b = await chromium.launch({
 const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } });
 await ctx.addInitScript(() => {
   try {
-    localStorage.setItem("boostyfi-cookie-consent", "accepted");
-    sessionStorage.setItem("boostyfi-hour-update", "1");
+    localStorage.setItem("atomquantumvault-cookie-consent", "accepted");
+    sessionStorage.setItem("atomquantumvault-hour-update", "1");
   } catch {}
 });
 

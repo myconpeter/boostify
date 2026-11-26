@@ -51,7 +51,7 @@ export default async function ReferralsPage() {
         <Card className="flex flex-col">
           <p className={cn(T.body, "border-b border-[#eceef1] px-6 py-5 text-[#252629]")}>Available for purchases</p>
           <div className="flex-1 px-6 py-6">
-            <p className={cn(T.body, "text-[#c4c6cb]")}>Claim your rewards to use them for purchases on BoostyFi.</p>
+            <p className={cn(T.body, "text-[#c4c6cb]")}>Claim your rewards to use them for purchases on Atom Quantum Vault.</p>
             <p className={cn(T.big, "mt-2")}>{money(refs.rewardsBalance, { cents: true })}</p>
           </div>
           <Link href="/#round" className={cn(T.body, "btn-brand flex h-14 items-center justify-center")}>

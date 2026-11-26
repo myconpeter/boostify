@@ -29,7 +29,7 @@ export function DocViewer({ doc }: { doc: LegalDoc }) {
     <>
       <div className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-[#2f6fde] bg-[#1c1c1c] px-4 text-[12px] text-white/70">
         <Link href="/" className="flex items-center gap-2 text-[#5b9bff] hover:text-white">
-          <ArrowLeft className="size-4" /> BoostyFi
+          <ArrowLeft className="size-4" /> Atom Quantum Vault
         </Link>
         <div className="flex items-center gap-4">
           <span className="tabular-nums">
@@ -89,7 +89,7 @@ export function DocViewer({ doc }: { doc: LegalDoc }) {
               )}
             </div>
             <p className="mt-auto pt-10 text-[0.62em] text-black/70">
-              Boostyfi — Confidential Document © 2025
+              Atom Quantum Vault — Confidential Document © 2025
             </p>
           </div>
         ))}

@@ -1,1 +1,1 @@
-export const LANG_COOKIE = "boostyfi-lang";
+export const LANG_COOKIE = "atomquantumvault-lang";

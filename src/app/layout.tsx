@@ -23,8 +23,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "BoostyFi — Discover the Next Generation of Tokenized Projects",
-    template: "%s | BoostyFi",
+    default: "Atom Quantum Vault — Discover the Next Generation of Tokenized Projects",
+    template: "%s | Atom Quantum Vault",
   },
   description: "Explore innovative AI, blockchain, gaming, sports, and technology ecosystems.",
 };

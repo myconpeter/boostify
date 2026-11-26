@@ -93,7 +93,7 @@ export function AtqmPage({ pack, isAuthed, media }: { pack: PackCardData; isAuth
         <Reveal className="mt-2 grid items-center gap-6 rounded-xl bg-[#1f1f21] p-7 lg:grid-cols-[1fr_1.05fr]">
           <div>
             <h2 className="text-[clamp(30px,2.1vw,40px)] text-white">ATOM projects</h2>
-            <p className="mt-2 text-[clamp(13px,0.8vw,15px)] text-[#c4c6cb]">BoostyFi product scheme</p>
+            <p className="mt-2 text-[clamp(13px,0.8vw,15px)] text-[#c4c6cb]">Atom Quantum Vault product scheme</p>
             <div className="mt-10 flex gap-14">
               <div>
                 <CountUp to={1} className="text-[clamp(24px,1.6vw,30px)] text-white" />

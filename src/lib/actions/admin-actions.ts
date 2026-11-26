@@ -11,6 +11,7 @@ import { adminActions, ledgerEntries, payAddresses, paymentOrders, users, wallet
 import { addressProblem, findCurrency } from "@/lib/payments";
 import { isAdmin } from "@/lib/admin-auth";
 import { confirmOrder } from "@/lib/orders";
+import { emails } from "@/lib/email";
 
 export type AdminState = { error?: string; ok?: string };
 
@@ -129,6 +130,8 @@ export async function cancelPaymentAction(_prev: AdminState, formData: FormData)
     .where(and(eq(paymentOrders.id, orderId), eq(paymentOrders.status, "pending")))
     .returning();
   if (!o) return { error: "This payment was already handled." };
+  const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, o.userId)).limit(1);
+  if (u?.email) await emails.paymentCancelled(u.email, { reference: o.reference, amountUsd: Number(o.amountUsd), reason });
   await db.insert(adminActions).values({ actor: "admin", action: "payment.cancel", targetUserId: o.userId, amountUsd: o.amountUsd, reason, details: { orderId, reference: o.reference } });
   refresh();
   return { ok: "Payment order cancelled." };

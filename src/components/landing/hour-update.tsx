@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n";
 
 export type HourLegion = { name: string; votes: number };
 
-const KEY = "boostyfi-hour-update";
+const KEY = "atomquantumvault-hour-update";
 const EASE = [0.22, 1, 0.36, 1] as const;
 // Top state per legion. Purchases are not tagged by state yet, so this is static.
 const STATES = [

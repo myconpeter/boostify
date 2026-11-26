@@ -245,7 +245,7 @@ export function PackCard({ pack, isAuthed }: { pack: PackCardData; isAuthed: boo
           <div className="mt-6 flex items-start justify-between gap-6 border-b border-[#eceef1] pb-3 text-[13px]">
             <span className="text-[#7b7e85]">You contributed</span>
             <span className="max-w-[260px] text-right text-[#252629]">
-              {isAuthed ? "0 USDT" : "Log in to your BoostyFi account to view your position."}
+              {isAuthed ? "0 USDT" : "Log in to your Atom Quantum Vault account to view your position."}
             </span>
           </div>
         )}

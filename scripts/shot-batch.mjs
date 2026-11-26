@@ -6,7 +6,7 @@ const OUT = process.argv[2];
 const pages = process.argv.slice(3);
 const browser = await chromium.launch({ executablePath: path.join(process.env.HOME, ".cache/ms-playwright/chromium-1228/chrome-linux64/chrome"), args: ["--no-sandbox"] });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
-await ctx.addInitScript(() => { try { localStorage.setItem("boostyfi-cookie-consent", "accepted"); } catch {} });
+await ctx.addInitScript(() => { try { localStorage.setItem("atomquantumvault-cookie-consent", "accepted"); } catch {} });
 for (const p of pages) {
   const page = await ctx.newPage();
   const errs = [];

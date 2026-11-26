@@ -728,7 +728,7 @@ function MiniDashboard({ tab }: { tab: string }) {
   return (
     <div className="aspect-[1.55] overflow-hidden rounded-t-lg border border-b-0 border-[#eceef1] bg-[#f6f7f9] text-[#252629]">
       <div className="flex items-center justify-between border-b border-[#eceef1] bg-white px-5 py-3">
-        <span className="font-wordmark text-[13px] font-[800]">BOOSTYFI</span>
+        <span className="font-wordmark text-[13px] font-[800]">ATOM QUANTUM VAULT</span>
         <span className="flex items-center gap-2 text-[9px]">
           <span className="rounded-full border border-[#eceef1] px-2 py-1">EN</span>
           <span className="rounded-full bg-[#252629] px-3 py-1 text-white">John</span>
@@ -785,7 +785,7 @@ export function AssistantBand() {
   const prompts = [
     { t: "Show me ATQM", x: "24%", y: "18%" },
     { t: "Help me buy ATQM pack", x: "28%", y: "43%" },
-    { t: "What is BoostyFi?", x: "47%", y: "69%" },
+    { t: "What is Atom Quantum Vault?", x: "47%", y: "69%" },
   ];
   return (
     <section className={cn("pt-[clamp(64px,8vw,116px)]", GUTTER)}>

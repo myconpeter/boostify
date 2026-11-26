@@ -215,7 +215,7 @@ export function SaleCompletedRow({
         <Reveal delay={0.05} className="flex flex-col rounded-xl bg-white p-6">
           <p className="text-[clamp(15px,1vw,19px)] text-[#252629]">{exploreTitle}</p>
           <p className="mt-2 text-[clamp(12px,0.8vw,15px)] leading-[1.45] text-[#7b7e85]">
-            The ATQM Pack is the current collective purchase on BoostyFi.
+            The ATQM Pack is the current collective purchase on Atom Quantum Vault.
           </p>
           <Link
             href="/tokens/atqm"
@@ -349,7 +349,7 @@ export function Community() {
               ))}
             </span>
           </p>
-          <p className="mt-2 text-[clamp(12px,0.8vw,15px)] text-[#7b7e85]">Join the BoostyFi community</p>
+          <p className="mt-2 text-[clamp(12px,0.8vw,15px)] text-[#7b7e85]">Join the Atom Quantum Vault community</p>
         </Reveal>
         <Reveal delay={0.06}>
           <a href="https://t.me/" target="_blank" rel="noreferrer" className="group relative flex min-h-[clamp(240px,20vw,400px)] flex-col items-center justify-end overflow-hidden rounded-xl bg-white p-8">

@@ -1,4 +1,4 @@
-# BoostyFi
+# Atom Quantum Vault
 
 A discovery platform for early-stage tokenised projects: browse projects,
 join collective purchase rounds, stake, track a portfolio, and talk to an
@@ -30,7 +30,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-**Demo login:** `demo@boostyfi.test` / `demo12345`
+**Demo login:** `demo@atomquantumvault.test` / `demo12345`
 
 ### Local database
 
@@ -77,7 +77,7 @@ Dev-only helpers in `scripts/`:
 
 ### Brand colour lives in one place
 
-`src/app/globals.css` has a `BOOSTYFI BRAND LAYER` block. Change `--brand` and
+`src/app/globals.css` has a `ATOM QUANTUM VAULT BRAND LAYER` block. Change `--brand` and
 `--brand-foreground` to rebrand the whole platform.
 
 Each project carries a `themeKey` that maps to a `.theme-*` class. Wrapping

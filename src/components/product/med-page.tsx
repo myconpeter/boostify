@@ -200,7 +200,7 @@ export function MedPage({ media }: { media: MediaCard[] }) {
           { id: "m1", question: "How is this different from everyone else raising money on AI?", answer: "Each project is assessed on data, clinical utility, IP, regulatory route and unit economics before it joins the portfolio, and a clinician reviews its medical claims." },
           { id: "m2", question: "AI in medicine is built in the US and China. Why here?", answer: "Development costs are lower and specialists are available, while each product is prepared for the regulatory route of its target market from the start." },
           { id: "m3", question: "Medicine is slow and hard. Why put money into it?", answer: "Healthcare AI is one of the fastest-growing technology segments. Products that improve what people already pay for do not have to create new demand." },
-          { id: "m4", question: "What do I get for buying ATQM MedTech?", answer: "The purchase is ATQM under the current BoostyFi offer. The offer states the allocation and the rights it grants. This page does not grant ownership of a medical company." },
+          { id: "m4", question: "What do I get for buying ATQM MedTech?", answer: "The purchase is ATQM under the current Atom Quantum Vault offer. The offer states the allocation and the rights it grants. This page does not grant ownership of a medical company." },
           { id: "m5", question: "What if a project fails its regulatory route?", answer: "The portfolio holds several projects at different stages so that one result does not decide the outcome. Each project’s status is shown on this page." },
         ]}
       />

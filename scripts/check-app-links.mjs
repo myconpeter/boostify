@@ -11,15 +11,15 @@ const b = await chromium.launch({
 const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } });
 await ctx.addInitScript(() => {
   try {
-    localStorage.setItem("boostyfi-cookie-consent", "accepted");
-    sessionStorage.setItem("boostyfi-hour-update", "1");
+    localStorage.setItem("atomquantumvault-cookie-consent", "accepted");
+    sessionStorage.setItem("atomquantumvault-hour-update", "1");
   } catch {}
 });
 const page = await ctx.newPage();
 await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
 await page.locator('input[name="acceptTerms"]').check();
 const form = page.locator('form:has(input[name="password"])');
-await form.locator('input[name="email"]').fill("demo@boostyfi.test");
+await form.locator('input[name="email"]').fill("demo@atomquantumvault.test");
 await form.locator('input[name="password"]').fill("demo12345");
 await Promise.all([page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 }), form.locator('button[type="submit"]').click()]);
 

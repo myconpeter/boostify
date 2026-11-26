@@ -8,11 +8,11 @@
  */
 export const BRAND = {
   /** Display name used in copy, titles and legal lines. */
-  name: "BoostyFi",
+  name: "Atom Quantum Vault",
   /** Uppercase wordmark used in the header and footer lockups. */
-  wordmark: "BOOSTYFI",
+  wordmark: "ATOM QUANTUM VAULT",
   /** Used for referral codes and seeded demo accounts. */
-  slug: "boostyfi",
+  slug: "atomquantumvault",
   tagline: "Discover and back early-stage projects",
   description:
     "Browse tokenised projects, join collective purchase rounds, stake, and track your portfolio in one place.",

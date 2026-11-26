@@ -118,7 +118,7 @@ function EmailDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       <label className="mt-6 flex cursor-pointer gap-3">
         <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#252629]" style={{ borderRadius: 6 }} />
         <span>
-          <span className={cn(B, "block text-[#7b7e85]")}>I&apos;d like to receive marketing emails from BoostyFi about product updates, exclusive offers and special purchases. I can unsubscribe at any time.</span>
+          <span className={cn(B, "block text-[#7b7e85]")}>I&apos;d like to receive marketing emails from Atom Quantum Vault about product updates, exclusive offers and special purchases. I can unsubscribe at any time.</span>
           <span className="mt-2 block text-[14px] text-[#b5b8bd]">Your choice won&apos;t affect access to your account.</span>
         </span>
       </label>

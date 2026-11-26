@@ -49,7 +49,7 @@ if (useAuth) {
   // Sign-in requires the terms checkbox, which sits outside the form.
   await page.locator('input[name="acceptTerms"]').check();
   const form = page.locator('form:has(input[name="password"])');
-  await form.locator('input[name="email"]').fill("demo@boostyfi.test");
+  await form.locator('input[name="email"]').fill("demo@atomquantumvault.test");
   await form.locator('input[name="password"]').fill("demo12345");
   await Promise.all([
     page.waitForURL((u) => !u.pathname.startsWith("/login"), {
@@ -64,7 +64,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 
 // Skip the cookie banner in review shots.
 await page.addInitScript(() => {
-  try { localStorage.setItem("boostyfi-cookie-consent", "accepted"); } catch {}
+  try { localStorage.setItem("atomquantumvault-cookie-consent", "accepted"); } catch {}
 });
 await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
 await page.waitForTimeout(1200);

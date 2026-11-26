@@ -209,7 +209,7 @@ export function RoundCard({
         {!isAuthed && (
           <div className="flex items-center justify-between gap-3 border-t border-hairline px-5 py-3">
             <span className="text-xs text-muted-foreground">
-              Log in to your BoostyFi account to see your position.
+              Log in to your Atom Quantum Vault account to see your position.
             </span>
             <Button
               asChild

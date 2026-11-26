@@ -22,8 +22,8 @@ async function page() {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } });
   await ctx.addInitScript(() => {
     try {
-      localStorage.setItem("boostyfi-cookie-consent", "accepted");
-      sessionStorage.setItem("boostyfi-hour-update", "1");
+      localStorage.setItem("atomquantumvault-cookie-consent", "accepted");
+      sessionStorage.setItem("atomquantumvault-hour-update", "1");
     } catch {}
   });
   const p = await ctx.newPage();
@@ -57,7 +57,7 @@ const [referrer] = await sql`SELECT id, referral_code FROM "user" WHERE referral
 // 2. Referral "Check" button looks the code up.
 {
   const { ctx, p } = await page();
-  await p.locator("#referralCode").fill("BOOSTY-NOPE999");
+  await p.locator("#referralCode").fill("AQV-NOPE999");
   await p.getByRole("button", { name: "Check" }).click();
   await p.getByText("We couldn't find that code").waitFor({ timeout: 10000 });
   check("unknown referral code flagged by Check", true);
@@ -69,7 +69,7 @@ const [referrer] = await sql`SELECT id, referral_code FROM "user" WHERE referral
   // 3. Submitting with a wrong code is refused.
   const email = `badref${stamp}@example.test`;
   await p.locator('label:has(input[name="acceptTerms"])').click();
-  await fill(p, email, "BOOSTY-NOPE999");
+  await fill(p, email, "AQV-NOPE999");
   await submit(p);
   await p.getByText("That referral code doesn't exist").waitFor({ timeout: 10000 });
   check("sign-up with unknown code refused", (await sql`SELECT count(*)::int n FROM "user" WHERE email = ${email}`)[0].n === 0);

@@ -451,7 +451,7 @@ export function HowItWorks() {
 const PROMPTS = [
   "Show me VRTX",
   "Help me join the Summit Pack",
-  "What is BoostyFi?",
+  "What is Atom Quantum Vault?",
 ];
 
 export function AssistantBand() {
@@ -479,7 +479,7 @@ export function AssistantBand() {
           >
             <Link href="/assistant">
               <MessagesSquare className="size-4" />
-              Ask BoostyFi AI
+              Ask Atom Quantum Vault AI
             </Link>
           </Button>
         </div>

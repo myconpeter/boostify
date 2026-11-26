@@ -67,7 +67,7 @@ Also confirm:
       (`openssl rand -base64 32`). The admin page is `/admin`. Changing the password signs the admin out everywhere.
 - [ ] **"Continue with Wallet":** which wallets (MetaMask, TronLink, WalletConnect…)?
       🔒 For WalletConnect: Project ID from cloud.walletconnect.com.
-- [ ] 🔒 **AI assistant (iXo / "Ask BoostyFi AI"):** Anthropic API key → `ANTHROPIC_API_KEY`
+- [ ] 🔒 **AI assistant (iXo / "Ask Atom Quantum Vault AI"):** Anthropic API key → `ANTHROPIC_API_KEY`
 - [ ] **Database:** Supabase or Vercel Postgres project. 🔒 Connection string → `DATABASE_URL`
 - [ ] **Hosting:** Vercel account / team access for deployment.
 - [ ] **Domain name:** ______, plus access to its DNS settings.
@@ -106,7 +106,7 @@ The Privacy, Cookie and Terms pages currently say `[Operator legal name]`,
 
 ## 5. Brand 🟡
 
-- [ ] **Final name and logo.** BoostyFi is used only for the client demo; the name lives in `src/lib/brand.ts`.
+- [ ] **Final name and logo.** Atom Quantum Vault is used only for the client demo; the name lives in `src/lib/brand.ts`.
       Logo files: SVG, plus PNG at 512px. Favicon: .ico or 512px PNG.
 - [ ] Brand colours, if they change from the current yellow `#f4cf03`.
 - [ ] Rights to every image and video now taken from the reference site (`public/ref/`).
@@ -118,7 +118,7 @@ About 90 buttons currently go nowhere (`#`). Send the real addresses:
 
 | Where | Link |
 |---|---|
-| BoostyFi Telegram (footer, chat "Start Conversation") | |
+| Atom Quantum Vault Telegram (footer, chat "Start Conversation") | |
 | Manager contact (Connect / Manager card): Telegram, WhatsApp, or a live-chat tool? | |
 | ATQM: Telegram | |
 | JGGL: Telegram / Instagram / Facebook / X / Discord / Website | |
@@ -129,7 +129,7 @@ About 90 buttons currently go nowhere (`#`). Send the real addresses:
 | Whitepaper + Detailed Tokenomics PDFs (JGGL, ATLA, IMBA) | |
 | "Read more" (ATLA ×4), "Explore ARENA" | |
 | Device "Explore" pages (AGTECH ×8), "See the apps" (MOBILE) | |
-| silver.boostyfi.com (Silver Code page) | |
+| silver.atomquantumvault.org (Silver Code page) | |
 | Buy $JGGL / $ATLA exchange links | |
 
 ## 7. Business rules and real numbers 🟡

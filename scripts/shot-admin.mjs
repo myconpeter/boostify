@@ -9,13 +9,13 @@ const b = await chromium.launch({ executablePath: path.join(process.env.HOME, ".
 // Make sure there's a waiting payment to show: the demo user starts one.
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem("boostyfi-cookie-consent", "accepted"); sessionStorage.setItem("boostyfi-hour-update", "1"); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem("atomquantumvault-cookie-consent", "accepted"); sessionStorage.setItem("atomquantumvault-hour-update", "1"); } catch {} });
   const p = await ctx.newPage();
   await p.goto(`${BASE}/login`, { waitUntil: "networkidle" });
   await p.waitForTimeout(800);
   await p.locator('input[name="acceptTerms"]').check();
   const f = p.locator('form:has(input[name="password"])');
-  await f.locator('input[name="email"]').fill("demo@boostyfi.test");
+  await f.locator('input[name="email"]').fill("demo@atomquantumvault.test");
   await f.locator('input[name="password"]').fill("demo12345");
   await f.locator('button[type="submit"]').click();
   await p.waitForURL(/dashboard/);
@@ -31,7 +31,7 @@ const b = await chromium.launch({ executablePath: path.join(process.env.HOME, ".
 
 for (const [tag, vp] of [["d", { width: 1440, height: 1000 }], ["m", { width: 390, height: 844 }]]) {
   const ctx = await b.newContext({ viewport: vp });
-  await ctx.addInitScript(() => { try { localStorage.setItem("boostyfi-cookie-consent", "accepted"); sessionStorage.setItem("boostyfi-hour-update", "1"); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem("atomquantumvault-cookie-consent", "accepted"); sessionStorage.setItem("atomquantumvault-hour-update", "1"); } catch {} });
   const p = await ctx.newPage();
   await p.goto(`${BASE}/admin`, { waitUntil: "networkidle" });
   await p.screenshot({ path: `${OUT}/${tag}-login.png` });

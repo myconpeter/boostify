@@ -4,7 +4,7 @@ import { paymentOrders } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
 
-export const metadata = { title: { default: "Admin", template: "%s | Admin | BoostyFi" }, robots: { index: false } };
+export const metadata = { title: { default: "Admin", template: "%s | Admin | Atom Quantum Vault" }, robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();

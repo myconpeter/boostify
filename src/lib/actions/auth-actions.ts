@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { AuthError } from "next-auth";
 import { eq } from "drizzle-orm";
@@ -10,6 +11,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { users, wallets } from "@/db/schema";
 import { signIn } from "@/lib/auth";
+import { emails } from "@/lib/email";
+import { consumeCode, issueCode } from "@/lib/email-codes";
 
 export type AuthFormState = {
   error?: string;
@@ -111,7 +114,7 @@ export async function registerAction(
       handle,
       referredByUserId,
       marketingOptIn: marketingOptIn === "on",
-      referralCode: `BOOSTY-${handle.slice(0, 6).toUpperCase()}${Math.floor(
+      referralCode: `AQV-${handle.slice(0, 6).toUpperCase()}${Math.floor(
         Math.random() * 90 + 10,
       )}`,
     })
@@ -119,14 +122,10 @@ export async function registerAction(
 
   await db.insert(wallets).values({ userId: created.id });
 
-  // signIn redirects on success, which throws NEXT_REDIRECT - let it bubble.
-  await signIn("credentials", {
-    email,
-    password,
-    redirectTo: "/dashboard",
-  });
-
-  return {};
+  // The account can't sign in until the email is confirmed with a code.
+  const code = await issueCode(email, "verify");
+  if (code) await emails.verifyCode(email, code);
+  redirect(`/verify-email?email=${encodeURIComponent(email)}`);
 }
 
 export async function loginAction(
@@ -140,6 +139,25 @@ export async function loginAction(
   if (!email || !password) {
     return { error: "Enter your email and password." };
   }
+
+  // Check the password here first so an unverified account can be sent to
+  // the code screen (only once the password is known to be right).
+  const [user] = await db
+    .select({ passwordHash: users.passwordHash, emailVerified: users.emailVerified, disabledAt: users.disabledAt })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+  const passwordOk = Boolean(user?.passwordHash) && (await bcrypt.compare(password, user!.passwordHash!));
+  if (!passwordOk || user?.disabledAt) {
+    return { error: "That email and password combination didn't work." };
+  }
+  if (!user!.emailVerified) {
+    const code = await issueCode(email, "verify");
+    if (code) await emails.verifyCode(email, code);
+    redirect(`/verify-email?email=${encodeURIComponent(email)}`);
+  }
+
+  await emails.newSignIn(email, new Date(), (await headers()).get("user-agent"));
 
   try {
     await signIn("credentials", {
@@ -174,4 +192,81 @@ export async function checkReferralCodeAction(code: string): Promise<boolean> {
   if (c.length < 4 || c.length > 40) return false;
   const [row] = await db.select({ id: users.id }).from(users).where(eq(users.referralCode, c)).limit(1);
   return Boolean(row);
+}
+
+/* ------------------------------------------------------------------ */
+/* Email verification                                                  */
+/* ------------------------------------------------------------------ */
+
+export type CodeFormState = { error?: string; info?: string };
+
+const emailField = (fd: FormData) => String(fd.get("email") ?? "").trim().toLowerCase();
+
+export async function verifyEmailAction(_prev: CodeFormState, formData: FormData): Promise<CodeFormState> {
+  const email = emailField(formData);
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
+
+  const [user] = await db.select({ id: users.id, name: users.name, emailVerified: users.emailVerified }).from(users).where(eq(users.email, email)).limit(1);
+  if (!user) return { error: "That code is incorrect." };
+  if (user.emailVerified) redirect(`/login?verified=1&email=${encodeURIComponent(email)}`);
+
+  const res = await consumeCode(email, "verify", code);
+  if (res === "expired") return { error: "This code has expired or had too many attempts. Send a new one." };
+  if (res === "invalid") return { error: "That code is incorrect." };
+
+  await db.update(users).set({ emailVerified: new Date() }).where(eq(users.id, user.id));
+  await emails.welcome(email, user.name);
+  redirect(`/login?verified=1&email=${encodeURIComponent(email)}`);
+}
+
+export async function resendVerifyCodeAction(_prev: CodeFormState, formData: FormData): Promise<CodeFormState> {
+  const email = emailField(formData);
+  const [user] = await db.select({ emailVerified: users.emailVerified }).from(users).where(eq(users.email, email)).limit(1);
+  if (user && !user.emailVerified) {
+    const code = await issueCode(email, "verify");
+    if (!code) return { error: "Please wait a minute before asking for another code." };
+    await emails.verifyCode(email, code);
+  }
+  return { info: "A new code is on its way. Check your inbox and spam folder." };
+}
+
+/* ------------------------------------------------------------------ */
+/* Forgot password                                                     */
+/* ------------------------------------------------------------------ */
+
+export type ResetState = { error?: string; step?: "code"; email?: string; info?: string };
+
+const NewPassword = z.string().min(8, "Use at least 8 characters.").max(128).regex(/[A-Za-z]/, "Include a letter.").regex(/\d/, "Include a number.");
+
+/** Step 1: send a reset code. Always answers the same way so it can't reveal which emails have accounts. */
+export async function requestPasswordResetAction(_prev: ResetState, formData: FormData): Promise<ResetState> {
+  const email = emailField(formData);
+  if (!z.string().email().safeParse(email).success) return { error: "Enter a valid email address." };
+  const [user] = await db.select({ id: users.id, disabledAt: users.disabledAt }).from(users).where(eq(users.email, email)).limit(1);
+  if (user && !user.disabledAt) {
+    const code = await issueCode(email, "reset");
+    if (code) await emails.resetCode(email, code);
+  }
+  return { step: "code", email, info: "If an account exists for that email, we've sent it a 6-digit code." };
+}
+
+/** Step 2: check the code and set the new password. */
+export async function resetPasswordAction(_prev: ResetState, formData: FormData): Promise<ResetState> {
+  const email = emailField(formData);
+  const code = String(formData.get("code") ?? "").replace(/\s/g, "");
+  const back = { step: "code" as const, email };
+  if (!/^\d{6}$/.test(code)) return { ...back, error: "Enter the 6-digit code from the email." };
+  const pw = NewPassword.safeParse(formData.get("password"));
+  if (!pw.success) return { ...back, error: pw.error.issues[0].message };
+  if (formData.get("confirmPassword") !== pw.data) return { ...back, error: "The passwords don't match." };
+
+  const res = await consumeCode(email, "reset", code);
+  if (res === "expired") return { ...back, error: "This code has expired or had too many attempts. Request a new one." };
+  if (res === "invalid") return { ...back, error: "That code is incorrect." };
+
+  // Receiving the code proves ownership of the inbox, so the email counts as verified too.
+  await db.update(users).set({ passwordHash: await bcrypt.hash(pw.data, 10), emailVerified: new Date() }).where(eq(users.email, email));
+  await emails.passwordChanged(email);
+  redirect(`/login?reset=1&email=${encodeURIComponent(email)}`);
 }

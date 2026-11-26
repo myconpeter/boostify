@@ -73,7 +73,7 @@ const CONTENT_ONLY = process.env.SEED_CONTENT_ONLY === "1";
 
 async function main() {
   const real = await db.execute<{ n: number }>(sql`
-    SELECT count(*)::int AS n FROM "user" WHERE email IS NULL OR email NOT LIKE '%@boostyfi.test'
+    SELECT count(*)::int AS n FROM "user" WHERE email IS NULL OR (email NOT LIKE '%@atomquantumvault.test' AND email NOT LIKE '%@boostyfi.test')
   `).catch(() => [{ n: 0 }]);
   const realUsers = Number((real as unknown as Array<{ n: number }>)[0]?.n ?? 0);
   if (realUsers > 0 && process.env.SEED_ALLOW_WIPE !== "1") {
@@ -342,17 +342,17 @@ async function main() {
     .values([
       {
         name: "Demo Investor",
-        email: "demo@boostyfi.test",
+        email: "demo@atomquantumvault.test",
         passwordHash: demoPassword,
         handle: "demoinvestor",
-        referralCode: "BOOSTY-DEMO",
+        referralCode: "AQV-DEMO",
         emailVerified: daysAgo(30),
       },
       ...HANDLES.map((h, i) => ({
         name: h,
-        email: `${h}@boostyfi.test`,
+        email: `${h}@atomquantumvault.test`,
         handle: h,
-        referralCode: `BOOSTY-${h.slice(0, 4).toUpperCase()}${i}`,
+        referralCode: `AQV-${h.slice(0, 4).toUpperCase()}${i}`,
         emailVerified: daysAgo(20 + i),
       })),
     ])
@@ -831,7 +831,7 @@ async function main() {
   console.log(`  ${contributionValues.length} contributions`);
   console.log(`  ${purchaseValues.length} legion purchases`);
   console.log("");
-  console.log("  Demo login:  demo@boostyfi.test  /  demo12345");
+  console.log("  Demo login:  demo@atomquantumvault.test  /  demo12345");
   console.log("  Admin: go to /admin and sign in with ADMIN_EMAIL / ADMIN_PASSWORD from .env.local");
   console.log("");
 

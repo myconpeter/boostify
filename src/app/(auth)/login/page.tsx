@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; disabled?: string; google?: string }>;
+  searchParams: Promise<{ next?: string; disabled?: string; google?: string; verified?: string; reset?: string; email?: string }>;
 }) {
-  const { next, disabled, google } = await searchParams;
+  const { next, disabled, google, verified, reset, email } = await searchParams;
   return (
     <>
       {disabled && (
@@ -21,7 +21,12 @@ export default async function LoginPage({
           Google sign-in is coming soon. Please sign in with your email and password.
         </p>
       )}
-      <LoginForm next={next ?? "/dashboard"} />
+      {(verified || reset) && (
+        <p role="status" className="mx-auto mb-4 max-w-[420px] rounded-lg bg-[#e8f6ee] px-4 py-3 text-center text-[14px] text-[#1e6b43]">
+          {reset ? "Your password has been changed. Sign in with your new password." : "Your email is confirmed. Sign in to continue."}
+        </p>
+      )}
+      <LoginForm next={next ?? "/dashboard"} email={email} />
     </>
   );
 }

@@ -15,6 +15,9 @@ export function Providers({ children, lang = "en" }: { children: React.ReactNode
         defaultTheme="light"
         enableSystem
         disableTransitionOnChange
+        // React 19 warns about <script> rendered on the client. The theme script
+        // already ran from the server HTML, so on the client mark it inert.
+        scriptProps={typeof window === "undefined" ? undefined : { type: "application/json" }}
       >
         <TooltipProvider delayDuration={200}>
           {children}

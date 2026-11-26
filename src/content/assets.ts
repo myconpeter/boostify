@@ -175,7 +175,6 @@ export const ASSETS = {
   "logo-arteki": "/ref/logo-arteki.svg",
   "logo-imba": "/ref/logo-imba.svg",
   "logo-ixo": "/ref/logo-ixo.svg",
-  "logo-boostyfi": "/ref/logo-boostyfi.svg",
 } satisfies Record<string, string | null>;
 
 export type AssetKey = keyof typeof ASSETS;

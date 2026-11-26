@@ -45,7 +45,7 @@ async function snapshot(email) {
 const AMOUNT = 1000;
 
 console.log("--- BEFORE ---");
-const before = await snapshot("demo@boostyfi.test");
+const before = await snapshot("demo@atomquantumvault.test");
 console.log(before);
 
 const browser = await chromium.launch({
@@ -58,7 +58,7 @@ await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
 // Sign-in requires the terms checkbox, which sits outside the form.
 await page.locator('input[name="acceptTerms"]').check();
 const form = page.locator('form:has(input[name="password"])');
-await form.locator('input[name="email"]').fill("demo@boostyfi.test");
+await form.locator('input[name="email"]').fill("demo@atomquantumvault.test");
 await form.locator('input[name="password"]').fill("demo12345");
 await Promise.all([
   page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 }),
@@ -81,7 +81,7 @@ await page.waitForTimeout(600);
 await browser.close();
 
 console.log("\n--- AFTER ---");
-const after = await snapshot("demo@boostyfi.test");
+const after = await snapshot("demo@atomquantumvault.test");
 console.log(after);
 
 /* ---------------- assertions ---------------- */

@@ -12,11 +12,11 @@ if (!connectionString) {
 
 // Reuse the client across hot reloads in dev so we don't exhaust connections.
 const globalForDb = globalThis as unknown as {
-  __boostySql?: ReturnType<typeof postgres>;
+  __aqvSql?: ReturnType<typeof postgres>;
 };
 
 const client =
-  globalForDb.__boostySql ??
+  globalForDb.__aqvSql ??
   postgres(connectionString, {
     // Supabase/Vercel poolers don't support prepared statements
     prepare: false,
@@ -24,7 +24,7 @@ const client =
   });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForDb.__boostySql = client;
+  globalForDb.__aqvSql = client;
 }
 
 export const db = drizzle(client, { schema });

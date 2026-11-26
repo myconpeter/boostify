@@ -190,7 +190,7 @@ export function MobilePage({ media }: { media: MediaCard[] }) {
         </Reveal>
       </section>
 
-      <CommunityGrid caption="Join the BoostyFi community" />
+      <CommunityGrid caption="Join the Atom Quantum Vault community" />
       <MediaCarousel items={media} />
     </div>
   );

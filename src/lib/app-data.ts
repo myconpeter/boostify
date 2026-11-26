@@ -155,7 +155,7 @@ async function getLedgerHistory(userId: string, limit: number): Promise<HistoryR
     .limit(limit);
   return rows.map((r) => ({
     id: r.id,
-    project: r.symbol ?? "BoostyFi",
+    project: r.symbol ?? "Atom Quantum Vault",
     date: r.createdAt,
     operation: OP[r.kind] ?? r.kind,
     kind: r.kind,

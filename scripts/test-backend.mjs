@@ -28,8 +28,8 @@ async function session(email, password) {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 } });
   await ctx.addInitScript(() => {
     try {
-      localStorage.setItem("boostyfi-cookie-consent", "accepted");
-      sessionStorage.setItem("boostyfi-hour-update", "1");
+      localStorage.setItem("atomquantumvault-cookie-consent", "accepted");
+      sessionStorage.setItem("atomquantumvault-hour-update", "1");
     } catch {}
   });
   const p = await ctx.newPage();
@@ -50,7 +50,7 @@ const user = async (email) => (await sql`SELECT u.id, w.available_usd, w.rewards
 const round = async () => (await sql`SELECT id, total_raised_usd, holder_count FROM round WHERE slug = 'expo-pack'`)[0];
 const holding = async (uid) => Number((await sql`SELECT coalesce(sum(balance),0) AS b FROM holding h JOIN project p ON p.id = h.project_id WHERE h.user_id = ${uid} AND p.symbol = 'ATQM'`)[0].b);
 
-const DEMO = "demo@boostyfi.test";
+const DEMO = "demo@atomquantumvault.test";
 const demo0 = await user(DEMO);
 const round0 = await round();
 const hold0 = await holding(demo0.id);
@@ -213,7 +213,7 @@ await edit.getByLabel("Name", { exact: true }).fill("Demo Renamed");
 await edit.getByRole("button", { name: "Save details" }).click();
 await edit.getByText("Details saved.").waitFor({ timeout: 10000 });
 check("admin edits user details", (await sql`SELECT name FROM "user" WHERE id = ${demo0.id}`)[0].name === "Demo Renamed");
-await edit.getByLabel("Email", { exact: true }).fill("chrisalden@boostyfi.test");
+await edit.getByLabel("Email", { exact: true }).fill("chrisalden@atomquantumvault.test");
 await edit.getByRole("button", { name: "Save details" }).click();
 await edit.getByText("Another account already uses that email.").waitFor({ timeout: 10000 });
 check("duplicate email refused", (await sql`SELECT email FROM "user" WHERE id = ${demo0.id}`)[0].email === DEMO);

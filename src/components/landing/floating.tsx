@@ -150,7 +150,7 @@ function StickyPackCta() {
   );
 }
 
-const COOKIE_KEY = "boostyfi-cookie-consent";
+const COOKIE_KEY = "atomquantumvault-cookie-consent";
 
 export function CookieBanner() {
   const t = useT();

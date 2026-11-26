@@ -9,7 +9,7 @@
  */
 export const LEGAL_ENTITY = {
   name: "[Operator legal name]",
-  short: "BoostyFi",
+  short: "Atom Quantum Vault",
   address: "[Registered address]",
   privacyEmail: "[privacy contact email]",
   legalEmail: "[legal contact email]",
@@ -32,14 +32,14 @@ export const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "privacy-policy",
     title: "Privacy Policy",
-    heading: "BOOSTYFI PRIVACY POLICY",
+    heading: "ATOM QUANTUM VAULT PRIVACY POLICY",
     effective: "Effective Date: 4 November 2025",
-    intro: [`${E.name} (operator of the BoostyFi platform)`, `Registered address: ${E.address}`, `Data Protection Office: ${E.privacyEmail}`, `Legal and Compliance: ${E.legalEmail}`],
+    intro: [`${E.name} (operator of the Atom Quantum Vault platform)`, `Registered address: ${E.address}`, `Data Protection Office: ${E.privacyEmail}`, `Legal and Compliance: ${E.legalEmail}`],
     pages: [
       [
         { h: "I. INTRODUCTION" },
-        { p: `This Privacy Policy (“Policy”) explains how ${E.name} (“BoostyFi”, the “Company”, “we”, “us”, or “our”) collects, uses, shares and protects personal data when you use the BoostyFi website, applications and related services (the “Platform”).` },
-        { p: "BoostyFi is a digital interface for discovering projects, joining collective purchases, and following community campaigns. It does not act as a bank or financial intermediary." },
+        { p: `This Privacy Policy (“Policy”) explains how ${E.name} (“Atom Quantum Vault”, the “Company”, “we”, “us”, or “our”) collects, uses, shares and protects personal data when you use the Atom Quantum Vault website, applications and related services (the “Platform”).` },
+        { p: "Atom Quantum Vault is a digital interface for discovering projects, joining collective purchases, and following community campaigns. It does not act as a bank or financial intermediary." },
         { p: "By using the Platform you confirm that you have read this Policy. If you do not agree with it, please stop using the Platform." },
         { h: "II. DATA CONTROLLER AND CONTACT INFORMATION" },
         { p: `${E.name}, with its registered office at ${E.address}, is the data controller for personal data processed through the Platform.` },
@@ -101,19 +101,19 @@ export const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "cookie-policy",
     title: "Cookie Policy",
-    heading: "BOOSTYFI COOKIES POLICY",
+    heading: "ATOM QUANTUM VAULT COOKIES POLICY",
     effective: "",
-    intro: [`${E.name} (operator of the BoostyFi platform)`, `Registered address: ${E.address}`, `Data Protection Office: ${E.privacyEmail}`, `Legal and Compliance: ${E.legalEmail}`],
+    intro: [`${E.name} (operator of the Atom Quantum Vault platform)`, `Registered address: ${E.address}`, `Data Protection Office: ${E.privacyEmail}`, `Legal and Compliance: ${E.legalEmail}`],
     pages: [
       [
         { h: "I. INTRODUCTION" },
-        { p: `This Cookie Policy (“Policy”) explains how ${E.name} uses cookies and similar technologies on the BoostyFi website and applications (the “Platform”), what they do, and how you can control them.` },
+        { p: `This Cookie Policy (“Policy”) explains how ${E.name} uses cookies and similar technologies on the Atom Quantum Vault website and applications (the “Platform”), what they do, and how you can control them.` },
         { p: "By continuing to use the Platform you agree to cookies being used as described here. You can change your settings at any time." },
         { h: "II. WHAT ARE COOKIES" },
         { p: "Cookies are small text files stored on your device when you visit a website. They let the site remember your device, your preferences and your session." },
         { p: "Session cookies are deleted when you close your browser. Persistent cookies stay on your device for a set period or until you delete them." },
         { p: "Cookies can also be grouped by who sets them:" },
-        { list: ["First-party cookies are set directly by BoostyFi."] },
+        { list: ["First-party cookies are set directly by Atom Quantum Vault."] },
       ],
       [
         { list: ["Third-party cookies are set by partners or service providers working for us, for example for analytics."] },
@@ -137,18 +137,18 @@ export const LEGAL_DOCS: LegalDoc[] = [
   {
     slug: "terms-of-use",
     title: "Terms of Use",
-    heading: "BOOSTYFI- TERMS OF USE",
+    heading: "ATOM QUANTUM VAULT — TERMS OF USE",
     effective: "Effective Date: August 13, 2026",
     intro: [],
     pages: [
       [
         { h: "PREAMBLE" },
-        { p: `These Terms of Use (“Terms”) are a binding agreement between you (“you”, “your”) and ${E.name} (“BoostyFi”, “we”, “us”, “our”), with its registered office at ${E.address}. They govern your use of the BoostyFi website, applications, interfaces and related services (the “Platform”).` },
+        { p: `These Terms of Use (“Terms”) are a binding agreement between you (“you”, “your”) and ${E.name} (“Atom Quantum Vault”, “we”, “us”, “our”), with its registered office at ${E.address}. They govern your use of the Atom Quantum Vault website, applications, interfaces and related services (the “Platform”).` },
         { p: "Please read these Terms carefully. By creating an account or using the Platform you accept them. If you do not accept them, do not use the Platform." },
         { h: "1. THE PLATFORM" },
         { p: "The Platform lets you discover independent third-party projects, read about their products and progress, join collective purchases, and follow community campaigns such as the Legion Race." },
         { h: "2. OUR ROLE" },
-        { p: "BoostyFi provides the interface and supporting tools. Unless a separate written agreement says otherwise, BoostyFi does not issue, sell, underwrite, endorse or guarantee any token, digital asset, product or project shown on the Platform." },
+        { p: "Atom Quantum Vault provides the interface and supporting tools. Unless a separate written agreement says otherwise, Atom Quantum Vault does not issue, sell, underwrite, endorse or guarantee any token, digital asset, product or project shown on the Platform." },
       ],
       [
         { h: "3. INDEPENDENCE OF LISTED PROJECTS" },
@@ -166,7 +166,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
         { h: "8. INTELLECTUAL PROPERTY" },
         { p: "The Platform and its content are protected by intellectual-property laws. Project names and materials belong to their respective owners." },
         { h: "9. LIMITATION OF LIABILITY" },
-        { p: "To the extent the law allows, BoostyFi is not liable for indirect or consequential losses, or for losses caused by third-party projects, networks or wallets." },
+        { p: "To the extent the law allows, Atom Quantum Vault is not liable for indirect or consequential losses, or for losses caused by third-party projects, networks or wallets." },
         { h: "10. CHANGES AND TERMINATION" },
         { p: "We may update these Terms or suspend accounts that breach them. Continued use after an update means you accept the new Terms." },
         { h: "11. GOVERNING LAW" },

@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const B = "text-[clamp(15px,0.95vw,18px)]";
-const KEY = "boostyfi-notification-prefs";
+const KEY = "atomquantumvault-notification-prefs";
 const ROWS = [
   { id: "news", label: "News", desc: "Platform updates and project announcements." },
   { id: "offers", label: "Offers", desc: "Exclusive deals, token launches, and limited-time promotions." },

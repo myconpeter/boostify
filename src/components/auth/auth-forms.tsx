@@ -9,7 +9,6 @@ import {
   ConsentBlock,
   FieldLabel,
   FormError,
-  GoogleGlyph,
   OrDivider,
   PasswordField,
   PrimaryButton,
@@ -22,7 +21,12 @@ import {
   loginAction,
   registerAction,
   checkReferralCodeAction,
-  googleSignInAction,
+  verifyEmailAction,
+  resendVerifyCodeAction,
+  requestPasswordResetAction,
+  resetPasswordAction,
+  type CodeFormState,
+  type ResetState,
   type AuthFormState,
 } from "@/lib/actions/auth-actions";
 import { cn } from "@/lib/utils";
@@ -52,14 +56,9 @@ function Title({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SocialRow({ next }: { next: string }) {
+function SocialRow() {
   return (
     <div className="space-y-3">
-      <form action={googleSignInAction}>
-        <input type="hidden" name="next" value={next} />
-        <SocialButton icon={<GoogleGlyph />}>Continue with Google</SocialButton>
-      </form>
-
       <SocialButton
         type="button"
         icon={<WalletGlyph />}
@@ -79,7 +78,7 @@ function SocialRow({ next }: { next: string }) {
 /* Sign in                                                            */
 /* ================================================================== */
 
-export function LoginForm({ next = "/dashboard" }: { next?: string }) {
+export function LoginForm({ next = "/dashboard", email }: { next?: string; email?: string }) {
   const [state, action] = useActionState(loginAction, initial);
   const [accepted, setAccepted] = useState(false);
 
@@ -90,7 +89,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
       <div className="space-y-6">
         <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} />
 
-        <SocialRow next={next} />
+        <SocialRow />
 
         <OrDivider>or continue with email and password</OrDivider>
 
@@ -105,6 +104,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
               type="email"
               autoComplete="email"
               placeholder="e.g. john@gmail.com"
+              defaultValue={email}
               required
             />
           </div>
@@ -175,7 +175,7 @@ export function RegisterForm({ referral }: { referral?: string }) {
       <div className="space-y-6">
         <ConsentBlock accepted={accepted} onAcceptedChange={setAccepted} formId="register-form" />
 
-        <SocialRow next="/dashboard" />
+        <SocialRow />
 
         <OrDivider>or continue with email</OrDivider>
 
@@ -271,7 +271,7 @@ export function RegisterForm({ referral }: { referral?: string }) {
                   setCode(e.target.value);
                   setCodeChecked(null);
                 }}
-                placeholder="BOOSTY-XXXX"
+                placeholder="AQV-XXXX"
                 className={cn(inputClass, "bg-white dark:bg-surface-raised")}
               />
               <button
@@ -350,53 +350,149 @@ function StrengthMeter({ value }: { value: number }) {
 /* Reset password                                                     */
 /* ================================================================== */
 
+function Notice({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "error" }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      role={tone === "error" ? "alert" : "status"}
+      className={cn(
+        "rounded-lg px-4 py-3 text-[14px]",
+        tone === "error" ? "bg-[#fdecec] text-[#b42318]" : "bg-brand-muted",
+      )}
+    >
+      {children}
+    </motion.p>
+  );
+}
+
+function CodeField() {
+  return (
+    <input
+      id="code"
+      name="code"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      pattern="[0-9 ]{6,7}"
+      maxLength={7}
+      placeholder="000000"
+      required
+      className={cn(inputClass, "text-center font-mono text-[22px] tracking-[0.4em]")}
+    />
+  );
+}
+
 export function ResetPasswordForm() {
+  const [req, requestAction] = useActionState(requestPasswordResetAction, {} as ResetState);
+  const [res, resetAction] = useActionState(resetPasswordAction, {} as ResetState);
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const onCodeStep = req.step === "code" || res.step === "code";
+  const sentTo = res.email ?? req.email ?? email;
 
   return (
     <div>
       <Title>Reset password</Title>
 
+      {!onCodeStep ? (
+        <>
+          <p className="mx-auto mb-7 max-w-[420px] text-center text-[15px] leading-relaxed text-neutral-500">
+            Enter the email address associated with your account, and we&apos;ll
+            send you a verification code to reset your password.
+          </p>
+          <form action={requestAction} className="space-y-5">
+            <div>
+              <FieldLabel htmlFor="reset-email" required>
+                Email
+              </FieldLabel>
+              <TextField
+                id="reset-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="e.g. john@gmail.com"
+                value={email}
+                onChange={setEmail}
+                required
+              />
+            </div>
+            <FormError message={req.error} />
+            <Submit disabled={!email.includes("@")}>Send Code</Submit>
+          </form>
+        </>
+      ) : (
+        <form action={resetAction} className="space-y-5">
+          <Notice>{req.info ?? "Enter the code we emailed you."}</Notice>
+          <input type="hidden" name="email" value={sentTo} />
+          <div>
+            <FieldLabel htmlFor="code" required>
+              6-digit code
+            </FieldLabel>
+            <CodeField />
+          </div>
+          <div>
+            <FieldLabel htmlFor="new-password" required>
+              New password
+            </FieldLabel>
+            <PasswordField id="new-password" name="password" />
+          </div>
+          <div>
+            <FieldLabel htmlFor="confirm-password" required>
+              Confirm new password
+            </FieldLabel>
+            <PasswordField id="confirm-password" name="confirmPassword" />
+          </div>
+          <FormError message={res.error} />
+          <Submit>Set new password</Submit>
+        </form>
+      )}
+
+      <p className="mt-7 text-center text-[15px]">
+        <Link href="/login" className="font-semibold text-foreground">
+          Back to Sign In
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+/* ================================================================== */
+/* Verify email                                                       */
+/* ================================================================== */
+
+export function VerifyEmailForm({ email }: { email: string }) {
+  const [state, action] = useActionState(verifyEmailAction, {} as CodeFormState);
+  const [resent, resendAction] = useActionState(resendVerifyCodeAction, {} as CodeFormState);
+
+  return (
+    <div>
+      <Title>Check your email</Title>
       <p className="mx-auto mb-7 max-w-[420px] text-center text-[15px] leading-relaxed text-neutral-500">
-        Enter the email address associated with your account, and we&apos;ll
-        send you a verification code to reset your password.
+        We sent a 6-digit code to <span className="font-semibold text-foreground">{email || "your email"}</span>.
+        Enter it below to confirm your account.
       </p>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSent(true);
-        }}
-        className="space-y-5"
-      >
+      <form action={action} className="space-y-5">
+        <input type="hidden" name="email" value={email} />
         <div>
-          <FieldLabel htmlFor="reset-email" required>
-            Email
+          <FieldLabel htmlFor="code" required>
+            Verification code
           </FieldLabel>
-          <TextField
-            id="reset-email"
-            name="email"
-            type="email"
-            placeholder="e.g. john@gmail.com"
-            value={email}
-            onChange={setEmail}
-            required
-          />
+          <CodeField />
         </div>
-
-        <PrimaryButton disabled={!email.includes("@")}>Send Code</PrimaryButton>
+        <FormError message={state.error} />
+        <Submit>Confirm email</Submit>
       </form>
 
-      {sent && (
-        <motion.p
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-4 rounded-lg bg-brand-muted px-4 py-3 text-[14px]"
-        >
-          Email delivery is not connected yet. Wire a mail provider to send a
-          real verification code.
-        </motion.p>
+      <form action={resendAction} className="mt-5 text-center">
+        <input type="hidden" name="email" value={email} />
+        <button type="submit" className="text-[14px] text-neutral-500 underline-offset-4 hover:text-foreground hover:underline">
+          Didn&apos;t get it? Send a new code
+        </button>
+      </form>
+      {(resent.info || resent.error) && (
+        <div className="mt-4">
+          <Notice tone={resent.error ? "error" : "info"}>{resent.error ?? resent.info}</Notice>
+        </div>
       )}
 
       <p className="mt-7 text-center text-[15px]">

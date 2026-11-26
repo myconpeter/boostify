@@ -808,3 +808,25 @@ export const payAddresses = pgTable(
   },
   (t) => [primaryKey({ columns: [t.currency, t.network] })],
 );
+
+/* ============================================================
+   EMAIL CODES
+   One-time 6-digit codes sent by email (verify email, reset password).
+   Only a hash of the code is stored; attempts are capped.
+   ============================================================ */
+
+export const emailCodes = pgTable(
+  "email_code",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    purpose: text("purpose").notNull(), // "verify" | "reset"
+    email: text("email").notNull(),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("email_code_lookup_idx").on(t.email, t.purpose)],
+);

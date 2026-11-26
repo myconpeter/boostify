@@ -172,7 +172,7 @@ function SidebarBody({ onAction }: { onAction?: () => void } = {}) {
           }}
           className="btn-brand inline-flex h-14 w-full max-w-[248px] items-center justify-center gap-3 rounded-lg text-[18px]">
           <BookText className="size-5 fill-[#252629] text-[#f4cf03]" />
-          BoostyFi guide
+          Atom Quantum Vault guide
         </button>
       </div>
       <button

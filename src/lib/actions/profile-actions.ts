@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import bcrypt from "bcryptjs";
 import { currentActiveUser, requireUser } from "@/lib/session";
+import { emails } from "@/lib/email";
 
 const Username = z
   .string()
@@ -48,6 +49,7 @@ export async function changePasswordAction(_prev: PasswordState, formData: FormD
     const ok = await bcrypt.compare(String(formData.get("currentPassword") ?? ""), user.passwordHash);
     if (!ok) return { error: "Your current password is incorrect." };
   }
-  await db.update(users).set({ passwordHash: await bcrypt.hash(next.data, 10) }).where(eq(users.id, user.id));
+  const [row] = await db.update(users).set({ passwordHash: await bcrypt.hash(next.data, 10) }).where(eq(users.id, user.id)).returning({ email: users.email });
+  if (row?.email) await emails.passwordChanged(row.email);
   return { ok: true };
 }

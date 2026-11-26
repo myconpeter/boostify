@@ -55,6 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ok = await bcrypt.compare(password, user.passwordHash);
         if (!ok) return null;
         if (user.disabledAt) return null;
+        if (!user.emailVerified) return null;
 
         return {
           id: user.id,

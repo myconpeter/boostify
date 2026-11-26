@@ -95,7 +95,7 @@ export function PartnerSaleRow({ symbol, saleSymbol, explore }: { symbol: string
         {explore && (
           <Reveal delay={0.05} className="flex flex-col rounded-lg bg-white p-6">
             <p className="text-[clamp(15px,0.95vw,18px)] text-[#252629]">{explore}</p>
-            <p className="mt-2 text-[clamp(12px,0.75vw,14px)] leading-[1.45] text-[#7b7e85]">The ATQM Pack is the current collective purchase on BoostyFi.</p>
+            <p className="mt-2 text-[clamp(12px,0.75vw,14px)] leading-[1.45] text-[#7b7e85]">The ATQM Pack is the current collective purchase on Atom Quantum Vault.</p>
             <Link href="/tokens/atqm" className="btn-brand mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-md text-[clamp(12px,0.75vw,14px)]">
               View ATQM Pack <ChevronRight className="size-4" />
             </Link>
@@ -560,7 +560,7 @@ export function PartnerCommunity({ socials }: { socials: Array<"instagram" | "fa
               ))}
             </span>
           </p>
-          <p className="mt-2 text-[clamp(12px,0.75vw,14px)] text-[#7b7e85]">Join the BoostyFi community</p>
+          <p className="mt-2 text-[clamp(12px,0.75vw,14px)] text-[#7b7e85]">Join the Atom Quantum Vault community</p>
         </Reveal>
         <SocialBlock icon={<Send className="size-4 fill-current" />} label="Telegram" />
       </div>

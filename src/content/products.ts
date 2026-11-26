@@ -99,7 +99,7 @@ export const PRODUCTS: Product[] = [
     menuLabel: "EXPO",
     name: "The EXPO Pack",
     menuBlurb:
-      "The ATQM collective purchase on BoostyFi. October 16-18, 2026, Minsk.",
+      "The ATQM collective purchase on Atom Quantum Vault. October 16-18, 2026, Minsk.",
     menuImage: "menu-expo",
     accent: "#f4cf03",
     accentForeground: "#252629",

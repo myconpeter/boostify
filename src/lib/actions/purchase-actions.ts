@@ -7,7 +7,8 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { ledgerEntries, paymentOrders, referralRewards, wallets } from "@/db/schema";
+import { ledgerEntries, paymentOrders, referralRewards, users, wallets } from "@/db/schema";
+import { emails } from "@/lib/email";
 import { currentActiveUser } from "@/lib/session";
 import { executePurchase, validatePurchase } from "@/lib/purchase-core";
 import { confirmOrder, depositAddressFor, isDemoPayments } from "@/lib/orders";
@@ -123,7 +124,7 @@ export async function createPaymentOrderAction(input: z.input<typeof orderSchema
       await db
         .insert(paymentOrders)
         .values({
-          reference: `BF-${randomBytes(4).toString("hex").toUpperCase()}`,
+          reference: `AQV-${randomBytes(4).toString("hex").toUpperCase()}`,
           userId: user.id,
           roundId: check.round.id,
           amountUsd: amountUsd.toFixed(2),
@@ -135,6 +136,19 @@ export async function createPaymentOrderAction(input: z.input<typeof orderSchema
         })
         .returning()
     )[0];
+
+  if (!existing) {
+    const [u] = await db.select({ email: users.email }).from(users).where(eq(users.id, user.id)).limit(1);
+    if (u?.email)
+      await emails.orderCreated(u.email, {
+        reference: order.reference,
+        amountUsd: Number(order.amountUsd),
+        payAmount: order.payAmount,
+        currency: order.currency,
+        network: order.network,
+        address: order.depositAddress,
+      });
+  }
 
   revalidatePath("/dashboard", "layout");
   revalidatePath("/admin", "layout");
