@@ -1,3 +1,4 @@
+import { LINKS } from "@/lib/brand";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -538,7 +539,7 @@ export function Faq({
               asChild
               className="mt-4 h-10 w-full rounded-full bg-project font-semibold text-project-foreground hover:bg-project/90"
             >
-              <Link href="/assistant">Connect</Link>
+              <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer">Connect</a>
             </Button>
           </div>
         </div>

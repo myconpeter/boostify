@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Play, Share2, X } from "lucide-react";
 
-import { BRAND } from "@/lib/brand";
+import { BRAND, LINKS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export type MediaRow = {
@@ -282,12 +282,14 @@ export function MediaBrowser({
               Your personal manager
             </p>
           </div>
-          <Link
-            href="/assistant"
+          <a
+            href={LINKS.telegram}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-xl bg-brand px-10 py-3.5 text-[15px] font-semibold text-brand-foreground transition-[filter] hover:brightness-95"
           >
             Connect
-          </Link>
+          </a>
         </div>
       </div>
 

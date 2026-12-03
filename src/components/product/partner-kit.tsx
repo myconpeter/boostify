@@ -1,5 +1,6 @@
 "use client";
 
+import { externalProps, LINKS, socialHref } from "@/lib/brand";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
@@ -52,7 +53,7 @@ export function PartnerTitleBar({
         </div>
         <div className="grid h-14 basis-full gap-1.5 sm:h-[clamp(70px,4.7vw,90px)] sm:basis-auto sm:flex-1" style={{ gridTemplateColumns: `repeat(${socials.length}, minmax(0,1fr))` }}>
           {socials.map((s, i) => (
-            <a key={s} href="#" aria-label={s} className={cn("flex items-center justify-center bg-white text-[#252629] transition-colors hover:bg-[#fafbfc]", i === socials.length - 1 && "sm:rounded-tr-lg")}>
+            <a key={s} href={socialHref(s)} {...externalProps(socialHref(s))} aria-label={s} className={cn("flex items-center justify-center bg-white text-[#252629] transition-colors hover:bg-[#fafbfc]", i === socials.length - 1 && "sm:rounded-tr-lg")}>
               <SocialIcon kind={s} />
             </a>
           ))}
@@ -562,21 +563,21 @@ export function PartnerCommunity({ socials }: { socials: Array<"instagram" | "fa
           </p>
           <p className="mt-2 text-[clamp(12px,0.75vw,14px)] text-[#7b7e85]">Join the Atom Quantum Vault community</p>
         </Reveal>
-        <SocialBlock icon={<Send className="size-4 fill-current" />} label="Telegram" />
+        <SocialBlock href={LINKS.telegram} icon={<Send className="size-4 fill-current" />} label="Telegram" />
       </div>
       <div className={cn("mt-1.5 grid gap-1.5", socials.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2")}>
         {socials.map((s) => (
-          <SocialBlock key={s} icon={<SocialIcon kind={s} className="size-4" />} label={label[s]} />
+          <SocialBlock key={s} href={socialHref(s)} icon={<SocialIcon kind={s} className="size-4" />} label={label[s]} />
         ))}
       </div>
     </section>
   );
 }
 
-function SocialBlock({ icon, label }: { icon: React.ReactNode; label: string }) {
+function SocialBlock({ icon, label, href }: { icon: React.ReactNode; label: string; href: string }) {
   return (
     <Reveal>
-      <a href="#" className="group grid h-full grid-cols-[50px_1fr] grid-rows-[50px_1fr] gap-1.5">
+      <a href={href} {...externalProps(href)} className="group grid h-full grid-cols-[50px_1fr] grid-rows-[50px_1fr] gap-1.5">
         <span className="flex items-center justify-center text-[#252629]">{icon}</span>
         <span className="rounded-lg bg-white" />
         <span className="col-span-2 flex min-h-[110px] items-center justify-center rounded-lg bg-white text-[clamp(12px,0.75vw,14px)] text-[#252629] transition-colors group-hover:bg-[#fafbfc]">

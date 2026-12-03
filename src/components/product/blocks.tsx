@@ -1,5 +1,6 @@
 "use client";
 
+import { externalProps, socialHref } from "@/lib/brand";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
@@ -277,7 +278,7 @@ export function CommunityGrid({ caption = "100,000 people already watching this 
 function Tile({ kind, label, className }: { kind: "telegram" | "instagram" | "facebook"; label: string; className?: string }) {
   return (
     <Reveal className={className}>
-      <a href="#" className="group flex h-full min-h-[140px] flex-col items-center justify-center gap-3 rounded-xl bg-white text-[clamp(12px,0.8vw,15px)] text-[#252629] transition-colors hover:bg-[#fafbfc]">
+      <a href={socialHref(kind)} {...externalProps(socialHref(kind))} className="group flex h-full min-h-[140px] flex-col items-center justify-center gap-3 rounded-xl bg-white text-[clamp(12px,0.8vw,15px)] text-[#252629] transition-colors hover:bg-[#fafbfc]">
         <span className="transition-transform duration-300 group-hover:-translate-y-1">
           {kind === "telegram" ? <Send className="size-6 fill-current" /> : <SocialIcon kind={kind} className="size-6" />}
         </span>

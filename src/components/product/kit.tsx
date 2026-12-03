@@ -1,5 +1,6 @@
 "use client";
 
+import { externalProps, LINKS, socialHref } from "@/lib/brand";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -82,7 +83,8 @@ export function ProductHero({
         {socials.map((s, i) => (
           <a
             key={s}
-            href="#"
+            href={socialHref(s)}
+            {...externalProps(socialHref(s))}
             aria-label={s}
             className={cn(
               "flex h-[clamp(70px,4.7vw,90px)] items-center justify-center bg-white text-[#252629] transition-colors hover:bg-[#f6f7f9]",
@@ -352,7 +354,7 @@ export function Community() {
           <p className="mt-2 text-[clamp(12px,0.8vw,15px)] text-[#7b7e85]">Join the Atom Quantum Vault community</p>
         </Reveal>
         <Reveal delay={0.06}>
-          <a href="https://t.me/" target="_blank" rel="noreferrer" className="group relative flex min-h-[clamp(240px,20vw,400px)] flex-col items-center justify-end overflow-hidden rounded-xl bg-white p-8">
+          <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer" className="group relative flex min-h-[clamp(240px,20vw,400px)] flex-col items-center justify-end overflow-hidden rounded-xl bg-white p-8">
             <motion.span
               className="absolute top-[18%] left-1/2 -translate-x-1/2"
               whileHover={{ rotate: -8, scale: 1.06 }}

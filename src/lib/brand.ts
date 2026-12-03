@@ -17,3 +17,19 @@ export const BRAND = {
   description:
     "Browse tokenised projects, join collective purchase rounds, stake, and track your portfolio in one place.",
 } as const;
+
+/** Official contact and community links, shown across the public site and the user dashboard. */
+export const LINKS = {
+  /** Support / personal manager / community. */
+  telegram: "https://t.me/philgodlewskiofficial3",
+} as const;
+
+/** Where a social icon points. Only Telegram is set up; the others stay inert until their links are added. */
+export function socialHref(kind: string): string {
+  return kind === "telegram" ? LINKS.telegram : "#";
+}
+
+/** Extra props for an <a> that may leave the site. */
+export function externalProps(href: string) {
+  return href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+}

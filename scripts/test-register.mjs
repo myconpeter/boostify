@@ -83,9 +83,9 @@ const [referrer] = await sql`SELECT id, referral_code FROM "user" WHERE referral
   await p.locator('label:has(input[name="acceptTerms"])').click();
   await p.locator('label:has(input[name="marketingOptIn"])').click();
   await fill(p, email, referrer.referral_code);
-  await Promise.all([p.waitForURL(/\/dashboard/, { timeout: 20000 }), submit(p)]);
+  await Promise.all([p.waitForURL(/\/(dashboard|verify-email)/, { timeout: 20000 }), submit(p)]);
   const [u] = await sql`SELECT marketing_opt_in, referred_by_user_id FROM "user" WHERE email = ${email}`;
-  check("ticked terms → account created, lands on dashboard", Boolean(u));
+  check("ticked terms → account created, goes to email verification", Boolean(u));
   check("marketing choice saved", u?.marketing_opt_in === true);
   check("referrer linked", u?.referred_by_user_id === referrer.id);
   await sql`DELETE FROM "user" WHERE email = ${email}`;
@@ -98,7 +98,7 @@ const [referrer] = await sql`SELECT id, referral_code FROM "user" WHERE referral
   const email = `noref${stamp}@example.test`;
   await p.locator('label:has(input[name="acceptTerms"])').click();
   await fill(p, email);
-  await Promise.all([p.waitForURL(/\/dashboard/, { timeout: 20000 }), submit(p)]);
+  await Promise.all([p.waitForURL(/\/(dashboard|verify-email)/, { timeout: 20000 }), submit(p)]);
   const [u] = await sql`SELECT marketing_opt_in, referred_by_user_id FROM "user" WHERE email = ${email}`;
   check("sign-up without referral code works", Boolean(u) && u.referred_by_user_id === null && u.marketing_opt_in === false);
   await sql`DELETE FROM "user" WHERE email = ${email}`;

@@ -1,5 +1,6 @@
 "use client";
 
+import { LINKS } from "@/lib/brand";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -90,9 +91,9 @@ export function ContactWidget({ accent = "#f4cf03", accentFg = "#252629", isYell
                 </div>
               </div>
               <a
-                href="https://t.me/"
+                href={LINKS.telegram}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-1 text-[16px]"
                 style={{ color: isYellow ? "#e2bd00" : accent }}
               >

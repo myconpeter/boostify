@@ -1,5 +1,6 @@
 "use client";
 
+import { LINKS } from "@/lib/brand";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemeSwitcher } from "@/components/theme-switcher";
@@ -29,7 +30,7 @@ export function SiteFooter({ plain }: { plain?: boolean } = {}) {
             ))}
           </Col>
           <Col title={t("footer.socials")}>
-            <a href="https://t.me/" target="_blank" rel="noreferrer" className="block text-[#252629] hover:text-[var(--pa-text)]">
+            <a href={LINKS.telegram} target="_blank" rel="noopener noreferrer" className="block text-[#252629] hover:text-[var(--pa-text)]">
               Telegram
             </a>
           </Col>
