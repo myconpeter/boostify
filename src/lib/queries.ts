@@ -1,4 +1,6 @@
 import { cache } from "react";
+
+import { sharedCache } from "@/lib/shared-cache";
 import { desc, eq, and, asc, sql } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -26,38 +28,47 @@ import {
 /* Catalog                                                            */
 /* ------------------------------------------------------------------ */
 
-export const getNavProjects = cache(async () => {
+export const getNavProjects = cache(
+  sharedCache("getNavProjects", async () => {
   return db
     .select({
       slug: projects.slug,
+      name: projects.name,
       symbol: projects.symbol,
       themeKey: projects.themeKey,
     })
     .from(projects)
     .orderBy(asc(projects.navOrder));
-});
+  }),
+);
 
-export const getAllProjects = cache(async () => {
+export const getAllProjects = cache(
+  sharedCache("getAllProjects", async () => {
   return db.select().from(projects).orderBy(asc(projects.navOrder));
-});
+  }),
+);
 
-export const getProjectBySlug = cache(async (slug: string) => {
+export const getProjectBySlug = cache(
+  sharedCache("getProjectBySlug", async (slug: string) => {
   const [row] = await db
     .select()
     .from(projects)
     .where(eq(projects.slug, slug))
     .limit(1);
   return row ?? null;
-});
+  }),
+);
 
-export const getFlagshipProject = cache(async () => {
+export const getFlagshipProject = cache(
+  sharedCache("getFlagshipProject", async () => {
   const [row] = await db
     .select()
     .from(projects)
     .where(eq(projects.isFlagship, true))
     .limit(1);
   return row ?? null;
-});
+  }),
+);
 
 /* ------------------------------------------------------------------ */
 /* Rounds                                                             */
@@ -65,7 +76,8 @@ export const getFlagshipProject = cache(async () => {
 
 export type FeaturedRound = Awaited<ReturnType<typeof getFeaturedRound>>;
 
-export const getFeaturedRound = cache(async () => {
+export const getFeaturedRound = cache(
+  sharedCache("getFeaturedRound", async () => {
   const [round] = await db
     .select()
     .from(rounds)
@@ -83,16 +95,19 @@ export const getFeaturedRound = cache(async () => {
   }
 
   return hydrateRound(round);
-});
+  }),
+);
 
-export const getRoundBySlug = cache(async (slug: string) => {
+export const getRoundBySlug = cache(
+  sharedCache("getRoundBySlug", async (slug: string) => {
   const [round] = await db
     .select()
     .from(rounds)
     .where(eq(rounds.slug, slug))
     .limit(1);
   return round ? hydrateRound(round) : null;
-});
+  }),
+);
 
 async function hydrateRound(round: typeof rounds.$inferSelect) {
   const [tiers, project] = await Promise.all([
@@ -108,7 +123,8 @@ async function hydrateRound(round: typeof rounds.$inferSelect) {
 }
 
 /** Recent confirmed buyers, masked for public display. */
-export const getRecentBuyers = cache(async (roundId: string, limit = 5) => {
+export const getRecentBuyers = cache(
+  sharedCache("getRecentBuyers", async (roundId: string, limit = 5) => {
   return db
     .select({
       handle: users.handle,
@@ -126,10 +142,12 @@ export const getRecentBuyers = cache(async (roundId: string, limit = 5) => {
     )
     .orderBy(desc(contributions.createdAt))
     .limit(limit);
-});
+  }),
+);
 
 /** Largest positions in a round, as a share of everything raised. */
-export const getRoundLeaderboard = cache(async (roundId: string, limit = 5) => {
+export const getRoundLeaderboard = cache(
+  sharedCache("getRoundLeaderboard", async (roundId: string, limit = 5) => {
   const total = sql<string>`sum(${contributions.amountUsd})`;
   const rows = await db
     .select({ handle: users.handle, amountUsd: total })
@@ -151,25 +169,29 @@ export const getRoundLeaderboard = cache(async (roundId: string, limit = 5) => {
     amountUsd: Number(r.amountUsd),
     sharePercent: (Number(r.amountUsd) / raised) * 100,
   }));
-});
+  }),
+);
 
 /* ------------------------------------------------------------------ */
 /* Packs                                                              */
 /* ------------------------------------------------------------------ */
 
-export const getPacksForProject = cache(async (projectId: string) => {
+export const getPacksForProject = cache(
+  sharedCache("getPacksForProject", async (projectId: string) => {
   return db
     .select()
     .from(packs)
     .where(and(eq(packs.projectId, projectId), eq(packs.isActive, true)))
     .orderBy(asc(packs.sortOrder));
-});
+  }),
+);
 
 /* ------------------------------------------------------------------ */
 /* Legion Race                                                        */
 /* ------------------------------------------------------------------ */
 
-export const getActiveEvent = cache(async () => {
+export const getActiveEvent = cache(
+  sharedCache("getActiveEvent", async () => {
   const [event] = await db
     .select()
     .from(events)
@@ -185,9 +207,11 @@ export const getActiveEvent = cache(async () => {
     .orderBy(asc(legions.sortOrder));
 
   return { ...event, legions: legionRows };
-});
+  }),
+);
 
-export const getEventFeed = cache(async (eventId: string, limit = 25) => {
+export const getEventFeed = cache(
+  sharedCache("getEventFeed", async (eventId: string, limit = 25) => {
   return db
     .select({
       id: eventPurchases.id,
@@ -210,32 +234,60 @@ export const getEventFeed = cache(async (eventId: string, limit = 25) => {
     .where(eq(eventPurchases.eventId, eventId))
     .orderBy(desc(eventPurchases.createdAt))
     .limit(limit);
-});
+  }),
+);
 
 /* ------------------------------------------------------------------ */
 /* Content                                                            */
 /* ------------------------------------------------------------------ */
 
-export const getMediaCount = cache(async () => {
+export const getMediaCount = cache(
+  sharedCache("getMediaCount", async () => {
   const rows = await db.select({ id: mediaItems.id }).from(mediaItems);
   return rows.length;
-});
+  }),
+);
 
-export const getMedia = cache(async (limit = 6) => {
+/** Everything the /media page lists, newest first. */
+export const getMediaFeed = cache(
+  sharedCache("getMediaFeed", async () => {
+    return db
+      .select({
+        id: mediaItems.id,
+        title: mediaItems.title,
+        summary: mediaItems.summary,
+        kind: mediaItems.kind,
+        publishedAt: mediaItems.publishedAt,
+        projectSlug: projects.slug,
+        projectSymbol: projects.symbol,
+        projectName: projects.name,
+        themeKey: projects.themeKey,
+      })
+      .from(mediaItems)
+      .leftJoin(projects, eq(mediaItems.projectId, projects.id))
+      .orderBy(desc(mediaItems.publishedAt));
+  }),
+);
+
+export const getMedia = cache(
+  sharedCache("getMedia", async (limit = 6) => {
   return db
     .select()
     .from(mediaItems)
     .orderBy(asc(mediaItems.sortOrder))
     .limit(limit);
-});
+  }),
+);
 
-export const getGlobalFaq = cache(async () => {
+export const getGlobalFaq = cache(
+  sharedCache("getGlobalFaq", async () => {
   return db
     .select()
     .from(faqItems)
     .where(eq(faqItems.scope, "global"))
     .orderBy(asc(faqItems.sortOrder));
-});
+  }),
+);
 
 /* ------------------------------------------------------------------ */
 /* Per-user                                                           */

@@ -1,7 +1,9 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+import { PUBLIC_TAG } from "@/lib/shared-cache";
 import { redirect } from "next/navigation";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -17,6 +19,8 @@ import { cryptoAmount, findCurrency, METHODS } from "@/lib/payments";
 export type PurchaseState = { error?: string; ok?: boolean };
 
 function revalidateMoney(roundSlug?: string) {
+  // Round totals, leaderboards and buyer feeds changed: drop the shared public cache now.
+  revalidateTag(PUBLIC_TAG, { expire: 0 });
   revalidatePath("/dashboard", "layout");
   revalidatePath("/admin", "layout");
   revalidatePath("/");

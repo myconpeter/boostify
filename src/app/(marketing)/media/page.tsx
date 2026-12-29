@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 
-import { db } from "@/db";
-import { mediaItems, projects } from "@/db/schema";
-import { desc, eq, asc } from "drizzle-orm";
+import { getMediaFeed, getNavProjects } from "@/lib/queries";
 import {
   MediaBrowser,
   type MediaRow,
@@ -20,32 +18,7 @@ function formatDate(d: Date) {
 }
 
 export default async function MediaPage() {
-  const [rows, productRows] = await Promise.all([
-    db
-      .select({
-        id: mediaItems.id,
-        title: mediaItems.title,
-        summary: mediaItems.summary,
-        kind: mediaItems.kind,
-        publishedAt: mediaItems.publishedAt,
-        projectSlug: projects.slug,
-        projectSymbol: projects.symbol,
-        projectName: projects.name,
-        themeKey: projects.themeKey,
-      })
-      .from(mediaItems)
-      .leftJoin(projects, eq(mediaItems.projectId, projects.id))
-      .orderBy(desc(mediaItems.publishedAt)),
-    db
-      .select({
-        slug: projects.slug,
-        name: projects.name,
-        symbol: projects.symbol,
-        themeKey: projects.themeKey,
-      })
-      .from(projects)
-      .orderBy(asc(projects.navOrder)),
-  ]);
+  const [rows, productRows] = await Promise.all([getMediaFeed(), getNavProjects()]);
 
   const items: MediaRow[] = rows.map((r) => ({
     ...r,

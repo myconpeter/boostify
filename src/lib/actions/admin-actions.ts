@@ -1,6 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+import { PUBLIC_TAG } from "@/lib/shared-cache";
 import { and, eq, gte, ne, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
@@ -21,6 +23,8 @@ async function admin() {
 }
 
 function refresh(userId?: string) {
+  // Round totals, leaderboards and buyer feeds changed: drop the shared public cache now.
+  revalidateTag(PUBLIC_TAG, { expire: 0 });
   revalidatePath("/admin", "layout");
   revalidatePath("/dashboard", "layout");
   if (userId) revalidatePath(`/admin/users/${userId}`);
