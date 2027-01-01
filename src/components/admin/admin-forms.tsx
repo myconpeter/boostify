@@ -8,6 +8,7 @@ import {
   cancelPaymentAction,
   confirmPaymentAction,
   saveWalletAddressAction,
+  setEndDateAction,
   deleteUserAction,
   updateUserAction,
   setUserDisabledAction,
@@ -227,7 +228,7 @@ export function DeleteUserForm({ userId, confirmText }: { userId: string; confir
   if (!open)
     return (
       <div className="space-y-3 p-5">
-        <p className="text-[13px] text-[#7b7e85]">Removes the account and everything tied to it. This can't be undone. To only block access, disable the account instead.</p>
+        <p className="text-[13px] text-[#7b7e85]">Removes the account and everything tied to it. This can&apos;t be undone. To only block access, disable the account instead.</p>
         <button type="button" onClick={() => setOpen(true)} className="h-11 w-full rounded-lg border border-[#f3c6c8] text-[14px] text-[#c4262e] hover:bg-[#fdecec]">
           Delete user…
         </button>
@@ -254,6 +255,26 @@ export function DeleteUserForm({ userId, confirmText }: { userId: string; confir
           Keep
         </button>
       </div>
+    </form>
+  );
+}
+
+/** Date picker + Save for a round's closing date or the Legion Race deadline. */
+export function EndDateForm({ kind, slug, current, closed }: { kind: "round" | "event"; slug: string; current: string; closed: boolean }) {
+  const [state, action, pending] = useActionState<AdminState, FormData>(setEndDateAction, {});
+  return (
+    <form action={action} className="w-full space-y-1.5 sm:min-w-[240px]">
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="slug" value={slug} />
+      <div className="flex gap-2">
+        <input type="date" name="date" required defaultValue={current.slice(0, 10)} aria-label={kind === "round" ? "Closing date" : "Deadline"} className={cn(input, "h-10 min-w-0 flex-1")} />
+        <Submit pending={pending} tone="dark" className="h-10">
+          Save
+        </Submit>
+      </div>
+      <p className="text-[12px] text-[#9a9da4]">Ends at the end of this day (UTC).</p>
+      {!state.ok && !state.error && closed && <p className="text-[12px] text-[#c4262e]">{kind === "round" ? "Closed: buyers cannot purchase. Pick a later date to reopen." : "Ended. Pick a later date to restart."}</p>}
+      <Result state={state} />
     </form>
   );
 }

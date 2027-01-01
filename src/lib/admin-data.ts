@@ -3,7 +3,7 @@ import { and, count, desc, eq, gte, ilike, or, sql, type SQL } from "drizzle-orm
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
-import { adminActions, contributions, holdings, ledgerEntries, paymentOrders, projects, referralRewards, rounds, users, wallets } from "@/db/schema";
+import { adminActions, contributions, events, holdings, ledgerEntries, paymentOrders, projects, referralRewards, rounds, users, wallets } from "@/db/schema";
 
 export const PAGE_SIZE = 25;
 const num = (v: unknown) => Number(v ?? 0);
@@ -19,7 +19,9 @@ export async function getAdminStats() {
     db.select({ n: count() }).from(users).where(sql`${users.disabledAt} is not null`),
   ]);
   const roundRows = await db.select({ name: rounds.name, slug: rounds.slug, status: rounds.status, raised: rounds.totalRaisedUsd, target: rounds.targetRaisedUsd, holders: rounds.holderCount, closesAt: rounds.closesAt }).from(rounds);
+  const eventRows = await db.select({ name: events.name, slug: events.slug, isActive: events.isActive, hardDeadline: events.hardDeadline }).from(events);
   return {
+    events: eventRows.map((e) => ({ ...e, ended: e.hardDeadline.getTime() <= Date.now() })),
     users: u.n,
     newUsers7d: u7.n,
     disabled: disabled.n,
@@ -29,7 +31,7 @@ export async function getAdminStats() {
     pendingUsd: num(pending.sum),
     walletUsd: num(bal.avail),
     rewardsUsd: num(bal.rewards),
-    rounds: roundRows.map((r) => ({ ...r, raised: num(r.raised), target: num(r.target) })),
+    rounds: roundRows.map((r) => ({ ...r, raised: num(r.raised), target: num(r.target), closed: r.closesAt.getTime() <= Date.now() })),
   };
 }
 

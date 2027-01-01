@@ -9,7 +9,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { adminActions, ledgerEntries, payAddresses, paymentOrders, users, wallets } from "@/db/schema";
+import { adminActions, events, ledgerEntries, payAddresses, paymentOrders, rounds, users, wallets } from "@/db/schema";
 import { addressProblem, findCurrency } from "@/lib/payments";
 import { isAdmin } from "@/lib/admin-auth";
 import { confirmOrder } from "@/lib/orders";
@@ -266,4 +266,48 @@ export async function deleteUserAction(_prev: AdminState, formData: FormData): P
   await db.delete(users).where(eq(users.id, userId));
   revalidatePath("/admin", "layout");
   redirect("/admin/users?deleted=1");
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * Change when a sale round closes, or the Legion Race hard deadline.
+ * The date is taken as the end of that day (23:59 UTC). A date in the past
+ * closes it right away.
+ */
+export async function setEndDateAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
+  const me = await admin();
+  if (!me) return { error: "Not allowed." };
+  const kind = String(formData.get("kind") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const day = String(formData.get("date") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Pick a date." };
+  const when = new Date(`${day}T23:59:00Z`);
+  if (Number.isNaN(when.getTime())) return { error: "That date isn't valid." };
+  if (when.getTime() > Date.now() + 3 * 365 * 86_400_000) return { error: "Pick a date within the next 3 years." };
+
+  let previous: Date | null = null;
+  if (kind === "round") {
+    const [r] = await db.select({ closesAt: rounds.closesAt }).from(rounds).where(eq(rounds.slug, slug)).limit(1);
+    if (!r) return { error: "Round not found." };
+    previous = r.closesAt;
+    await db.update(rounds).set({ closesAt: when }).where(eq(rounds.slug, slug));
+  } else if (kind === "event") {
+    const [e] = await db.select({ hardDeadline: events.hardDeadline }).from(events).where(eq(events.slug, slug)).limit(1);
+    if (!e) return { error: "Event not found." };
+    previous = e.hardDeadline;
+    await db.update(events).set({ hardDeadline: when }).where(eq(events.slug, slug));
+  } else {
+    return { error: "Unknown item." };
+  }
+
+  await db.insert(adminActions).values({
+    actor: "admin",
+    action: kind === "round" ? "round.close_date" : "event.deadline",
+    details: { slug, to: when.toISOString(), from: previous?.toISOString() ?? null },
+  });
+  refresh();
+  const label = when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  if (when.getTime() <= Date.now()) return { ok: kind === "round" ? `Saved. The round is now closed to buyers.` : `Saved. The Legion Race has ended.` };
+  return { ok: kind === "round" ? `Saved. Buyers can purchase until the end of ${label} (UTC).` : `Saved. The Legion Race now runs until the end of ${label} (UTC).` };
 }

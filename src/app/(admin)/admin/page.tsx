@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminStats, listAdminActions, listOrders } from "@/lib/admin-data";
 import { Badge, fmtDate, PageHead, Panel, Stat, Table, usd } from "@/components/admin/admin-ui";
-import { PaymentControls } from "@/components/admin/admin-forms";
+import { EndDateForm, PaymentControls } from "@/components/admin/admin-forms";
 
 export const metadata = { title: "Overview" };
 
@@ -42,12 +42,32 @@ export default async function AdminOverview() {
                   <span className="text-[12px] text-[#7b7e85]">{pct.toFixed(2)}%</span>
                 </td>
                 <td className="tabular-nums">{r.holders.toLocaleString("en-US")}</td>
-                <td className="text-[#7b7e85]">{fmtDate(r.closesAt, false)}</td>
+                <td>
+                  <EndDateForm kind="round" slug={r.slug} current={r.closesAt.toISOString()} closed={r.closed} />
+                </td>
               </tr>
             );
           })}
         </Table>
       </Panel>
+
+      {s.events.length > 0 && (
+        <Panel title="Legion Race">
+          <Table head={["Event", "Status", "Deadline"]}>
+            {s.events.map((e) => (
+              <tr key={e.slug}>
+                <td className="text-[#252629]">{e.name}</td>
+                <td>
+                  <Badge tone={e.isActive && !e.ended ? "green" : "grey"}>{e.isActive ? (e.ended ? "ended" : "running") : "off"}</Badge>
+                </td>
+                <td>
+                  <EndDateForm kind="event" slug={e.slug} current={e.hardDeadline.toISOString()} closed={e.ended} />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        </Panel>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Panel
